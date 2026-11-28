@@ -318,3 +318,42 @@ actual linked Project, fields and related items; record verified ownership/statu
 and any mismatches. Check live refs again before publishing, then use the team's
 PR review flow with issue references. This documentation commit is local; no
 push, PR creation, review or merge was requested or performed.
+
+## 2026-11-28 UTC — Kevin Saurel — Visitor feedback and button controller
+
+**Commit subject:** `feat(feedback): implement 4-state visitor feedback and debounced button controller`
+
+**Issue references:** `Refs #12`. Implements the simulated-state visitor feedback
+controller and unit tests; does not close #12 while physical hardware verification,
+integration with #8/#9 and PR review remain pending.
+
+**What:** Extended `src/naturepath/hardware.py` (`Hardware` and `SimulatedHardware`)
+with fast button-only polling (`read_button`), idempotent actuator setters
+(`set_lcd`, `set_led_bar`, `set_buzzer`, `set_button_led`) and safe output reset on
+`close()`. Added `src/naturepath/feedback.py` (`VisitorFeedbackController`) with
+non-colour-dependent mappings for `good`, `caution`, `poor` and `unavailable`
+(including temporal LED bar alternation for `unavailable`), `50 ms` button debounce
+independent of slow acquisition, bounded non-blocking buzzer pulses and clean
+shutdown state. Added `tests/test_feedback.py` and documented the implemented
+mapping in `docs/hardware.md`.
+
+**Why / decisions:** Issue #12 is currently blocked by #8 (acquisition loop) and
+#9 (Trail Condition Index) and specifies developing with simulated states prior to
+live integration. Keeping button polling and buzzer pulse timing non-blocking via
+monotonic timestamps ensures visitor interaction never stalls telemetry acquisition,
+and driving distinct segment counts plus temporal alternation prevents relying on
+colour alone or confusing `unavailable` with `good`.
+
+**CLI setup / access:** `~/.local/bin/gh auth status` confirmed `gh` is not logged
+in on the Pi; live Project v2 custom fields remain unverified while #12 issue
+criteria and blockers (#8, #9) were verified from the live issue view.
+
+**Validation:** Ran `.venv/bin/python -m unittest discover -s tests -v` (24 tests
+passed: 20 existing calibration tests and 4 new visitor feedback tests) and
+`git diff --check` (clean). No physical GPIO/I2C hardware was activated for this
+change; real LCD, LED bar, buzzer and button verification remain pending.
+
+**Limitations / next:** Run physical module verification on the Pi when hardware
+testing resumes, integrate `VisitorFeedbackController` with the single hardware
+owner from #8 and Trail Condition Index outputs from #9, and open a PR for team
+review.
