@@ -58,6 +58,7 @@ class VisitorFeedbackController:
         ack_led_s=0.5,
         info_display_s=4.0,
         blink_interval_s=0.6,
+        stale_after_s=None,
     ):
         self.hardware = hardware
         self.lock = lock or threading.RLock()
@@ -65,12 +66,14 @@ class VisitorFeedbackController:
         self.ack_led_s = float(ack_led_s)
         self.info_display_s = float(info_display_s)
         self.blink_interval_s = float(blink_interval_s)
+        self.stale_after_s = None if stale_after_s is None else float(stale_after_s)
 
         self.condition = 'unavailable'
         self.reason = STATE_FEEDBACK_MAPPING['unavailable']['default_reason']
         self.press_count = 0
         self.last_error = None
 
+        self._last_condition_at = None
         self._raw_pressed = False
         self._raw_changed_at = None
         self._debounced_pressed = False
@@ -96,7 +99,7 @@ class VisitorFeedbackController:
         self._info_until = 0.0
 
     def _safe_reset_outputs(self, lcd_line2='Output error'):
-        """Best-effort reset of every actuator independently so one failure cannot leave outputs active."""
+        """Best-effort reset of each actuator independently so one failure cannot leave outputs active."""
         for fn in (
             lambda: self.hardware.set_buzzer(False),
             lambda: self.hardware.set_button_led(False),
@@ -107,6 +110,18 @@ class VisitorFeedbackController:
                 fn()
             except Exception:
                 pass
+
+    def _apply_stale_timeout(self, now):
+        if (
+            self.stale_after_s is not None
+            and self._last_condition_at is not None
+            and (now - self._last_condition_at) > self.stale_after_s
+            and self.condition != 'unavailable'
+        ):
+            self.condition = 'unavailable'
+            self.reason = 'Stale trail data'
+            self._blink_phase = False
+            self._last_blink_at = now
 
     def update_condition(self, condition, reason=None, stale=False, now=None):
         """Update current trail condition without sounding the buzzer."""
@@ -121,6 +136,7 @@ class VisitorFeedbackController:
             changed = (resolved != self.condition) or (clean_reason != self.reason)
             self.condition = resolved
             self.reason = clean_reason
+            self._last_condition_at = ts
             if changed:
                 self._blink_phase = False
                 self._last_blink_at = ts
@@ -152,6 +168,7 @@ class VisitorFeedbackController:
             return False
 
     def _trigger_visitor_feedback(self, now):
+        self._apply_stale_timeout(now)
         self.press_count += 1
         spec = STATE_FEEDBACK_MAPPING[self.condition]
         self._ack_led_until = now + self.ack_led_s
@@ -197,6 +214,7 @@ class VisitorFeedbackController:
                     self._buzzer_active = False
 
     def _render_outputs(self, now):
+        self._apply_stale_timeout(now)
         spec = STATE_FEEDBACK_MAPPING[self.condition]
 
         if spec['blink_alt_mask'] is not None:
@@ -225,24 +243,25 @@ class VisitorFeedbackController:
             self._safe_reset_outputs(lcd_line2='Output error')
 
     def tick(self, now=None, poll_button=True):
-        """Advance button debounce, buzzer pulses, and blink timers without blocking."""
+        """Advance button debounce, buzzer pulses, and blink timers under self.lock."""
         ts = time.monotonic() if now is None else float(now)
         triggered = False
-        if poll_button and hasattr(self.hardware, 'read_button'):
-            try:
-                reading = self.hardware.read_button()
-            except Exception as exc:
-                with self.lock:
-                    self.last_error = f'{type(exc).__name__}: {exc}'
-                    self._clear_active_pulses()
-                    self._safe_reset_outputs(lcd_line2='Input error')
-                return False
-            if reading.get('ok'):
-                triggered = self.handle_button_sample(reading.get('pressed', False), now=ts)
 
         with self.lock:
             if self._stopped:
                 return False
+
+            if poll_button and hasattr(self.hardware, 'read_button'):
+                try:
+                    reading = self.hardware.read_button()
+                except Exception as exc:
+                    self.last_error = f'{type(exc).__name__}: {exc}'
+                    self._clear_active_pulses()
+                    self._safe_reset_outputs(lcd_line2='Input error')
+                    return False
+                if reading.get('ok'):
+                    triggered = self.handle_button_sample(reading.get('pressed', False), now=ts)
+
             self._advance_buzzer(ts)
             self._render_outputs(ts)
         return triggered

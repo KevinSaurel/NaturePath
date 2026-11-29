@@ -1,3 +1,4 @@
+import threading
 import time
 import unittest
 
@@ -7,6 +8,23 @@ from naturepath.feedback import (
     normalize_condition,
 )
 from naturepath.hardware import SimulatedHardware
+
+
+class _SpyRLock:
+    def __init__(self):
+        self._lock = threading.RLock()
+        self.depth = 0
+
+    def __enter__(self):
+        self._lock.acquire()
+        self.depth += 1
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.depth -= 1
+        self._lock.release()
+        return False
+
 
 class VisitorFeedbackTest(unittest.TestCase):
     def test_all_four_states_have_distinct_non_colour_outputs(self):
@@ -85,13 +103,11 @@ class VisitorFeedbackTest(unittest.TestCase):
         ctrl = VisitorFeedbackController(hw, debounce_s=0.02, ack_led_s=1.0)
         ctrl.update_condition('poor', reason='Steep slope', now=1.0)
 
-        # Trigger buzzer and acknowledgement LED ON
         ctrl.handle_button_sample(True, now=1.10)
         ctrl.handle_button_sample(True, now=1.15)
         self.assertTrue(hw.buzzer_on)
         self.assertTrue(hw.button_led_on)
 
-        # Simulate an I2C LCD exception while buzzer is active inside background worker
         def failing_lcd(line1, line2=''):
             raise OSError('Simulated I2C bus failure')
 
@@ -106,6 +122,31 @@ class VisitorFeedbackTest(unittest.TestCase):
         self.assertIn('OSError', ctrl.last_error)
 
         ctrl.stop()
+
+    def test_tick_holds_lock_during_button_read_and_auto_degrades_when_stale(self):
+        hw = SimulatedHardware()
+        spy_lock = _SpyRLock()
+        lock_depths = []
+
+        orig_read_button = hw.read_button
+
+        def tracked_read_button():
+            lock_depths.append(spy_lock.depth)
+            return orig_read_button()
+
+        hw.read_button = tracked_read_button
+        ctrl = VisitorFeedbackController(hw, lock=spy_lock, stale_after_s=2.0)
+
+        ctrl.update_condition('good', reason='Dry trail', now=10.0)
+        ctrl.tick(now=11.0, poll_button=True)
+        self.assertEqual(lock_depths, [1])
+        self.assertEqual(ctrl.condition, 'good')
+
+        # Advancing past stale_after_s degrades automatically to 'unavailable'
+        ctrl.tick(now=12.5, poll_button=False)
+        self.assertEqual(ctrl.condition, 'unavailable')
+        self.assertEqual(hw.lcd_lines[0].strip(), 'Trail: UNAVAIL')
+        self.assertEqual(hw.lcd_lines[1].strip(), 'Stale trail data')
 
     def test_shutdown_leaves_outputs_in_defined_safe_state(self):
         hw = SimulatedHardware()
