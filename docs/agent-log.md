@@ -357,3 +357,29 @@ change; real LCD, LED bar, buzzer and button verification remain pending.
 testing resumes, integrate `VisitorFeedbackController` with the single hardware
 owner from #8 and Trail Condition Index outputs from #9, and open a PR for team
 review.
+
+## 2026-11-29 UTC — Kevin Saurel — Fail-safe actuator exception handling in visitor feedback
+
+**Commit subject:** `fix(feedback): ensure fail-safe actuator reset on I2C/GPIO exceptions`
+
+**Issue references:** `Refs #12`. Addresses PR review feedback from `hugoArenaza-deusto`
+before merge; physical hardware verification and integration with #8/#9 remain pending.
+
+**What:** Updated `VisitorFeedbackController` in `src/naturepath/feedback.py` with
+isolated per-actuator safe resets (`_safe_reset_outputs`), immediate cancellation of
+active buzzer/acknowledgement timers when an actuator call raises an exception, and a
+`try...except` guard in `_worker()` and `tick()` so transient I2C/GPIO errors neither
+terminate the background thread nor leave the buzzer or LEDs stuck on. Added a unit
+test in `tests/test_feedback.py` verifying fail-safe output reset and worker survival
+during an injected I2C LCD failure.
+
+**Why / decisions:** Preventing a single peripheral failure (such as a disconnected LCD
+raising `OSError`) from skipping `set_buzzer(False)` or terminating `_worker()` guarantees
+bounded acoustic output and defined safe actuator states under fault conditions.
+
+**Validation:** Ran `.venv/bin/python -m unittest discover -s tests -v` (25 tests
+passed: 20 calibration tests and 5 visitor feedback tests) and `git diff --check`
+(clean). Simulated-state verification only; physical hardware validation remains pending.
+
+**Limitations / next:** Complete team PR review and merge, then run physical module
+checks and integrate with #8 and #9 when hardware testing resumes.

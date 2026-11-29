@@ -1,3 +1,4 @@
+import time
 import unittest
 
 from naturepath.feedback import (
@@ -79,6 +80,33 @@ class VisitorFeedbackTest(unittest.TestCase):
 
         ctrl.tick(now=3.00, poll_button=False)
         self.assertFalse(hw.buzzer_on)
+
+    def test_actuator_exception_resets_outputs_safely_and_keeps_worker_alive(self):
+        hw = SimulatedHardware()
+        ctrl = VisitorFeedbackController(hw, debounce_s=0.02, ack_led_s=1.0)
+        ctrl.update_condition('poor', reason='Steep slope', now=1.0)
+
+        # Trigger buzzer and acknowledgement LED ON
+        ctrl.handle_button_sample(True, now=1.10)
+        ctrl.handle_button_sample(True, now=1.15)
+        self.assertTrue(hw.buzzer_on)
+        self.assertTrue(hw.button_led_on)
+
+        # Simulate an I2C LCD exception while buzzer is active inside background worker
+        def failing_lcd(line1, line2=''):
+            raise OSError('Simulated I2C bus failure')
+
+        hw.set_lcd = failing_lcd
+        ctrl.start(poll_interval_s=0.01)
+        time.sleep(0.05)
+
+        self.assertTrue(ctrl._thread.is_alive())
+        self.assertFalse(hw.buzzer_on)
+        self.assertFalse(hw.button_led_on)
+        self.assertEqual(hw.led_bar_mask, 0)
+        self.assertIn('OSError', ctrl.last_error)
+
+        ctrl.stop()
 
     def test_shutdown_leaves_outputs_in_defined_safe_state(self):
         hw = SimulatedHardware()

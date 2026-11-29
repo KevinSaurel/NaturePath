@@ -69,6 +69,7 @@ class VisitorFeedbackController:
         self.condition = 'unavailable'
         self.reason = STATE_FEEDBACK_MAPPING['unavailable']['default_reason']
         self.press_count = 0
+        self.last_error = None
 
         self._raw_pressed = False
         self._raw_changed_at = None
@@ -86,6 +87,26 @@ class VisitorFeedbackController:
 
         self._thread = None
         self._stop_event = threading.Event()
+
+    def _clear_active_pulses(self):
+        self._buzzer_steps = []
+        self._buzzer_active = False
+        self._buzzer_phase_until = 0.0
+        self._ack_led_until = 0.0
+        self._info_until = 0.0
+
+    def _safe_reset_outputs(self, lcd_line2='Output error'):
+        """Best-effort reset of every actuator independently so one failure cannot leave outputs active."""
+        for fn in (
+            lambda: self.hardware.set_buzzer(False),
+            lambda: self.hardware.set_button_led(False),
+            lambda: self.hardware.set_led_bar(0),
+            lambda: self.hardware.set_lcd('NaturePath', lcd_line2),
+        ):
+            try:
+                fn()
+            except Exception:
+                pass
 
     def update_condition(self, condition, reason=None, stale=False, now=None):
         """Update current trail condition without sounding the buzzer."""
@@ -188,21 +209,34 @@ class VisitorFeedbackController:
         else:
             mask = spec['led_mask']
 
-        self.hardware.set_led_bar(mask)
-        self.hardware.set_button_led(now < self._ack_led_until)
-        self.hardware.set_buzzer(self._buzzer_active)
-
         line1 = spec['lcd_title']
         if now < self._info_until:
             line1 = f"{spec['lcd_title'][:12]} BTN"
-        self.hardware.set_lcd(line1, self.reason)
+
+        try:
+            self.hardware.set_buzzer(self._buzzer_active)
+            self.hardware.set_button_led(now < self._ack_led_until)
+            self.hardware.set_led_bar(mask)
+            self.hardware.set_lcd(line1, self.reason)
+            self.last_error = None
+        except Exception as exc:
+            self.last_error = f'{type(exc).__name__}: {exc}'
+            self._clear_active_pulses()
+            self._safe_reset_outputs(lcd_line2='Output error')
 
     def tick(self, now=None, poll_button=True):
         """Advance button debounce, buzzer pulses, and blink timers without blocking."""
         ts = time.monotonic() if now is None else float(now)
         triggered = False
         if poll_button and hasattr(self.hardware, 'read_button'):
-            reading = self.hardware.read_button()
+            try:
+                reading = self.hardware.read_button()
+            except Exception as exc:
+                with self.lock:
+                    self.last_error = f'{type(exc).__name__}: {exc}'
+                    self._clear_active_pulses()
+                    self._safe_reset_outputs(lcd_line2='Input error')
+                return False
             if reading.get('ok'):
                 triggered = self.handle_button_sample(reading.get('pressed', False), now=ts)
 
@@ -222,7 +256,13 @@ class VisitorFeedbackController:
 
         def _worker():
             while not self._stop_event.is_set():
-                self.tick(poll_button=True)
+                try:
+                    self.tick(poll_button=True)
+                except Exception as exc:
+                    with self.lock:
+                        self.last_error = f'{type(exc).__name__}: {exc}'
+                        self._clear_active_pulses()
+                        self._safe_reset_outputs(lcd_line2='Output error')
                 self._stop_event.wait(poll_interval_s)
 
         self._thread = threading.Thread(target=_worker, name='naturepath-feedback', daemon=True)
@@ -239,11 +279,5 @@ class VisitorFeedbackController:
         """Reset buzzer, button LED, LED bar, and LCD to a defined offline state."""
         with self.lock:
             self._stopped = True
-            self._buzzer_steps = []
-            self._buzzer_active = False
-            self._ack_led_until = 0.0
-            self._info_until = 0.0
-            self.hardware.set_buzzer(False)
-            self.hardware.set_button_led(False)
-            self.hardware.set_led_bar(0)
-            self.hardware.set_lcd('NaturePath', 'System offline')
+            self._clear_active_pulses()
+            self._safe_reset_outputs(lcd_line2='System offline')
