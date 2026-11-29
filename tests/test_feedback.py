@@ -8,7 +8,6 @@ from naturepath.feedback import (
 )
 from naturepath.hardware import SimulatedHardware
 
-
 class VisitorFeedbackTest(unittest.TestCase):
     def test_all_four_states_have_distinct_non_colour_outputs(self):
         hw = SimulatedHardware()
