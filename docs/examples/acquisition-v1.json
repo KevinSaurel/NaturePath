@@ -1,0 +1,520 @@
+{
+  "valid_hardware": {
+    "schema_version": 1,
+    "node_id": "naturepath-pi5",
+    "timestamp": "2026-11-29T22:24:27.582500+00:00",
+    "mode": "hardware",
+    "sensors": {
+      "moisture": {
+        "values": {
+          "raw": 0,
+          "millivolts": 0
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-11-29T22:24:27.092454+00:00",
+        "age_s": 0.49004650115966797,
+        "max_age_s": 10.0,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "water": {
+        "values": {
+          "raw": 2575,
+          "millivolts": 2083
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-11-29T22:24:27.093960+00:00",
+        "age_s": 0.4885408878326416,
+        "max_age_s": 10.0,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "environment": {
+        "values": {
+          "temperature_c": 21.1,
+          "humidity_pct": 48
+        },
+        "units": {
+          "temperature_c": "°C",
+          "humidity_pct": "%RH"
+        },
+        "measured_at": "2026-11-29T22:24:27.577125+00:00",
+        "age_s": 0.0053751468658447266,
+        "max_age_s": 10.0,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "accelerometer": {
+        "values": {
+          "x_g": -0.04688232536333802,
+          "y_g": 0.23441162681669012,
+          "z_g": 0.9376465072667605,
+          "tilt_deg": 14.302914425322797
+        },
+        "units": {
+          "x_g": "g",
+          "y_g": "g",
+          "z_g": "g",
+          "tilt_deg": "deg"
+        },
+        "measured_at": "2026-11-29T22:24:27.145705+00:00",
+        "age_s": 0.436795711517334,
+        "max_age_s": 10.0,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "button": {
+        "values": {
+          "pressed": false
+        },
+        "units": {
+          "pressed": "boolean"
+        },
+        "measured_at": "2026-11-29T22:24:27.582494+00:00",
+        "age_s": 5.9604644775390625e-06,
+        "max_age_s": 10.0,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      }
+    },
+    "level_reference": {
+      "status": "applied",
+      "capture_id": "d2be670027f744e585cfbbefacfe99dd",
+      "reference_g": [
+        0.0875136740115643,
+        -0.04688232536333802,
+        1.068917018284107
+      ],
+      "error": null
+    },
+    "calibrated_tilt_deg": 18.13583435851333
+  },
+  "fresh_simulation": {
+    "schema_version": 1,
+    "node_id": "fixture",
+    "timestamp": "2026-11-29T22:16:46.610813+00:00",
+    "mode": "simulation",
+    "sensors": {
+      "moisture": {
+        "values": {
+          "raw": 1500,
+          "millivolts": 1200
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "water": {
+        "values": {
+          "raw": 2650,
+          "millivolts": 2135
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "environment": {
+        "values": {
+          "temperature_c": 21,
+          "humidity_pct": 50
+        },
+        "units": {
+          "temperature_c": "°C",
+          "humidity_pct": "%RH"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 6,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "accelerometer": {
+        "values": {
+          "x_g": 0,
+          "y_g": 0,
+          "z_g": 1,
+          "tilt_deg": 0
+        },
+        "units": {
+          "x_g": "g",
+          "y_g": "g",
+          "z_g": "g",
+          "tilt_deg": "deg"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "button": {
+        "values": {
+          "pressed": false
+        },
+        "units": {
+          "pressed": "boolean"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      }
+    },
+    "level_reference": {
+      "status": "missing",
+      "capture_id": null,
+      "reference_g": null,
+      "error": null
+    },
+    "calibrated_tilt_deg": null
+  },
+  "invalid_and_missing": {
+    "schema_version": 1,
+    "node_id": "fixture",
+    "timestamp": "2026-11-29T22:16:46.610813+00:00",
+    "mode": "simulation",
+    "sensors": {
+      "moisture": {
+        "values": {
+          "raw": null,
+          "millivolts": null
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": null,
+        "age_s": null,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": false,
+        "quality": "invalid",
+        "error": "OSError: fixture ADC timeout"
+      },
+      "water": {
+        "values": {
+          "raw": null,
+          "millivolts": null
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": null,
+        "age_s": null,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": false,
+        "quality": "missing",
+        "error": "Sensor reading missing"
+      },
+      "environment": {
+        "values": {
+          "temperature_c": 21,
+          "humidity_pct": 50
+        },
+        "units": {
+          "temperature_c": "°C",
+          "humidity_pct": "%RH"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 6,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "accelerometer": {
+        "values": {
+          "x_g": 0,
+          "y_g": 0,
+          "z_g": 1,
+          "tilt_deg": 0
+        },
+        "units": {
+          "x_g": "g",
+          "y_g": "g",
+          "z_g": "g",
+          "tilt_deg": "deg"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "button": {
+        "values": {
+          "pressed": false
+        },
+        "units": {
+          "pressed": "boolean"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      }
+    },
+    "level_reference": {
+      "status": "missing",
+      "capture_id": null,
+      "reference_g": null,
+      "error": null
+    },
+    "calibrated_tilt_deg": null
+  },
+  "stale_cache": {
+    "schema_version": 1,
+    "node_id": "fixture",
+    "timestamp": "2026-11-29T22:16:46.610813+00:00",
+    "mode": "simulation",
+    "sensors": {
+      "moisture": {
+        "values": {
+          "raw": null,
+          "millivolts": null
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": null,
+        "age_s": null,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": false,
+        "quality": "invalid",
+        "error": "OSError: fixture ADC timeout"
+      },
+      "water": {
+        "values": {
+          "raw": null,
+          "millivolts": null
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": null,
+        "age_s": null,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": false,
+        "quality": "missing",
+        "error": "Sensor reading missing"
+      },
+      "environment": {
+        "values": {
+          "temperature_c": 21,
+          "humidity_pct": 50
+        },
+        "units": {
+          "temperature_c": "°C",
+          "humidity_pct": "%RH"
+        },
+        "measured_at": "2026-11-29T22:16:39.610813+00:00",
+        "age_s": 7.0,
+        "max_age_s": 6,
+        "cached": true,
+        "valid": false,
+        "quality": "stale",
+        "error": "Observation exceeded maximum age"
+      },
+      "accelerometer": {
+        "values": {
+          "x_g": 0,
+          "y_g": 0,
+          "z_g": 1,
+          "tilt_deg": 0
+        },
+        "units": {
+          "x_g": "g",
+          "y_g": "g",
+          "z_g": "g",
+          "tilt_deg": "deg"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "button": {
+        "values": {
+          "pressed": false
+        },
+        "units": {
+          "pressed": "boolean"
+        },
+        "measured_at": "2026-11-29T22:16:46.610813+00:00",
+        "age_s": 0.0,
+        "max_age_s": 2,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      }
+    },
+    "level_reference": {
+      "status": "missing",
+      "capture_id": null,
+      "reference_g": null,
+      "error": null
+    },
+    "calibrated_tilt_deg": null
+  },
+  "hardware_dht_failure": {
+    "schema_version": 1,
+    "node_id": "naturepath-pi5",
+    "timestamp": "2026-11-29T22:17:06.492004+00:00",
+    "mode": "hardware",
+    "sensors": {
+      "moisture": {
+        "values": {
+          "raw": 0,
+          "millivolts": 0
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-11-29T22:17:06.120212+00:00",
+        "age_s": 0.3717923164367676,
+        "max_age_s": 10,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "water": {
+        "values": {
+          "raw": 2625,
+          "millivolts": 2126
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-11-29T22:17:06.121737+00:00",
+        "age_s": 0.3702671527862549,
+        "max_age_s": 10,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "environment": {
+        "values": {
+          "temperature_c": null,
+          "humidity_pct": null
+        },
+        "units": {
+          "temperature_c": "°C",
+          "humidity_pct": "%RH"
+        },
+        "measured_at": null,
+        "age_s": null,
+        "max_age_s": 10,
+        "cached": false,
+        "valid": false,
+        "quality": "invalid",
+        "error": "RuntimeError: Checksum did not validate. Try again."
+      },
+      "accelerometer": {
+        "values": {
+          "x_g": -0.09376465072667604,
+          "y_g": 0.1875293014533521,
+          "z_g": 1.0314111579934366,
+          "tilt_deg": 11.490459903731454
+        },
+        "units": {
+          "x_g": "g",
+          "y_g": "g",
+          "z_g": "g",
+          "tilt_deg": "deg"
+        },
+        "measured_at": "2026-11-29T22:17:06.122403+00:00",
+        "age_s": 0.3696017265319824,
+        "max_age_s": 10,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "button": {
+        "values": {
+          "pressed": false
+        },
+        "units": {
+          "pressed": "boolean"
+        },
+        "measured_at": "2026-11-29T22:17:06.491996+00:00",
+        "age_s": 8.344650268554688e-06,
+        "max_age_s": 10,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      }
+    },
+    "level_reference": {
+      "status": "applied",
+      "capture_id": "d2be670027f744e585cfbbefacfe99dd",
+      "reference_g": [
+        0.0875136740115643,
+        -0.04688232536333802,
+        1.068917018284107
+      ],
+      "error": null
+    },
+    "calibrated_tilt_deg": 16.11333075191483
+  }
+}
