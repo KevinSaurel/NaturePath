@@ -3,7 +3,6 @@ import argparse
 import atexit
 import copy
 import csv
-import fcntl
 import io
 import json
 import math
@@ -18,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request, Response
+from .ownership import hardware_lease
 from .hardware import Hardware, SimulatedHardware, WIRING
 
 LABELS = {'moisture': ('dry', 'damp', 'wet'), 'water': ('dry', 'wet'),
@@ -152,12 +152,10 @@ class Workbench:
         return not (self.thread and self.thread.is_alive())
 
     def _run(self):
-        lockfile = None
+        lease = None
         try:
-            # Prevent two copies of this tool from owning the same physical hardware.
             if self.mode == 'hardware':
-                lockfile = (self.directory.parent / '.hardware.lock').open('a')
-                fcntl.flock(lockfile, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                lease = hardware_lease(self.directory.parent)
             self.device = self.factory()
             if self.profile and 'accelerometer' in self.profile['sensors']:
                 self.device.reference = self.profile['sensors']['accelerometer']['reference_g']
@@ -199,8 +197,8 @@ class Workbench:
             except Exception as exc:
                 with self.lock:
                     self.error = f'Cleanup failed: {exc}'
-            if lockfile:
-                lockfile.close()
+            if lease:
+                lease.close()
             with self.lock:
                 self.device = None
                 self.running = False

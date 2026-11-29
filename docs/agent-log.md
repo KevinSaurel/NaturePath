@@ -347,3 +347,35 @@ CSV uses LF line endings. No new hardware measurements were taken.
 
 Next action at the time of this entry: publish the feature branch and submit
 the evidence for team PR review. Final approval and issue closure remain pending.
+
+## 2026-11-29 UTC — Codex — Issue #8 periodic acquisition
+
+**Commit subject:** `feat(acquisition): implement periodic sampling and the v1 sample contract` (Refs #8).
+
+Added the terminal collector, cross-process hardware lease and v1 sample contract
+in `acquisition.py`, `ownership.py` and `sample.py`. Updated the hardware adapter
+and calibration workbench to preserve observation times, coordinate GPIO/I2C and
+restore the collector's SIGTERM handler across lazy DHT initialization. Documented
+downstream integration, examples and the real run in `docs/acquisition.md`,
+`docs/examples/acquisition-v1.json` and `docs/evidence/np-08/pi-run.jsonl`.
+Updated architecture, handoff context and regression tests.
+
+The five-second monotonic schedule skips missed ticks. Sensor records expose
+freshness and errors independently. The optional #7 level reference supplies
+a second tilt while preserving the original measurements. The operator reports
+0 ADC in air without soil contact. Acquisition accepts successful zeros.
+Interpreting values outside calibrated ranges remains with #9.
+
+All 42 tests passed, including the original 27 calibration/evidence tests.
+Working-tree and staged diff whitespace checks passed. The original #7 evidence
+has no diff and the #8 run SHA-256 matches the externally reviewed artifact.
+The earlier authorized 180-second Pi run produced 36 hardware samples, including
+two DHT checksum errors isolated to that sensor. SIGTERM exited 0 and the lease
+was reacquired. No new hardware run was performed for publication.
+
+Rechecked issue #8 and Project 2: open, In Progress, P0, Sprint 2, assigned to
+hugoArenaza-deusto, no comments, blocker #6 closed. Verified commit author
+Hugo Arenaza <hugo.arenaza@opendeusto.es>. The user reported satisfactory
+external review and authorized branch publication. The user will open the PR
+manually. GitHub PR review and merge are pending. Button transitions and
+controlled soil stimuli were outside the recorded run.

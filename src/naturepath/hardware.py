@@ -2,7 +2,11 @@
 import math
 import os
 import random
+import signal
+import threading
 import time
+
+DHT_INTERVAL_S = 3
 
 WIRING = {
     'moisture': {'port': 'A0', 'channel': 0},
@@ -32,6 +36,27 @@ def signed_axis(value):
     return value - 64 if value & 0x20 else value
 
 
+def _new_dht():
+    # Blinka imports PulseIn even in bitbang mode. Some Pi builds install
+    # a process-wide SIGTERM handler on import. Preserve the owner's handler,
+    # including a termination request arriving while the imports are running.
+    main_thread = threading.current_thread() is threading.main_thread()
+    if main_thread:
+        previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+        previous_handler = signal.getsignal(signal.SIGTERM)
+    try:
+        os.environ['BLINKA_SKIP_DEPENDENCY_CHECK'] = '1'
+        import adafruit_dht
+        import board
+        return adafruit_dht.DHT11(board.D5, use_pulseio=False)
+    finally:
+        if main_thread:
+            try:
+                signal.signal(signal.SIGTERM, previous_handler)
+            finally:
+                signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+
+
 class Hardware:
     """Construct only on explicit user start; no automatic output pulses."""
     mode = 'hardware'
@@ -43,7 +68,7 @@ class Hardware:
         self.claimed = set()
         self.accel_ready = False
         self.dht = None
-        self.env_last = 0
+        self.env_last = -math.inf
         self.env_result = None
         self.env_error = None
         self.reference = (0, 0, 1)
@@ -91,19 +116,14 @@ class Hardware:
 
     def _environment(self):
         # DHT measurements are slow and must not be polled at the ADC frequency.
-        if time.monotonic() - self.env_last < 3:
+        if time.monotonic() - self.env_last < DHT_INTERVAL_S:
             if self.env_result:
-                return self.env_result
+                return {**self.env_result, 'cached': True}
             raise RuntimeError(self.env_error or 'DHT11 unavailable; waiting before the next read attempt')
         self.env_last = time.monotonic()
         try:
             if self.dht is None:
-                # Runtime imports must never prompt or install optional PWM/NeoPixel
-                # backends inside a sensor worker attached to the user's terminal.
-                os.environ['BLINKA_SKIP_DEPENDENCY_CHECK'] = '1'
-                import adafruit_dht
-                import board
-                self.dht = adafruit_dht.DHT11(board.D5, use_pulseio=False)
+                self.dht = _new_dht()
             temperature, humidity = self.dht.temperature, self.dht.humidity
             if temperature is None or humidity is None:
                 raise ValueError('DHT11 returned no measurement')
@@ -133,7 +153,9 @@ class Hardware:
                    'button': self._button}
         for name, reader in readers.items():
             try:
-                result[name] = {'ok': True, **reader()}
+                reading = reader()
+                reading.setdefault('measured_at', time.time())
+                result[name] = {'ok': True, **reading}
             except Exception as exc:
                 if name == 'accelerometer':
                     self.accel_ready = False
@@ -239,6 +261,8 @@ class SimulatedHardware:
         result['environment'] = {'ok': True, 'temperature_c': 22, 'humidity_pct': 55,
                                  'measured_at': time.time()}
         result['button'] = {'ok': True, 'pressed': False}
+        for reading in result.values():
+            reading.setdefault('measured_at', time.time())
         return result
 
     def test_output(self, name):

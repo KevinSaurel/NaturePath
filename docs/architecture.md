@@ -41,3 +41,8 @@ explícitamente, sin sustituir silenciosamente fallos del hardware.
 El JSON de ejemplo del PDF contiene `node_id`, `soil_moisture`, `status` y `timestamp`.
 Antes de implementar, concretar esquema, unidades, información de errores y códigos HTTP.
 No hay rutas HTTP implementadas en esta preparación.
+
+## Implemented acquisition layer
+
+The standalone collector, versioned telemetry contract, hardware lease and downstream
+integration points are documented in [Periodic acquisition](acquisition.md).

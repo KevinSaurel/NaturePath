@@ -2,6 +2,53 @@
 
 Last updated: 29 November 2026 (UTC).
 
+## Issue #8 acquisition handoff (29 November, UTC)
+
+The #7 status below is historical. GitHub closed #7 and Project KevinSaurel/2
+marks it Done. PR #26 merged its evidence commit `e5bfb43` into main at
+`ae41fa9`. No #7 source evidence was changed by #8.
+
+Issue #8 is open and In Progress, P0, assigned to hugoArenaza-deusto in the
+Sprint 2 milestone and Project sprint, without issue comments. GitHub lists
+closed #6 as its formal blocker and #10, #12 and #17 as directly blocked by
+#8. The #9 and #11 guides also consume the sample contract. #9–#11 are Todo
+and #12 is In Progress. Kevin's open PR #24 was inspected at `b1c8a43`.
+Its fast controller can share the collector's device and reentrant lock.
+The integration and real button latency check remain with #12.
+
+The local branch `feat/np-08-acquisition-loop` starts at `ae41fa9`.
+[Acquisition](acquisition.md) defines the CLI, JSON Lines v1, two-period age
+limits, measurement timestamps and calibration reference behavior. The driver
+preserves the original tilt and axes. The collector derives a second tilt
+from the explicit #7 level vector. A host-wide flock and the old calibration
+lock protect hardware construction through cleanup. Simulation is opt-in.
+
+The first two three-minute hardware runs emitted telemetry but exited 1 on
+SIGTERM. The Pi's Blinka PulseIn import replaced the CLI signal handler.
+The DHT adapter now preserves it during lazy startup. The regression covers
+a signal arriving on both successful and failed initialization. The operator
+confirmed the sensors were free and authorized the read. All 42 automated
+tests passed, including the original 27 workbench/evidence tests.
+
+The corrected [three-minute Pi run](evidence/np-08/pi-run.jsonl) produced
+36 hardware samples at the default five-second interval. All 36 soil, water,
+accelerometer and button readings were fresh. Two DHT checksums failed, leaving
+34 fresh ambient readings. All 36 samples carried the #7 level reference.
+Soil A0 remained 0 and the button was unpressed throughout. No controlled
+stimulus was applied. SIGTERM returned 0 with empty stderr. A separate
+process then reacquired the lease and fuser showed no sensor device in use
+within the operator account's visibility.
+
+The operator confirmed the soil probe reads 0 ADC counts in air without soil
+contact. Successful zero readings retain their original value and validity.
+Issue #9 owns interpretation outside the calibrated ranges.
+
+The user reported a satisfactory external review and approved commit and push
+of the #8 branch. The user will open the PR manually. GitHub review and merge
+remain pending.
+Keep classification, storage/API, dashboard and visitor feedback in their
+respective issues. Earlier handoff entries below describe previous snapshots.
+
 ## Issue #7 evidence revised after operator review
 
 On 29 November, Codex analysed the 11 existing hardware captures (320 samples)
