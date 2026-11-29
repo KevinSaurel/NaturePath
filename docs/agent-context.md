@@ -1,6 +1,48 @@
 # Current agent handoff context
 
-Last updated: 26 November 2026 (UTC).
+Last updated: 29 November 2026 (UTC).
+
+## Issue #7 evidence revised after operator review
+
+On 29 November, Codex analysed the 11 existing hardware captures (320 samples)
+and the saved experimental profile without changing originals or accessing GPIO.
+See [calibration results](calibration-results-2026-11-29.md), including the linked
+CSV/JSON exports and profile handoff contract for #9. This supersedes the older
+statements below that no real calibration references exist or soil response has
+never been recorded. Those paragraphs describe the earlier sessions.
+
+The user reported an external review and supplied operator clarifications: water
+was completely dry/wet as labelled (the contradictory dry note was a data-entry
+error); all moisture conditions used the same type of soil; 0° used a level
+surface, 90° a right angle, and 10°/30°/45° were visually estimated without an
+instrument. See the hash-bound operator supplement linked from the results report.
+This explicitly resolves the previous dry-water uncertainty without changing notes
+or measurements. Raw files and their original SHA-256 hashes remain unchanged.
+
+Soil provisional raw boundaries remain 1496 and 2340.5; water decreases with wetness
+and has boundary 1340.5. The references are sufficient as initial experimental
+calibration for the MVP, not scientific validation or independent reproducibility.
+All stored angles match default zero; final-zero recomputation differs from the
+nominal 30° estimate by +4.781°, which cannot be treated as sensor accuracy error.
+No independent repeats, fully specified soil placement or traceable ambient
+reference exist. The team must decide whether the live known-angle/repeatability
+criteria require additional physical work before closure; #7 remains open.
+
+Live GitHub reads verified #7 open, P0, both KevinSaurel and hugoArenaza-deusto
+assigned, Sprint 2 milestone (due 3 December), no comments, and #6 closed as its
+dependency. Authenticated CLI reads now verify Project KevinSaurel/2,
+`Nature Path-iotFinalProject`, Status `In Progress`, Priority `P0`, Sprint `Sprint 2`.
+This corrects the older Project-access limitation below; no remote state changed.
+
+Branch `feat/np-07-calibration-evidence` starts at main `db2b048`, preserving the
+separate #12 branch. Twenty-seven tests passed (20 calibration + 7 evidence).
+The exporter now derives condition counts/default-zero warnings dynamically;
+session-specific statements are explicit optional context, bound to source hashes.
+The operator reported a satisfactory external review and approved publication.
+The PR asks the team to accept approximate angular references and the measurements
+for initial MVP use, with independent reproducibility still unverified. It also
+proposes assigning equality to the wetter category and keeping all thresholds
+experimental. Final team approval is pending.
 
 The user resumed preparation on 19 November, initially with modules disconnected;
 a port map and local visual calibration tool are now implemented. See the

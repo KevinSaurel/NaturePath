@@ -318,3 +318,32 @@ actual linked Project, fields and related items; record verified ownership/statu
 and any mismatches. Check live refs again before publishing, then use the team's
 PR review flow with issue references. This documentation commit is local; no
 push, PR creation, review or merge was requested or performed.
+
+## 2026-11-29 UTC — Codex — Issue #7 hardware calibration evidence
+
+**Commit subject:** `feat(calibration): export real hardware references for the MVP` (Refs #7).
+
+Archived 11 hardware captures (320 observations), CSV readings, the original
+profile, operator clarifications and a SHA-256 manifest in `docs/evidence/np-07/`.
+The offline exporter and its regression tests reproduce the profile and distinguish
+stored angles from angles recalculated with the saved zero. The results report
+and agent context describe the substrate, corrected dry-water note and angle setups.
+
+The operator reported a satisfactory external review and authorized publication.
+Four proposals await final PR approval: use approximate angles as initial MVP
+references, accept the measured batches without asserting independent reproducibility,
+assign exact threshold ties to the wetter category, and keep the thresholds
+experimental. Soil boundaries are 1496 and 2340.5 raw counts. Water has opposite
+polarity and a 1340.5 boundary. Each condition has one batch. The intermediate
+angles were estimated visually and reference uncertainty is unknown.
+
+Verified the live issue, comments and Project fields before committing. Issue #7
+was open, P0, Sprint 2 and In Progress, assigned to KevinSaurel and
+hugoArenaza-deusto, with dependency #6 closed. The local author identity was
+Hugo Arenaza <hugo.arenaza@opendeusto.es>. Regeneration from the original files
+with operator context succeeded. All 27 tests passed (20 workbench and seven
+evidence tests). Both working-tree and staged diff whitespace checks passed.
+CSV uses LF line endings. No new hardware measurements were taken.
+
+Next action at the time of this entry: publish the feature branch and submit
+the evidence for team PR review. Final approval and issue closure remain pending.

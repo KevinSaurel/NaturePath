@@ -1,0 +1,84 @@
+{
+  "created_at": "2026-11-29T21:27:23.045876+00:00",
+  "mode": "hardware",
+  "wiring": {
+    "moisture": {
+      "port": "A0",
+      "channel": 0
+    },
+    "water": {
+      "port": "A2",
+      "channel": 2
+    },
+    "environment": {
+      "port": "D5",
+      "gpio": 5
+    },
+    "buzzer": {
+      "port": "D16",
+      "gpio": 16
+    },
+    "led_bar": {
+      "port": "D22",
+      "data": 22,
+      "clock": 23
+    },
+    "button": {
+      "port": "D24",
+      "led": 24,
+      "input": 25
+    },
+    "lcd": {
+      "port": "I2C",
+      "address": 62
+    },
+    "accelerometer": {
+      "port": "I2C",
+      "address": 76
+    }
+  },
+  "purpose": "Experimental references; not a validated trail safety index",
+  "sensors": {
+    "moisture": {
+      "labels": [
+        "dry",
+        "damp",
+        "wet"
+      ],
+      "raw_increases_with_wetness": true,
+      "boundaries_raw": [
+        1496.0,
+        2340.5
+      ],
+      "capture_ids": [
+        "8880762393ad4ee79f3748154cdcfaf8",
+        "7cbad58a20e84d31b06d1fdb3d6d991d",
+        "17338a270a03487e9874d1791a18d660"
+      ]
+    },
+    "water": {
+      "labels": [
+        "dry",
+        "wet"
+      ],
+      "raw_increases_with_wetness": false,
+      "boundaries_raw": [
+        1340.5
+      ],
+      "capture_ids": [
+        "afcb3e1d7530433895b11d5cd6cf4455",
+        "c286cfd484834fe8b94833af4db02082"
+      ]
+    },
+    "accelerometer": {
+      "reference_g": [
+        0.0875136740115643,
+        -0.04688232536333802,
+        1.068917018284107
+      ],
+      "capture_id": "d2be670027f744e585cfbbefacfe99dd",
+      "note": "Zero reference only; validate with known angles"
+    }
+  },
+  "pending": []
+}

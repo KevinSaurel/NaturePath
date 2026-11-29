@@ -1,0 +1,712 @@
+{
+  "schema_version": 2,
+  "mode": "hardware",
+  "source_files": [
+    {
+      "file": "capture-00c2e1f8e6e840abafee8fe024e72c7d.json",
+      "sha256": "b624b4b41c6d88ab2155cfd58468b0b1c78c34bde4b8a02be5451aea8db3ae58"
+    },
+    {
+      "file": "capture-17338a270a03487e9874d1791a18d660.json",
+      "sha256": "b5f421496b8426487ca4537883ed47ca002dc5bfb8e136579cddbd325c188075"
+    },
+    {
+      "file": "capture-252bf60023494493b998374beaea35f2.json",
+      "sha256": "49f27649f2ba3f4554952005e339ea391e6611cb1898767fe45b0af26a9eeddf"
+    },
+    {
+      "file": "capture-385e867055254262904ba52810f9386a.json",
+      "sha256": "413966b3e890221214b9970f737aedc36684a1a214993021d56de332edbd6a44"
+    },
+    {
+      "file": "capture-78388acb87c44c7886d8a6c176aeb513.json",
+      "sha256": "62fd26e9536ff68a68011a84a1ac8a93625aa58b544b6f625b2ad7e31a6ff6f1"
+    },
+    {
+      "file": "capture-7cbad58a20e84d31b06d1fdb3d6d991d.json",
+      "sha256": "488fd84b1dda3624fb3fe4184de46639d81470e8e346bd8d6a7f0c5017050e16"
+    },
+    {
+      "file": "capture-8880762393ad4ee79f3748154cdcfaf8.json",
+      "sha256": "a54488a1d05c72b00fd77803ac43b7fa9ea617831aa664151d310d18e246f419"
+    },
+    {
+      "file": "capture-8cca302aefc14d659dc3208200d64f16.json",
+      "sha256": "5c6d251002e9a0a2547546898f04c92eb5a49e87d2b93a4d680d63aadc767507"
+    },
+    {
+      "file": "capture-afcb3e1d7530433895b11d5cd6cf4455.json",
+      "sha256": "61c92d45a653e3d50695e5439976d1662bd384944c17a3e3fab17b1df21cb642"
+    },
+    {
+      "file": "capture-c286cfd484834fe8b94833af4db02082.json",
+      "sha256": "ae397fa2a55ed76a0578ffbdb0d874221420c7b414d13aa039356f35326878cd"
+    },
+    {
+      "file": "capture-d2be670027f744e585cfbbefacfe99dd.json",
+      "sha256": "08e4bf038fe048b5a137446f11337b38033088c7a7ce74d7e211541cf96415a0"
+    },
+    {
+      "file": "profile.json",
+      "sha256": "ba08a016481fe9d01aaf4ee81a00397b999297239e89a65afecb149b8ebd38a7"
+    }
+  ],
+  "capture_count": 11,
+  "sample_count": 320,
+  "batches": [
+    {
+      "id": "385e867055254262904ba52810f9386a",
+      "sensor": "environment",
+      "label": "observation",
+      "notes": "Ambient inside a house. It looks promising, same temperature as the termomether inside my house. Seems accurate.",
+      "known_angle": null,
+      "created_at": "2026-11-29T18:50:23.025510+00:00",
+      "summary": {
+        "temperature_c": {
+          "mean": 20.689999999999998,
+          "median": 20.7,
+          "min": 20.6,
+          "max": 20.7,
+          "std": 0.02999999999999936
+        },
+        "humidity_pct": {
+          "mean": 48,
+          "median": 48.0,
+          "min": 48,
+          "max": 48,
+          "std": 0.0
+        }
+      },
+      "sample_count": 20,
+      "first_timestamp": 1795978223.7167408,
+      "last_timestamp": 1795978288.1790252,
+      "duration_seconds": 64.46228432655334
+    },
+    {
+      "id": "d2be670027f744e585cfbbefacfe99dd",
+      "sensor": "accelerometer",
+      "label": "level",
+      "notes": "Refrencia del angulo, apoyado plano sobre una mesa. ",
+      "known_angle": null,
+      "created_at": "2026-11-29T19:10:43.155073+00:00",
+      "summary": {
+        "x_g": {
+          "mean": 0.0875136740115643,
+          "median": 0.09376465072667604,
+          "min": 0.0,
+          "max": 0.1406469760900141,
+          "std": 0.031410769248697894
+        },
+        "y_g": {
+          "mean": -0.04688232536333802,
+          "median": -0.04688232536333802,
+          "min": -0.09376465072667604,
+          "max": 0.04688232536333802,
+          "std": 0.03631489307273715
+        },
+        "z_g": {
+          "mean": 1.068917018284107,
+          "median": 1.0782934833567746,
+          "min": 0.9845288326300985,
+          "max": 1.1251758087201127,
+          "std": 0.0281293952180028
+        },
+        "tilt_deg": {
+          "mean": 5.627908749242162,
+          "median": 5.552864588113412,
+          "min": 2.4895529219992745,
+          "max": 8.909354676474717,
+          "std": 1.6750172118354343
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795979443.260533,
+      "last_timestamp": 1795979459.717407,
+      "duration_seconds": 16.456873893737793,
+      "recomputed_with_saved_zero": {
+        "mean": 2.1403196934272115,
+        "median": 2.465110660695608,
+        "min": 0.2899210368426925,
+        "max": 5.27206018754067,
+        "std": 1.3841587002761166
+      },
+      "max_abs_difference_from_default_zero_deg": 0.0
+    },
+    {
+      "id": "252bf60023494493b998374beaea35f2",
+      "sensor": "accelerometer",
+      "label": "angle",
+      "notes": "Refrencia del angulo, apoyado plano sobre una mesa. ",
+      "known_angle": 90,
+      "created_at": "2026-11-29T19:11:46.958742+00:00",
+      "summary": {
+        "x_g": {
+          "mean": -0.9298327863728708,
+          "median": -0.9376465072667605,
+          "min": -0.9845288326300985,
+          "max": -0.8438818565400844,
+          "std": 0.04029941227762972
+        },
+        "y_g": {
+          "mean": -0.07657446476011877,
+          "median": -0.09376465072667604,
+          "min": -0.1406469760900141,
+          "max": 0.0,
+          "std": 0.03525711571395055
+        },
+        "z_g": {
+          "mean": 0.05625879043600562,
+          "median": 0.04688232536333802,
+          "min": 0.0,
+          "max": 0.1406469760900141,
+          "std": 0.03903733707390779
+        },
+        "tilt_deg": {
+          "mean": 86.52649387701841,
+          "median": 87.06626459194459,
+          "min": 81.03957372783273,
+          "max": 90.0,
+          "std": 2.4312249915380573
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795979507.260745,
+      "last_timestamp": 1795979523.7293544,
+      "duration_seconds": 16.46860933303833,
+      "recomputed_with_saved_zero": {
+        "mean": 90.98222338666267,
+        "median": 91.55853018126022,
+        "min": 85.58743066049905,
+        "max": 94.55125977954667,
+        "std": 2.412312093193378
+      },
+      "max_abs_difference_from_default_zero_deg": 0.0,
+      "stored_mean_error_deg": -3.47350612298159,
+      "recomputed_mean_error_deg": 0.9822233866626675
+    },
+    {
+      "id": "78388acb87c44c7886d8a6c176aeb513",
+      "sensor": "accelerometer",
+      "label": "angle",
+      "notes": "Refrencia del angulo, apoyado plano sobre una mesa. ",
+      "known_angle": 45,
+      "created_at": "2026-11-29T19:12:30.726039+00:00",
+      "summary": {
+        "x_g": {
+          "mean": -0.6704172526957338,
+          "median": -0.6563525550867324,
+          "min": -0.7501172058134083,
+          "max": -0.6094702297233944,
+          "std": 0.03236804997219562
+        },
+        "y_g": {
+          "mean": -0.04063134864822628,
+          "median": -0.04688232536333802,
+          "min": -0.09376465072667604,
+          "max": 0.0,
+          "std": 0.031410769248697894
+        },
+        "z_g": {
+          "mean": 0.7313642756680732,
+          "median": 0.7501172058134083,
+          "min": 0.7032348804500704,
+          "max": 0.7501172058134083,
+          "std": 0.022967555019063973
+        },
+        "tilt_deg": {
+          "mean": 42.57959403959719,
+          "median": 43.09779468717244,
+          "min": 39.17660147925529,
+          "max": 47.069172110165034,
+          "std": 1.7466025475019045
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795979550.8680372,
+      "last_timestamp": 1795979567.3248928,
+      "duration_seconds": 16.456855535507202,
+      "recomputed_with_saved_zero": {
+        "mean": 47.15805778990142,
+        "median": 47.65228545783227,
+        "min": 43.72626224235156,
+        "max": 51.469179394587634,
+        "std": 1.7345732317848863
+      },
+      "max_abs_difference_from_default_zero_deg": 0.0,
+      "stored_mean_error_deg": -2.4204059604028103,
+      "recomputed_mean_error_deg": 2.15805778990142
+    },
+    {
+      "id": "00c2e1f8e6e840abafee8fe024e72c7d",
+      "sensor": "accelerometer",
+      "label": "angle",
+      "notes": "",
+      "known_angle": 10,
+      "created_at": "2026-11-29T20:13:40.910915+00:00",
+      "summary": {
+        "x_g": {
+          "mean": 0.22816065010157838,
+          "median": 0.23441162681669012,
+          "min": 0.1875293014533521,
+          "max": 0.2812939521800282,
+          "std": 0.0314107692486979
+        },
+        "y_g": {
+          "mean": -0.05782153461478356,
+          "median": -0.04688232536333802,
+          "min": -0.09376465072667604,
+          "max": 0.0,
+          "std": 0.026196366016940476
+        },
+        "z_g": {
+          "mean": 1.0532895764963277,
+          "median": 1.0314111579934366,
+          "min": 1.0314111579934366,
+          "max": 1.1251758087201127,
+          "std": 0.02633583301508469
+        },
+        "tilt_deg": {
+          "mean": 12.680729190613608,
+          "median": 12.774671193050107,
+          "min": 9.865806943084403,
+          "max": 15.455547179587278,
+          "std": 1.6184011880222753
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795983221.0724728,
+      "last_timestamp": 1795983237.5295818,
+      "duration_seconds": 16.457108974456787,
+      "recomputed_with_saved_zero": {
+        "mean": 7.696077670971549,
+        "median": 7.955060627374161,
+        "min": 5.1807548113084945,
+        "max": 10.564528216327474,
+        "std": 1.6028874109422917
+      },
+      "max_abs_difference_from_default_zero_deg": 0.0,
+      "stored_mean_error_deg": 2.680729190613608,
+      "recomputed_mean_error_deg": -2.3039223290284507
+    },
+    {
+      "id": "8cca302aefc14d659dc3208200d64f16",
+      "sensor": "accelerometer",
+      "label": "angle",
+      "notes": "",
+      "known_angle": 30,
+      "created_at": "2026-11-29T20:15:33.147460+00:00",
+      "summary": {
+        "x_g": {
+          "mean": -0.5000781372089389,
+          "median": -0.5157055789967183,
+          "min": -0.5625879043600563,
+          "max": -0.4219409282700422,
+          "std": 0.038912016246253296
+        },
+        "y_g": {
+          "mean": -0.054696046257227696,
+          "median": -0.04688232536333802,
+          "min": -0.1406469760900141,
+          "max": 0.0,
+          "std": 0.034415870519683145
+        },
+        "z_g": {
+          "mean": 0.8626347866854196,
+          "median": 0.8438818565400844,
+          "min": 0.7969995311767464,
+          "max": 0.9376465072667605,
+          "std": 0.031098216505910926
+        },
+        "tilt_deg": {
+          "mean": 30.29477600079155,
+          "median": 30.17092676946717,
+          "min": 25.34617594194669,
+          "max": 35.21759296819271,
+          "std": 2.144518630160336
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795983333.535733,
+      "last_timestamp": 1795983349.9935026,
+      "duration_seconds": 16.457769632339478,
+      "recomputed_with_saved_zero": {
+        "mean": 34.78072254185244,
+        "median": 34.713525013623176,
+        "min": 30.121063885169054,
+        "max": 39.96337375693221,
+        "std": 2.1715439351837196
+      },
+      "max_abs_difference_from_default_zero_deg": 0.0,
+      "stored_mean_error_deg": 0.29477600079155053,
+      "recomputed_mean_error_deg": 4.780722541852441
+    },
+    {
+      "id": "c286cfd484834fe8b94833af4db02082",
+      "sensor": "water",
+      "label": "wet",
+      "notes": "Poca agua",
+      "known_angle": null,
+      "created_at": "2026-11-29T20:24:36.197940+00:00",
+      "summary": {
+        "raw": {
+          "mean": 320.4,
+          "median": 323.5,
+          "min": 276,
+          "max": 353,
+          "std": 23.484179071593427
+        },
+        "millivolts": {
+          "mean": 257.46666666666664,
+          "median": 260.5,
+          "min": 220,
+          "max": 283,
+          "std": 18.773622156869166
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795983876.3436363,
+      "last_timestamp": 1795983892.8014088,
+      "duration_seconds": 16.457772493362427
+    },
+    {
+      "id": "afcb3e1d7530433895b11d5cd6cf4455",
+      "sensor": "water",
+      "label": "dry",
+      "notes": "Poca agua",
+      "known_angle": null,
+      "created_at": "2026-11-29T20:25:08.967488+00:00",
+      "summary": {
+        "raw": {
+          "mean": 2662.766666666667,
+          "median": 2649.0,
+          "min": 2328,
+          "max": 3156,
+          "std": 163.8079532732021
+        },
+        "millivolts": {
+          "mean": 2160.6666666666665,
+          "median": 2140.5,
+          "min": 1919,
+          "max": 2546,
+          "std": 144.89544122880088
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795983909.2588396,
+      "last_timestamp": 1795983925.346726,
+      "duration_seconds": 16.087886333465576
+    },
+    {
+      "id": "7cbad58a20e84d31b06d1fdb3d6d991d",
+      "sensor": "moisture",
+      "label": "damp",
+      "notes": "Maceta con tierra humeda",
+      "known_angle": null,
+      "created_at": "2026-11-29T20:27:18.808441+00:00",
+      "summary": {
+        "raw": {
+          "mean": 2053.7,
+          "median": 2060.5,
+          "min": 1988,
+          "max": 2092,
+          "std": 30.688923083093027
+        },
+        "millivolts": {
+          "mean": 1657.6333333333334,
+          "median": 1660.0,
+          "min": 1600,
+          "max": 1703,
+          "std": 25.153506492910463
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795984039.1939294,
+      "last_timestamp": 1795984055.6622028,
+      "duration_seconds": 16.468273401260376
+    },
+    {
+      "id": "8880762393ad4ee79f3748154cdcfaf8",
+      "sensor": "moisture",
+      "label": "dry",
+      "notes": "Maceta con tierra seca teniendo en cuenta que siempre esta algo humeda",
+      "known_angle": null,
+      "created_at": "2026-11-29T20:43:54.163877+00:00",
+      "summary": {
+        "raw": {
+          "mean": 924.6333333333333,
+          "median": 916.5,
+          "min": 895,
+          "max": 1004,
+          "std": 27.46207485889505
+        },
+        "millivolts": {
+          "mean": 743.6666666666666,
+          "median": 739.5,
+          "min": 721,
+          "max": 804,
+          "std": 20.590181047177694
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795985034.3932486,
+      "last_timestamp": 1795985050.8502603,
+      "duration_seconds": 16.457011699676514
+    },
+    {
+      "id": "17338a270a03487e9874d1791a18d660",
+      "sensor": "moisture",
+      "label": "wet",
+      "notes": "Con mucho agua",
+      "known_angle": null,
+      "created_at": "2026-11-29T20:49:13.557087+00:00",
+      "summary": {
+        "raw": {
+          "mean": 2617.133333333333,
+          "median": 2616.5,
+          "min": 2589,
+          "max": 2646,
+          "std": 14.396141458352265
+        },
+        "millivolts": {
+          "mean": 2107.0333333333333,
+          "median": 2107.5,
+          "min": 2084,
+          "max": 2127,
+          "std": 12.017995765610097
+        }
+      },
+      "sample_count": 30,
+      "first_timestamp": 1795985354.1786225,
+      "last_timestamp": 1795985370.2665753,
+      "duration_seconds": 16.087952852249146
+    }
+  ],
+  "profile_reproduced": true,
+  "condition_batches": [
+    {
+      "sensor": "environment",
+      "label": "observation",
+      "known_angle": null,
+      "batch_count": 1,
+      "capture_ids": [
+        "385e867055254262904ba52810f9386a"
+      ]
+    },
+    {
+      "sensor": "accelerometer",
+      "label": "level",
+      "known_angle": null,
+      "batch_count": 1,
+      "capture_ids": [
+        "d2be670027f744e585cfbbefacfe99dd"
+      ]
+    },
+    {
+      "sensor": "accelerometer",
+      "label": "angle",
+      "known_angle": 90,
+      "batch_count": 1,
+      "capture_ids": [
+        "252bf60023494493b998374beaea35f2"
+      ]
+    },
+    {
+      "sensor": "accelerometer",
+      "label": "angle",
+      "known_angle": 45,
+      "batch_count": 1,
+      "capture_ids": [
+        "78388acb87c44c7886d8a6c176aeb513"
+      ]
+    },
+    {
+      "sensor": "accelerometer",
+      "label": "angle",
+      "known_angle": 10,
+      "batch_count": 1,
+      "capture_ids": [
+        "00c2e1f8e6e840abafee8fe024e72c7d"
+      ]
+    },
+    {
+      "sensor": "accelerometer",
+      "label": "angle",
+      "known_angle": 30,
+      "batch_count": 1,
+      "capture_ids": [
+        "8cca302aefc14d659dc3208200d64f16"
+      ]
+    },
+    {
+      "sensor": "water",
+      "label": "wet",
+      "known_angle": null,
+      "batch_count": 1,
+      "capture_ids": [
+        "c286cfd484834fe8b94833af4db02082"
+      ]
+    },
+    {
+      "sensor": "water",
+      "label": "dry",
+      "known_angle": null,
+      "batch_count": 1,
+      "capture_ids": [
+        "afcb3e1d7530433895b11d5cd6cf4455"
+      ]
+    },
+    {
+      "sensor": "moisture",
+      "label": "damp",
+      "known_angle": null,
+      "batch_count": 1,
+      "capture_ids": [
+        "7cbad58a20e84d31b06d1fdb3d6d991d"
+      ]
+    },
+    {
+      "sensor": "moisture",
+      "label": "dry",
+      "known_angle": null,
+      "batch_count": 1,
+      "capture_ids": [
+        "8880762393ad4ee79f3748154cdcfaf8"
+      ]
+    },
+    {
+      "sensor": "moisture",
+      "label": "wet",
+      "known_angle": null,
+      "batch_count": 1,
+      "capture_ids": [
+        "17338a270a03487e9874d1791a18d660"
+      ]
+    }
+  ],
+  "default_zero_capture_ids": [
+    "d2be670027f744e585cfbbefacfe99dd",
+    "252bf60023494493b998374beaea35f2",
+    "78388acb87c44c7886d8a6c176aeb513",
+    "00c2e1f8e6e840abafee8fe024e72c7d",
+    "8cca302aefc14d659dc3208200d64f16"
+  ],
+  "validation_status": "experimental; scientific validation and independent reproducibility are not established by this analysis",
+  "limitations": [
+    "Batch counts and within-batch spread do not establish independent repeatability; independence is not encoded in the capture schema.",
+    "This offline analysis does not validate trail risk thresholds or field accuracy.",
+    "11 observed conditions have only one saved batch; see condition_batches for their capture IDs.",
+    "5 accelerometer batches match default zero (0,0,1); see default_zero_capture_ids. Final-zero angles are separate offline derivations."
+  ],
+  "operator_context": {
+    "file": "operator-clarifications.json",
+    "sha256": "73721475b71311a7837ef3d8c857e9fb726ac62df6fb38d51274e790b750abc7",
+    "content": {
+      "schema_version": 1,
+      "session": "2026-11-29 hardware calibration, issue #7",
+      "provenance": "Operator clarification supplied by the user after reporting an external review of the local changes; not a PR review or new measurement.",
+      "scope": "Applies only to the exact source-file hashes below. Original notes and measurements remain unchanged.",
+      "source_files": [
+        {
+          "file": "capture-00c2e1f8e6e840abafee8fe024e72c7d.json",
+          "sha256": "b624b4b41c6d88ab2155cfd58468b0b1c78c34bde4b8a02be5451aea8db3ae58"
+        },
+        {
+          "file": "capture-17338a270a03487e9874d1791a18d660.json",
+          "sha256": "b5f421496b8426487ca4537883ed47ca002dc5bfb8e136579cddbd325c188075"
+        },
+        {
+          "file": "capture-252bf60023494493b998374beaea35f2.json",
+          "sha256": "49f27649f2ba3f4554952005e339ea391e6611cb1898767fe45b0af26a9eeddf"
+        },
+        {
+          "file": "capture-385e867055254262904ba52810f9386a.json",
+          "sha256": "413966b3e890221214b9970f737aedc36684a1a214993021d56de332edbd6a44"
+        },
+        {
+          "file": "capture-78388acb87c44c7886d8a6c176aeb513.json",
+          "sha256": "62fd26e9536ff68a68011a84a1ac8a93625aa58b544b6f625b2ad7e31a6ff6f1"
+        },
+        {
+          "file": "capture-7cbad58a20e84d31b06d1fdb3d6d991d.json",
+          "sha256": "488fd84b1dda3624fb3fe4184de46639d81470e8e346bd8d6a7f0c5017050e16"
+        },
+        {
+          "file": "capture-8880762393ad4ee79f3748154cdcfaf8.json",
+          "sha256": "a54488a1d05c72b00fd77803ac43b7fa9ea617831aa664151d310d18e246f419"
+        },
+        {
+          "file": "capture-8cca302aefc14d659dc3208200d64f16.json",
+          "sha256": "5c6d251002e9a0a2547546898f04c92eb5a49e87d2b93a4d680d63aadc767507"
+        },
+        {
+          "file": "capture-afcb3e1d7530433895b11d5cd6cf4455.json",
+          "sha256": "61c92d45a653e3d50695e5439976d1662bd384944c17a3e3fab17b1df21cb642"
+        },
+        {
+          "file": "capture-c286cfd484834fe8b94833af4db02082.json",
+          "sha256": "ae397fa2a55ed76a0578ffbdb0d874221420c7b414d13aa039356f35326878cd"
+        },
+        {
+          "file": "capture-d2be670027f744e585cfbbefacfe99dd.json",
+          "sha256": "08e4bf038fe048b5a137446f11337b38033088c7a7ce74d7e211541cf96415a0"
+        },
+        {
+          "file": "profile.json",
+          "sha256": "ba08a016481fe9d01aaf4ee81a00397b999297239e89a65afecb149b8ebd38a7"
+        }
+      ],
+      "clarifications": [
+        {
+          "capture_ids": [
+            "c286cfd484834fe8b94833af4db02082",
+            "afcb3e1d7530433895b11d5cd6cf4455"
+          ],
+          "statement": "The water sensor was completely dry in the dry capture and wet in the wet capture. The contradictory dry note Poca agua was a human data-entry error."
+        },
+        {
+          "capture_ids": [
+            "7cbad58a20e84d31b06d1fdb3d6d991d",
+            "8880762393ad4ee79f3748154cdcfaf8",
+            "17338a270a03487e9874d1791a18d660"
+          ],
+          "statement": "The same type of soil was used for all three moisture conditions. This does not establish identical insertion depth, compaction or equilibration."
+        },
+        {
+          "capture_ids": [
+            "d2be670027f744e585cfbbefacfe99dd"
+          ],
+          "statement": "The 0-degree reference was placed on a level surface."
+        },
+        {
+          "capture_ids": [
+            "252bf60023494493b998374beaea35f2"
+          ],
+          "statement": "The nominal 90-degree reference was obtained by resting the accelerometer against a right angle; no instrument uncertainty was supplied."
+        },
+        {
+          "capture_ids": [
+            "78388acb87c44c7886d8a6c176aeb513",
+            "00c2e1f8e6e840abafee8fe024e72c7d",
+            "8cca302aefc14d659dc3208200d64f16"
+          ],
+          "statement": "The nominal 10, 30 and 45 degree angles were estimated visually without a reference instrument. Differences from these nominal values are not sensor accuracy errors."
+        }
+      ],
+      "assessment": "Sufficient as initial experimental calibration for the MVP, with provisional thresholds and zero reference. Not scientific validation and not evidence of independent reproducibility.",
+      "session_limitations": [
+        "One saved batch per condition; independent repositioning or reinsertion repetitions are not documented for this session.",
+        "Soil dry still had residual moisture according to the original note; insertion depth, compaction and equilibration are not specified.",
+        "The 10, 30 and 45 degree references are visual estimates; 0 and 90 degrees use geometric setups without quantified uncertainty.",
+        "All stored angles match default zero; final-zero recomputation is offline and is not an independent measurement.",
+        "Ambient thermometer agreement is qualitative; no paired traceable reference readings or error-rate log were supplied."
+      ],
+      "team_decisions_pending": [
+        "Accept the geometric 0 and 90 degree setups and visually estimated intermediate angles as initial experimental references for the MVP.",
+        "Accept the measurements for the MVP with the documented within-batch variation. Independent reproducibility remains unverified.",
+        "Assign readings exactly equal to a threshold to the wetter category.",
+        "Keep all thresholds experimental and specific to the measured setup."
+      ],
+      "decision_status": "Proposed for final team approval in the pull request after satisfactory external review."
+    }
+  }
+}
