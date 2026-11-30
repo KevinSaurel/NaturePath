@@ -5,6 +5,10 @@ from datetime import datetime, timezone
 
 from .hardware import DHT_INTERVAL_S, WIRING, tilt_degrees
 
+MIN_INTERVAL_S = 0.001
+MAX_INTERVAL_S = 86400
+DEFAULT_INTERVAL_S = 5
+
 ADC_UNITS = {'raw': 'count', 'millivolts': 'mV'}
 UNITS = {
     'moisture': ADC_UNITS, 'water': ADC_UNITS,
@@ -46,11 +50,15 @@ def level_reference(path, mode):
         return {**result, 'status': 'invalid', 'error': str(exc)}
 
 
+def sensor_max_age(name, interval):
+    cadence = max(interval, DHT_INTERVAL_S) if name == 'environment' else interval
+    return 2 * cadence
+
+
 def sensor_sample(name, reading, now, interval):
     units = UNITS[name]
-    cadence = max(interval, DHT_INTERVAL_S) if name == 'environment' else interval
     result = dict(values=dict.fromkeys(units), units=units.copy(), measured_at=None,
-                  age_s=None, max_age_s=2 * cadence, cached=False, valid=False,
+                  age_s=None, max_age_s=sensor_max_age(name, interval), cached=False, valid=False,
                   quality='missing', error=None)
     if reading is None:
         result['error'] = 'Sensor reading missing'

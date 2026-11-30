@@ -7,6 +7,7 @@ import threading
 import time
 
 DHT_INTERVAL_S = 3
+ADC_MAX_RAW = 4095
 
 WIRING = {
     'moisture': {'port': 'A0', 'channel': 0},
@@ -93,7 +94,7 @@ class Hardware:
             self.bus.write_byte(0x08, register)
             return self.bus.read_word_data(0x08, register)
         raw, mv = read(0x10 + channel), read(0x20 + channel)
-        if not 0 <= raw <= 4095 or not 0 <= mv <= 3600:
+        if not 0 <= raw <= ADC_MAX_RAW or not 0 <= mv <= 3600:
             raise ValueError('ADC response outside expected range')
         return {'raw': raw, 'millivolts': mv}
 
@@ -252,7 +253,7 @@ class SimulatedHardware:
 
     def read(self):
         result = {name: {'ok': True, 'raw': round(self.levels[name] + random.uniform(-8, 8)),
-                         'millivolts': round(self.levels[name] * 3300 / 4095)}
+                         'millivolts': round(self.levels[name] * 3300 / ADC_MAX_RAW)}
                   for name in ('moisture', 'water')}
         angle = math.radians(self.levels['angle'])
         vector = (math.sin(angle), 0, math.cos(angle))

@@ -46,3 +46,13 @@ No hay rutas HTTP implementadas en esta preparación.
 
 The standalone collector, versioned telemetry contract, hardware lease and downstream
 integration points are documented in [Periodic acquisition](acquisition.md).
+
+## Experimental local classification
+
+`naturepath.classification` evaluates acquisition v1 samples with an explicit
+evaluation time and calibration profile. It produces a versioned result with
+a node ID, mandatory-factor severity, reasons, ambient context and the earliest
+mandatory observation expiry. Persistence, the dashboard and visitor feedback
+can consume this result without opening the hardware. The feedback controller
+needs to enforce that deadline independently of the acquisition loop.
+See the [LTCI specification and integration example](trail-condition-index.md).
