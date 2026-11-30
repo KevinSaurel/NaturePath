@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .hardware import Hardware, SimulatedHardware
 from .ownership import hardware_lease
-from .sample import level_reference, make_sample
+from .sample import DEFAULT_INTERVAL_S, MAX_INTERVAL_S, MIN_INTERVAL_S, level_reference, make_sample
 
 
 @contextmanager
@@ -26,13 +26,13 @@ def open_device(simulate=False):
 
 
 def check_config(interval, node_id):
-    if not math.isfinite(interval) or not 0.001 <= interval <= 86400:
+    if not math.isfinite(interval) or not MIN_INTERVAL_S <= interval <= MAX_INTERVAL_S:
         raise ValueError('Interval must be between 0.001 and 86400 seconds')
     if not node_id.strip():
         raise ValueError('Node ID must not be empty')
 
 
-def collect(device, io_lock, stop, emit, *, node_id, interval=5, profile=None,
+def collect(device, io_lock, stop, emit, *, node_id, interval=DEFAULT_INTERVAL_S, profile=None,
             monotonic=time.monotonic):
     """Synchronously emit snapshots until stop is set. Skip elapsed deadlines."""
     check_config(interval, node_id)
@@ -53,7 +53,7 @@ def collect(device, io_lock, stop, emit, *, node_id, interval=5, profile=None,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulate', action='store_true')
-    parser.add_argument('--interval', type=float, default=5)
+    parser.add_argument('--interval', type=float, default=DEFAULT_INTERVAL_S)
     parser.add_argument('--node-id', default='naturepath-01')
     parser.add_argument('--profile', type=Path, help='Experimental calibration profile JSON')
     args = parser.parse_args(argv)

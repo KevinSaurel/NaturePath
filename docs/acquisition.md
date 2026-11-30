@@ -149,10 +149,13 @@ Original axes and driver tilt remain available. The calibrated angle uses the
 existing dot-product helper. There is no soil/water threshold application or
 mounting verification in software.
 
-- **#9** consumes the snapshot and chooses required inputs. Require `valid`
-  and current freshness for each required input, plus `applied` when a calibrated
-  angle is needed. Return unavailable when these conditions fail. Acquisition
-  assigns no trail class.
+- **#9** consumes the snapshot through the
+  [experimental LTCI classifier](trail-condition-index.md). Give it the trusted
+  collector interval so it can verify mandatory `max_age_s` declarations,
+  recompute calibrated tilt and report the earliest expiry. Keep each run's
+  collector configuration and exact profile alongside the samples. Acquisition
+  v1 includes level-reference details but no analog profile hash or analog
+  capture IDs. Acquisition assigns no trail class.
 - **#10** can pass a synchronous storage callback as `emit` to `collect`.
   Persist the snapshot with mode, units, timestamps and reference provenance.
   API readers consume persisted samples without opening hardware.
@@ -161,9 +164,11 @@ mounting verification in software.
 - **#12** can use `with open_device() as (device, io_lock)`, instantiate PR #24's
   `VisitorFeedbackController(device, lock=io_lock)`, and start its independent
   fast button polling. Call `collect(device, io_lock, stop, emit, ...)` inside
-  this scope. Feed classifier updates through the controller's `update_condition`
-  method. Stop the controller in a `finally` block and ensure its worker has
-  exited before leaving the device context. Do not hold the I/O lock while
+  this scope. The controller needs the
+  [pending deadline integration](trail-condition-index.md#pending-12-integration)
+  before it can use `update_condition` with LTCI results. Stop the controller in
+  a `finally` block and ensure its worker exits before leaving the device
+  context. Do not hold the I/O lock while
   joining. Whole sensor polls serialize access, so a slow DHT read can delay
   button polling. Verify latency on the Pi when integrating #12. The telemetry
   button field cannot reconstruct short press events.

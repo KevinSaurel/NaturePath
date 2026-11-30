@@ -1,6 +1,43 @@
 # Current agent handoff context
 
-Last updated: 29 November 2026 (UTC).
+Last updated: 30 November 2026 (UTC).
+
+## Issue #9 classifier handoff (30 November, UTC)
+
+Main was fast-forwarded to `5bbd8b1` (merged PR #27 containing #8). Issue #8
+is closed. Live reads verified #9 open, assigned to hugoArenaza-deusto, without
+comments, P0 and In Progress in the linked KevinSaurel Project 2, under Sprint
+2 (17 November–3 December). Its recorded blocker #7 is closed. This supersedes
+the earlier issue and Project snapshots below.
+
+The local review branch `feat/np-09-trail-condition-index` implements the
+owner-approved LTCI model in `naturepath.classification`. The owner approved
+the independent audit findings. The corrections verify published calibrated
+tilt against the axes and classify with the recomputed angle, validate
+freshness declarations against trusted cadence,
+and expose the earliest valid deadline. ADC bands are bound to the selected
+profile hash, with an explicit indication for interpolation between bands.
+The full suite passed 68 tests, including both directions of tolerance crossing
+at 4°, 7° and 10°, equivalence against 24 approved scores and monotonicity
+across 156 comparable pairs. Offline replay with the original #7
+profile and #8 timestamps produced 36 unavailable results for soil ADC 0,
+with valid water and inclination factors retained.
+
+The operator confirmed the hardware preflight and a 30-second Pi capture with
+the #7 profile produced six frames. All six returned unavailable because water
+ADC was 3239–3256, above the calibrated ceiling of 3156. Soil was DAMP and
+inclination LOW. The operator confirmed that the water sensor was dry and
+approved experimental extrapolation above 3156 through 4095 for the #7 profile.
+Offline replay of the same six frames with LTCI v1.1 gave score 1 (caution)
+in every frame. The approved v1.2 mapping puts scores 0 and 1 in good. The
+v1.2 replay gives score 1 (good) in all six frames and preserves the earlier
+results. See the [original capture](evidence/np-09/README.md), [v1.2 results](evidence/np-09/replay-ltci-v1.2.md)
+and [LTCI contract](trail-condition-index.md).
+Commit and PR review remain pending. #12 must enforce the earliest
+observation deadline independently of the collector. The current receipt-based
+timeout does not satisfy that contract. The user requested local changes for
+review before any commit or publication. The owner-approved multi-station
+extension remains future work.
 
 ## Issue #8 acquisition handoff (29 November, UTC)
 
@@ -223,8 +260,8 @@ for this change.
 The user explicitly stopped testing on 19 November. Acquisition was confirmed
 stopped then, with the page still served. Do not resume physical tests until the
 user requests it. No hardware activity was performed for the 24 November question.
-The final trail classifier, monitoring/history API, weather integration and
-systemd MVP services remain pending. The calibration API is not the final MVP API.
+The monitoring/history API, weather integration and systemd MVP services remain
+pending. The calibration API is not the final MVP API.
 
 ## Decisions to preserve
 
