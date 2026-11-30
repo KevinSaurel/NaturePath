@@ -185,7 +185,7 @@ invalid. The classifier reads no files, clocks or devices.
 Persist the sample and result with their original timestamps (#10). Display
 the mode, state, reasons and experimental limitations (#11). Reevaluate freshness
 with the current UTC time when serving a stored result as a current condition.
-### Pending #12 integration
+### NP-12 integration
 
 The current controller's `stale_after_s` starts from the time of
 `update_condition`. Add an optional `valid_until` UTC deadline to
@@ -201,7 +201,7 @@ deadline. Keep the feedback loop active while visitor outputs remain in use
 if acquisition stops, or clear the displayed condition on shutdown.
 
 Use the shared device and I/O lock described in [acquisition](acquisition.md).
-The callback below calls the proposed interface and requires the #12 change.
+The callback below illustrates the implemented interface.
 
 ```python
 from datetime import datetime, timezone
@@ -223,7 +223,7 @@ With a ten-second limit and a water observation already nine seconds old,
 the deadline is one second after evaluation. A controlled-clock test preserves
 the state at that instant and yields `unavailable` after two seconds without a
 new sample. It exercises the result contract and a reference check in software.
-The controller and physical outputs still need integration and verification.
+The controller is integrated. See [NP-12 evidence](evidence/np-12/validation.md).
 
 ## Verification and historical evidence
 

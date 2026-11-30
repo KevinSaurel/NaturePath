@@ -353,3 +353,23 @@ class SimulatedHardware:
         value = int(mask) & 0x3FF
         if value != self.led_bar_mask:
             self.led_bar_mask = value
+
+    def set_buzzer(self, on):
+        self.buzzer_on = bool(on)
+
+    def set_button_led(self, on):
+        self.button_led_on = bool(on)
+
+    def set_lcd(self, line1, line2=''):
+        self.lcd_lines = tuple(str(line or '')[:16].ljust(16)
+                               for line in (line1, line2))
+
+    def test_output(self, name):
+        time.sleep(0.05)
+
+    def close(self):
+        self.set_buzzer(False)
+        self.set_button_led(False)
+        self.set_led_bar(0)
+        self.set_lcd('NaturePath', 'System offline')
+        self.closed = True

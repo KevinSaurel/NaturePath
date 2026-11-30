@@ -1,16 +1,34 @@
 """Non-blocking visitor feedback controller for LCD, LED bar, buzzer, and button."""
 import threading
 import time
+from datetime import datetime, timedelta, timezone
+
+_UNSET = object()
+
+
+def _utc_now():
+    return datetime.now(timezone.utc)
+
+
+def _deadline(value):
+    """Accept only explicit UTC ISO timestamps from the classifier."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+        return parsed if parsed.utcoffset() == timedelta(0) else None
+    except (ValueError, OverflowError):
+        return None
 
 VALID_CONDITIONS = ('good', 'caution', 'poor', 'unavailable')
 
 # Non-colour-dependent feedback mapping: each state has distinct LCD text,
-# distinct LED segment count/position (plus temporal blink for unavailable),
+# distinct LED patterns (steady green/yellow/red; blinking yellow for unavailable),
 # and bounded acoustic pulse patterns triggered on button press.
 STATE_FEEDBACK_MAPPING = {
     'good': {
         'lcd_title': 'Trail: GOOD',
-        'default_reason': 'Clear conditions',
+        'default_reason': 'Low severity',
         'led_mask': 0x3FC,        # 8 upper segments (bits 2..9)
         'blink_alt_mask': None,
         'buzzer_pulses': ((0.08, 0.0),),
@@ -18,13 +36,13 @@ STATE_FEEDBACK_MAPPING = {
     'caution': {
         'lcd_title': 'Trail: CAUTION',
         'default_reason': 'Check conditions',
-        'led_mask': 0x00E,        # 3 lower-mid segments (bits 1..3)
+        'led_mask': 0x002,        # Yellow segment (bit 1)
         'blink_alt_mask': None,
         'buzzer_pulses': ((0.08, 0.08), (0.08, 0.0)),
     },
     'poor': {
         'lcd_title': 'Trail: POOR',
-        'default_reason': 'Unsafe trail',
+        'default_reason': 'High severity',
         'led_mask': 0x001,        # 1 end segment (bit 0)
         'blink_alt_mask': None,
         'buzzer_pulses': ((0.08, 0.08), (0.08, 0.08), (0.08, 0.0)),
@@ -32,8 +50,8 @@ STATE_FEEDBACK_MAPPING = {
     'unavailable': {
         'lcd_title': 'Trail: UNAVAIL',
         'default_reason': 'Data unavailable',
-        'led_mask': 0x2AA,        # Alternating odd segments (1010101010)
-        'blink_alt_mask': 0x155,  # Alternating even segments (0101010101)
+        'led_mask': 0x002,        # Yellow segment (bit 1)
+        'blink_alt_mask': 0x000,  # Blink yellow/off; LCD identifies unavailable
         'buzzer_pulses': ((0.14, 0.0),),
     },
 }
@@ -59,6 +77,7 @@ class VisitorFeedbackController:
         info_display_s=4.0,
         blink_interval_s=0.6,
         stale_after_s=None,
+        utc_now=_utc_now,
     ):
         self.hardware = hardware
         self.lock = lock or threading.RLock()
@@ -74,6 +93,8 @@ class VisitorFeedbackController:
         self.last_error = None
 
         self._last_condition_at = None
+        self._valid_until = None
+        self._utc_now = utc_now
         self._raw_pressed = False
         self._raw_changed_at = None
         self._debounced_pressed = False
@@ -112,19 +133,24 @@ class VisitorFeedbackController:
                 pass
 
     def _apply_stale_timeout(self, now):
-        if (
-            self.stale_after_s is not None
-            and self._last_condition_at is not None
-            and (now - self._last_condition_at) > self.stale_after_s
-            and self.condition != 'unavailable'
-        ):
+        deadline_expired = (self._valid_until is not None
+                            and self._utc_now() > self._valid_until)
+        receipt_expired = (self.stale_after_s is not None
+                           and self._last_condition_at is not None
+                           and now - self._last_condition_at > self.stale_after_s)
+        if self.condition != 'unavailable' and (deadline_expired or receipt_expired):
             self.condition = 'unavailable'
             self.reason = 'Stale trail data'
             self._blink_phase = False
             self._last_blink_at = now
 
-    def update_condition(self, condition, reason=None, stale=False, now=None):
-        """Update current trail condition without sounding the buzzer."""
+    def update_condition(self, condition, reason=None, stale=False, now=None,
+                         *, valid_until=_UNSET):
+        """Classifier callers must pass valid_until, including None.
+
+        Omitting it is reserved for explicit manual/fixture feedback, not live
+        classifier results. A supplied invalid or expired deadline fails closed.
+        """
         ts = time.monotonic() if now is None else float(now)
         resolved = normalize_condition(condition, stale=stale)
         spec = STATE_FEEDBACK_MAPPING[resolved]
@@ -133,6 +159,13 @@ class VisitorFeedbackController:
         with self.lock:
             if self._stopped:
                 return self.condition
+            deadline = _deadline(valid_until)
+            if valid_until is not _UNSET and resolved != 'unavailable':
+                if deadline is None:
+                    resolved, clean_reason = 'unavailable', 'Data unavailable'
+                elif self._utc_now() > deadline:
+                    resolved, clean_reason = 'unavailable', 'Stale trail data'
+            self._valid_until = deadline if resolved != 'unavailable' else None
             changed = (resolved != self.condition) or (clean_reason != self.reason)
             self.condition = resolved
             self.reason = clean_reason
@@ -228,8 +261,8 @@ class VisitorFeedbackController:
             mask = spec['led_mask']
 
         line1 = spec['lcd_title']
-        if now < self._info_until:
-            line1 = f"{spec['lcd_title'][:12]} BTN"
+        # Keep the entire condition label visible on the 16-column LCD.
+        # The integrated button LED already acknowledges the press.
 
         try:
             self.hardware.set_buzzer(self._buzzer_active)
@@ -257,10 +290,16 @@ class VisitorFeedbackController:
                 except Exception as exc:
                     self.last_error = f'{type(exc).__name__}: {exc}'
                     self._clear_active_pulses()
+                    self._apply_stale_timeout(ts)
                     self._safe_reset_outputs(lcd_line2='Input error')
                     return False
-                if reading.get('ok'):
-                    triggered = self.handle_button_sample(reading.get('pressed', False), now=ts)
+                if not reading.get('ok'):
+                    self.last_error = str(reading.get('error', 'Button unavailable'))
+                    self._clear_active_pulses()
+                    self._apply_stale_timeout(ts)
+                    self._safe_reset_outputs(lcd_line2='Input error')
+                    return False
+                triggered = self.handle_button_sample(reading.get('pressed', False), now=ts)
 
             self._advance_buzzer(ts)
             self._render_outputs(ts)
@@ -291,7 +330,8 @@ class VisitorFeedbackController:
         """Stop background polling and leave all outputs in a defined safe state."""
         self._stop_event.set()
         if self._thread and self._thread.is_alive():
-            self._thread.join(timeout=1.0)
+            # Do not release the shared hardware while the worker still uses it.
+            self._thread.join()
         self.shutdown()
 
     def shutdown(self):

@@ -35,11 +35,13 @@ class VisitorFeedbackTest(unittest.TestCase):
         titles = {}
         for state in ('good', 'caution', 'poor', 'unavailable'):
             ctrl.update_condition(state, reason=f'Reason {state}', now=1.0)
-            masks[state] = hw.led_bar_mask
+            masks[state] = (hw.led_bar_mask, STATE_FEEDBACK_MAPPING[state]['blink_alt_mask'])
             titles[state] = hw.lcd_lines[0].strip()
             self.assertEqual(hw.lcd_lines[1].strip(), f'Reason {state}'[:16])
             self.assertFalse(hw.buzzer_on)
 
+        self.assertEqual(masks, {'good': (0x3FC, None), 'caution': (0x002, None),
+                                 'poor': (0x001, None), 'unavailable': (0x002, 0x000)})
         self.assertEqual(len(set(masks.values())), 4)
         self.assertEqual(len(set(titles.values())), 4)
 
@@ -59,7 +61,10 @@ class VisitorFeedbackTest(unittest.TestCase):
         ctrl.tick(now=10.6, poll_button=False)
         second_mask = hw.led_bar_mask
         self.assertEqual(second_mask, STATE_FEEDBACK_MAPPING['unavailable']['blink_alt_mask'])
+        self.assertEqual(second_mask, 0)
         self.assertNotEqual(first_mask, second_mask)
+        ctrl.tick(now=11.2, poll_button=False)
+        self.assertEqual(hw.led_bar_mask, 0x002)
 
     def test_button_debounce_and_repeated_presses_trigger_bounded_buzzer(self):
         hw = SimulatedHardware()
