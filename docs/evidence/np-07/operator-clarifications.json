@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "session": "2026-11-29 hardware calibration, issue #7",
+  "provenance": "Operator clarification supplied by the user after reporting an external review of the local changes; not a PR review or new measurement.",
+  "scope": "Applies only to the exact source-file hashes below. Original notes and measurements remain unchanged.",
+  "source_files": [
+    {
+      "file": "capture-00c2e1f8e6e840abafee8fe024e72c7d.json",
+      "sha256": "b624b4b41c6d88ab2155cfd58468b0b1c78c34bde4b8a02be5451aea8db3ae58"
+    },
+    {
+      "file": "capture-17338a270a03487e9874d1791a18d660.json",
+      "sha256": "b5f421496b8426487ca4537883ed47ca002dc5bfb8e136579cddbd325c188075"
+    },
+    {
+      "file": "capture-252bf60023494493b998374beaea35f2.json",
+      "sha256": "49f27649f2ba3f4554952005e339ea391e6611cb1898767fe45b0af26a9eeddf"
+    },
+    {
+      "file": "capture-385e867055254262904ba52810f9386a.json",
+      "sha256": "413966b3e890221214b9970f737aedc36684a1a214993021d56de332edbd6a44"
+    },
+    {
+      "file": "capture-78388acb87c44c7886d8a6c176aeb513.json",
+      "sha256": "62fd26e9536ff68a68011a84a1ac8a93625aa58b544b6f625b2ad7e31a6ff6f1"
+    },
+    {
+      "file": "capture-7cbad58a20e84d31b06d1fdb3d6d991d.json",
+      "sha256": "488fd84b1dda3624fb3fe4184de46639d81470e8e346bd8d6a7f0c5017050e16"
+    },
+    {
+      "file": "capture-8880762393ad4ee79f3748154cdcfaf8.json",
+      "sha256": "a54488a1d05c72b00fd77803ac43b7fa9ea617831aa664151d310d18e246f419"
+    },
+    {
+      "file": "capture-8cca302aefc14d659dc3208200d64f16.json",
+      "sha256": "5c6d251002e9a0a2547546898f04c92eb5a49e87d2b93a4d680d63aadc767507"
+    },
+    {
+      "file": "capture-afcb3e1d7530433895b11d5cd6cf4455.json",
+      "sha256": "61c92d45a653e3d50695e5439976d1662bd384944c17a3e3fab17b1df21cb642"
+    },
+    {
+      "file": "capture-c286cfd484834fe8b94833af4db02082.json",
+      "sha256": "ae397fa2a55ed76a0578ffbdb0d874221420c7b414d13aa039356f35326878cd"
+    },
+    {
+      "file": "capture-d2be670027f744e585cfbbefacfe99dd.json",
+      "sha256": "08e4bf038fe048b5a137446f11337b38033088c7a7ce74d7e211541cf96415a0"
+    },
+    {
+      "file": "profile.json",
+      "sha256": "ba08a016481fe9d01aaf4ee81a00397b999297239e89a65afecb149b8ebd38a7"
+    }
+  ],
+  "clarifications": [
+    {
+      "capture_ids": [
+        "c286cfd484834fe8b94833af4db02082",
+        "afcb3e1d7530433895b11d5cd6cf4455"
+      ],
+      "statement": "The water sensor was completely dry in the dry capture and wet in the wet capture. The contradictory dry note Poca agua was a human data-entry error."
+    },
+    {
+      "capture_ids": [
+        "7cbad58a20e84d31b06d1fdb3d6d991d",
+        "8880762393ad4ee79f3748154cdcfaf8",
+        "17338a270a03487e9874d1791a18d660"
+      ],
+      "statement": "The same type of soil was used for all three moisture conditions. This does not establish identical insertion depth, compaction or equilibration."
+    },
+    {
+      "capture_ids": [
+        "d2be670027f744e585cfbbefacfe99dd"
+      ],
+      "statement": "The 0-degree reference was placed on a level surface."
+    },
+    {
+      "capture_ids": [
+        "252bf60023494493b998374beaea35f2"
+      ],
+      "statement": "The nominal 90-degree reference was obtained by resting the accelerometer against a right angle; no instrument uncertainty was supplied."
+    },
+    {
+      "capture_ids": [
+        "78388acb87c44c7886d8a6c176aeb513",
+        "00c2e1f8e6e840abafee8fe024e72c7d",
+        "8cca302aefc14d659dc3208200d64f16"
+      ],
+      "statement": "The nominal 10, 30 and 45 degree angles were estimated visually without a reference instrument. Differences from these nominal values are not sensor accuracy errors."
+    }
+  ],
+  "assessment": "Sufficient as initial experimental calibration for the MVP, with provisional thresholds and zero reference. Not scientific validation and not evidence of independent reproducibility.",
+  "session_limitations": [
+    "One saved batch per condition; independent repositioning or reinsertion repetitions are not documented for this session.",
+    "Soil dry still had residual moisture according to the original note; insertion depth, compaction and equilibration are not specified.",
+    "The 10, 30 and 45 degree references are visual estimates; 0 and 90 degrees use geometric setups without quantified uncertainty.",
+    "All stored angles match default zero; final-zero recomputation is offline and is not an independent measurement.",
+    "Ambient thermometer agreement is qualitative; no paired traceable reference readings or error-rate log were supplied."
+  ],
+  "team_decisions_pending": [
+    "Accept the geometric 0 and 90 degree setups and visually estimated intermediate angles as initial experimental references for the MVP.",
+    "Accept the measurements for the MVP with the documented within-batch variation. Independent reproducibility remains unverified.",
+    "Assign readings exactly equal to a threshold to the wetter category.",
+    "Keep all thresholds experimental and specific to the measured setup."
+  ],
+  "decision_status": "Proposed for final team approval in the pull request after satisfactory external review."
+}

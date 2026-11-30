@@ -1,6 +1,132 @@
 # Current agent handoff context
 
-Last updated: 26 November 2026 (UTC).
+Last updated: 30 November 2026 (UTC).
+
+## Issue #9 classifier handoff (30 November, UTC)
+
+Main was fast-forwarded to `5bbd8b1` (merged PR #27 containing #8). Issue #8
+is closed. Live reads verified #9 open, assigned to hugoArenaza-deusto, without
+comments, P0 and In Progress in the linked KevinSaurel Project 2, under Sprint
+2 (17 November–3 December). Its recorded blocker #7 is closed. This supersedes
+the earlier issue and Project snapshots below.
+
+The local review branch `feat/np-09-trail-condition-index` implements the
+owner-approved LTCI model in `naturepath.classification`. The owner approved
+the independent audit findings. The corrections verify published calibrated
+tilt against the axes and classify with the recomputed angle, validate
+freshness declarations against trusted cadence,
+and expose the earliest valid deadline. ADC bands are bound to the selected
+profile hash, with an explicit indication for interpolation between bands.
+The full suite passed 68 tests, including both directions of tolerance crossing
+at 4°, 7° and 10°, equivalence against 24 approved scores and monotonicity
+across 156 comparable pairs. Offline replay with the original #7
+profile and #8 timestamps produced 36 unavailable results for soil ADC 0,
+with valid water and inclination factors retained.
+
+The operator confirmed the hardware preflight and a 30-second Pi capture with
+the #7 profile produced six frames. All six returned unavailable because water
+ADC was 3239–3256, above the calibrated ceiling of 3156. Soil was DAMP and
+inclination LOW. The operator confirmed that the water sensor was dry and
+approved experimental extrapolation above 3156 through 4095 for the #7 profile.
+Offline replay of the same six frames with LTCI v1.1 gave score 1 (caution)
+in every frame. The approved v1.2 mapping puts scores 0 and 1 in good. The
+v1.2 replay gives score 1 (good) in all six frames and preserves the earlier
+results. See the [original capture](evidence/np-09/README.md), [v1.2 results](evidence/np-09/replay-ltci-v1.2.md)
+and [LTCI contract](trail-condition-index.md).
+Commit and PR review remain pending. #12 must enforce the earliest
+observation deadline independently of the collector. The current receipt-based
+timeout does not satisfy that contract. The user requested local changes for
+review before any commit or publication. The owner-approved multi-station
+extension remains future work.
+
+## Issue #8 acquisition handoff (29 November, UTC)
+
+The #7 status below is historical. GitHub closed #7 and Project KevinSaurel/2
+marks it Done. PR #26 merged its evidence commit `e5bfb43` into main at
+`ae41fa9`. No #7 source evidence was changed by #8.
+
+Issue #8 is open and In Progress, P0, assigned to hugoArenaza-deusto in the
+Sprint 2 milestone and Project sprint, without issue comments. GitHub lists
+closed #6 as its formal blocker and #10, #12 and #17 as directly blocked by
+#8. The #9 and #11 guides also consume the sample contract. #9–#11 are Todo
+and #12 is In Progress. Kevin's open PR #24 was inspected at `b1c8a43`.
+Its fast controller can share the collector's device and reentrant lock.
+The integration and real button latency check remain with #12.
+
+The local branch `feat/np-08-acquisition-loop` starts at `ae41fa9`.
+[Acquisition](acquisition.md) defines the CLI, JSON Lines v1, two-period age
+limits, measurement timestamps and calibration reference behavior. The driver
+preserves the original tilt and axes. The collector derives a second tilt
+from the explicit #7 level vector. A host-wide flock and the old calibration
+lock protect hardware construction through cleanup. Simulation is opt-in.
+
+The first two three-minute hardware runs emitted telemetry but exited 1 on
+SIGTERM. The Pi's Blinka PulseIn import replaced the CLI signal handler.
+The DHT adapter now preserves it during lazy startup. The regression covers
+a signal arriving on both successful and failed initialization. The operator
+confirmed the sensors were free and authorized the read. All 42 automated
+tests passed, including the original 27 workbench/evidence tests.
+
+The corrected [three-minute Pi run](evidence/np-08/pi-run.jsonl) produced
+36 hardware samples at the default five-second interval. All 36 soil, water,
+accelerometer and button readings were fresh. Two DHT checksums failed, leaving
+34 fresh ambient readings. All 36 samples carried the #7 level reference.
+Soil A0 remained 0 and the button was unpressed throughout. No controlled
+stimulus was applied. SIGTERM returned 0 with empty stderr. A separate
+process then reacquired the lease and fuser showed no sensor device in use
+within the operator account's visibility.
+
+The operator confirmed the soil probe reads 0 ADC counts in air without soil
+contact. Successful zero readings retain their original value and validity.
+Issue #9 owns interpretation outside the calibrated ranges.
+
+The user reported a satisfactory external review and approved commit and push
+of the #8 branch. The user will open the PR manually. GitHub review and merge
+remain pending.
+Keep classification, storage/API, dashboard and visitor feedback in their
+respective issues. Earlier handoff entries below describe previous snapshots.
+
+## Issue #7 evidence revised after operator review
+
+On 29 November, Codex analysed the 11 existing hardware captures (320 samples)
+and the saved experimental profile without changing originals or accessing GPIO.
+See [calibration results](calibration-results-2026-11-29.md), including the linked
+CSV/JSON exports and profile handoff contract for #9. This supersedes the older
+statements below that no real calibration references exist or soil response has
+never been recorded. Those paragraphs describe the earlier sessions.
+
+The user reported an external review and supplied operator clarifications: water
+was completely dry/wet as labelled (the contradictory dry note was a data-entry
+error); all moisture conditions used the same type of soil; 0° used a level
+surface, 90° a right angle, and 10°/30°/45° were visually estimated without an
+instrument. See the hash-bound operator supplement linked from the results report.
+This explicitly resolves the previous dry-water uncertainty without changing notes
+or measurements. Raw files and their original SHA-256 hashes remain unchanged.
+
+Soil provisional raw boundaries remain 1496 and 2340.5; water decreases with wetness
+and has boundary 1340.5. The references are sufficient as initial experimental
+calibration for the MVP, not scientific validation or independent reproducibility.
+All stored angles match default zero; final-zero recomputation differs from the
+nominal 30° estimate by +4.781°, which cannot be treated as sensor accuracy error.
+No independent repeats, fully specified soil placement or traceable ambient
+reference exist. The team must decide whether the live known-angle/repeatability
+criteria require additional physical work before closure; #7 remains open.
+
+Live GitHub reads verified #7 open, P0, both KevinSaurel and hugoArenaza-deusto
+assigned, Sprint 2 milestone (due 3 December), no comments, and #6 closed as its
+dependency. Authenticated CLI reads now verify Project KevinSaurel/2,
+`Nature Path-iotFinalProject`, Status `In Progress`, Priority `P0`, Sprint `Sprint 2`.
+This corrects the older Project-access limitation below; no remote state changed.
+
+Branch `feat/np-07-calibration-evidence` starts at main `db2b048`, preserving the
+separate #12 branch. Twenty-seven tests passed (20 calibration + 7 evidence).
+The exporter now derives condition counts/default-zero warnings dynamically;
+session-specific statements are explicit optional context, bound to source hashes.
+The operator reported a satisfactory external review and approved publication.
+The PR asks the team to accept approximate angular references and the measurements
+for initial MVP use, with independent reproducibility still unverified. It also
+proposes assigning equality to the wetter category and keeping all thresholds
+experimental. Final team approval is pending.
 
 The user resumed preparation on 19 November, initially with modules disconnected;
 a port map and local visual calibration tool are now implemented. See the
@@ -134,8 +260,8 @@ for this change.
 The user explicitly stopped testing on 19 November. Acquisition was confirmed
 stopped then, with the page still served. Do not resume physical tests until the
 user requests it. No hardware activity was performed for the 24 November question.
-The final trail classifier, monitoring/history API, weather integration and
-systemd MVP services remain pending. The calibration API is not the final MVP API.
+The monitoring/history API, weather integration and systemd MVP services remain
+pending. The calibration API is not the final MVP API.
 
 ## Decisions to preserve
 

@@ -2,7 +2,12 @@
 import math
 import os
 import random
+import signal
+import threading
 import time
+
+DHT_INTERVAL_S = 3
+ADC_MAX_RAW = 4095
 
 WIRING = {
     'moisture': {'port': 'A0', 'channel': 0},
@@ -32,6 +37,27 @@ def signed_axis(value):
     return value - 64 if value & 0x20 else value
 
 
+def _new_dht():
+    # Blinka imports PulseIn even in bitbang mode. Some Pi builds install
+    # a process-wide SIGTERM handler on import. Preserve the owner's handler,
+    # including a termination request arriving while the imports are running.
+    main_thread = threading.current_thread() is threading.main_thread()
+    if main_thread:
+        previous_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+        previous_handler = signal.getsignal(signal.SIGTERM)
+    try:
+        os.environ['BLINKA_SKIP_DEPENDENCY_CHECK'] = '1'
+        import adafruit_dht
+        import board
+        return adafruit_dht.DHT11(board.D5, use_pulseio=False)
+    finally:
+        if main_thread:
+            try:
+                signal.signal(signal.SIGTERM, previous_handler)
+            finally:
+                signal.pthread_sigmask(signal.SIG_SETMASK, previous_mask)
+
+
 class Hardware:
     """Construct only on explicit user start; no automatic output pulses."""
     mode = 'hardware'
@@ -43,7 +69,7 @@ class Hardware:
         self.claimed = set()
         self.accel_ready = False
         self.dht = None
-        self.env_last = 0
+        self.env_last = -math.inf
         self.env_result = None
         self.env_error = None
         self.reference = (0, 0, 1)
@@ -73,7 +99,7 @@ class Hardware:
             self.bus.write_byte(0x08, register)
             return self.bus.read_word_data(0x08, register)
         raw, mv = read(0x10 + channel), read(0x20 + channel)
-        if not 0 <= raw <= 4095 or not 0 <= mv <= 3600:
+        if not 0 <= raw <= ADC_MAX_RAW or not 0 <= mv <= 3600:
             raise ValueError('ADC response outside expected range')
         return {'raw': raw, 'millivolts': mv}
 
@@ -96,19 +122,14 @@ class Hardware:
 
     def _environment(self):
         # DHT measurements are slow and must not be polled at the ADC frequency.
-        if time.monotonic() - self.env_last < 3:
+        if time.monotonic() - self.env_last < DHT_INTERVAL_S:
             if self.env_result:
-                return self.env_result
+                return {**self.env_result, 'cached': True}
             raise RuntimeError(self.env_error or 'DHT11 unavailable; waiting before the next read attempt')
         self.env_last = time.monotonic()
         try:
             if self.dht is None:
-                # Runtime imports must never prompt or install optional PWM/NeoPixel
-                # backends inside a sensor worker attached to the user's terminal.
-                os.environ['BLINKA_SKIP_DEPENDENCY_CHECK'] = '1'
-                import adafruit_dht
-                import board
-                self.dht = adafruit_dht.DHT11(board.D5, use_pulseio=False)
+                self.dht = _new_dht()
             temperature, humidity = self.dht.temperature, self.dht.humidity
             if temperature is None or humidity is None:
                 raise ValueError('DHT11 returned no measurement')
@@ -144,7 +165,9 @@ class Hardware:
                    'button': self._button}
         for name, reader in readers.items():
             try:
-                result[name] = {'ok': True, **reader()}
+                reading = reader()
+                reading.setdefault('measured_at', time.time())
+                result[name] = {'ok': True, **reading}
             except Exception as exc:
                 if name == 'accelerometer':
                     self.accel_ready = False
@@ -313,7 +336,7 @@ class SimulatedHardware:
 
     def read(self):
         result = {name: {'ok': True, 'raw': round(self.levels[name] + random.uniform(-8, 8)),
-                         'millivolts': round(self.levels[name] * 3300 / 4095)}
+                         'millivolts': round(self.levels[name] * 3300 / ADC_MAX_RAW)}
                   for name in ('moisture', 'water')}
         angle = math.radians(self.levels['angle'])
         vector = (math.sin(angle), 0, math.cos(angle))
@@ -322,38 +345,11 @@ class SimulatedHardware:
         result['environment'] = {'ok': True, 'temperature_c': 22, 'humidity_pct': 55,
                                  'measured_at': time.time()}
         result['button'] = self.read_button()
+        for reading in result.values():
+            reading.setdefault('measured_at', time.time())
         return result
 
     def set_led_bar(self, mask):
         value = int(mask) & 0x3FF
         if value != self.led_bar_mask:
             self.led_bar_mask = value
-            self.events.append(('led_bar', value))
-
-    def set_buzzer(self, on):
-        state = bool(on)
-        if state != self.buzzer_on:
-            self.buzzer_on = state
-            self.events.append(('buzzer', state))
-
-    def set_button_led(self, on):
-        state = bool(on)
-        if state != self.button_led_on:
-            self.button_led_on = state
-            self.events.append(('button_led', state))
-
-    def set_lcd(self, line1, line2=''):
-        formatted = (str(line1 or '')[:16].ljust(16), str(line2 or '')[:16].ljust(16))
-        if formatted != self.lcd_lines:
-            self.lcd_lines = formatted
-            self.events.append(('lcd', formatted))
-
-    def test_output(self, name):
-        time.sleep(0.05)
-
-    def close(self):
-        self.set_buzzer(False)
-        self.set_button_led(False)
-        self.set_led_bar(0)
-        self.set_lcd('NaturePath', 'System offline')
-        self.closed = True

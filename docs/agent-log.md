@@ -319,67 +319,63 @@ and any mismatches. Check live refs again before publishing, then use the team's
 PR review flow with issue references. This documentation commit is local; no
 push, PR creation, review or merge was requested or performed.
 
-## 2026-11-28 UTC — Kevin Saurel — Visitor feedback and button controller
+## 2026-11-29 UTC — Codex — Issue #7 hardware calibration evidence
 
-**Commit subject:** `feat(feedback): implement 4-state visitor feedback and debounced button controller`
+**Commit subject:** `feat(calibration): export real hardware references for the MVP` (Refs #7).
 
-**Issue references:** `Refs #12`. Implements the simulated-state visitor feedback
-controller and unit tests; does not close #12 while physical hardware verification,
-integration with #8/#9 and PR review remain pending.
+Archived 11 hardware captures (320 observations), CSV readings, the original
+profile, operator clarifications and a SHA-256 manifest in `docs/evidence/np-07/`.
+The offline exporter and its regression tests reproduce the profile and distinguish
+stored angles from angles recalculated with the saved zero. The results report
+and agent context describe the substrate, corrected dry-water note and angle setups.
 
-**What:** Extended `src/naturepath/hardware.py` (`Hardware` and `SimulatedHardware`)
-with fast button-only polling (`read_button`), idempotent actuator setters
-(`set_lcd`, `set_led_bar`, `set_buzzer`, `set_button_led`) and safe output reset on
-`close()`. Added `src/naturepath/feedback.py` (`VisitorFeedbackController`) with
-non-colour-dependent mappings for `good`, `caution`, `poor` and `unavailable`
-(including temporal LED bar alternation for `unavailable`), `50 ms` button debounce
-independent of slow acquisition, bounded non-blocking buzzer pulses and clean
-shutdown state. Added `tests/test_feedback.py` and documented the implemented
-mapping in `docs/hardware.md`.
+The operator reported a satisfactory external review and authorized publication.
+Four proposals await final PR approval: use approximate angles as initial MVP
+references, accept the measured batches without asserting independent reproducibility,
+assign exact threshold ties to the wetter category, and keep the thresholds
+experimental. Soil boundaries are 1496 and 2340.5 raw counts. Water has opposite
+polarity and a 1340.5 boundary. Each condition has one batch. The intermediate
+angles were estimated visually and reference uncertainty is unknown.
 
-**Why / decisions:** Issue #12 is currently blocked by #8 (acquisition loop) and
-#9 (Trail Condition Index) and specifies developing with simulated states prior to
-live integration. Keeping button polling and buzzer pulse timing non-blocking via
-monotonic timestamps ensures visitor interaction never stalls telemetry acquisition,
-and driving distinct segment counts plus temporal alternation prevents relying on
-colour alone or confusing `unavailable` with `good`.
+Verified the live issue, comments and Project fields before committing. Issue #7
+was open, P0, Sprint 2 and In Progress, assigned to KevinSaurel and
+hugoArenaza-deusto, with dependency #6 closed. The local author identity was
+Hugo Arenaza <hugo.arenaza@opendeusto.es>. Regeneration from the original files
+with operator context succeeded. All 27 tests passed (20 workbench and seven
+evidence tests). Both working-tree and staged diff whitespace checks passed.
+CSV uses LF line endings. No new hardware measurements were taken.
 
-**CLI setup / access:** `~/.local/bin/gh auth status` confirmed `gh` is not logged
-in on the Pi; live Project v2 custom fields remain unverified while #12 issue
-criteria and blockers (#8, #9) were verified from the live issue view.
+Next action at the time of this entry: publish the feature branch and submit
+the evidence for team PR review. Final approval and issue closure remain pending.
 
-**Validation:** Ran `.venv/bin/python -m unittest discover -s tests -v` (24 tests
-passed: 20 existing calibration tests and 4 new visitor feedback tests) and
-`git diff --check` (clean). No physical GPIO/I2C hardware was activated for this
-change; real LCD, LED bar, buzzer and button verification remain pending.
+## 2026-11-29 UTC — Codex — Issue #8 periodic acquisition
 
-**Limitations / next:** Run physical module verification on the Pi when hardware
-testing resumes, integrate `VisitorFeedbackController` with the single hardware
-owner from #8 and Trail Condition Index outputs from #9, and open a PR for team
-review.
+**Commit subject:** `feat(acquisition): implement periodic sampling and the v1 sample contract` (Refs #8).
 
-## 2026-11-29 UTC — Kevin Saurel — Fail-safe actuator exception handling in visitor feedback
+Added the terminal collector, cross-process hardware lease and v1 sample contract
+in `acquisition.py`, `ownership.py` and `sample.py`. Updated the hardware adapter
+and calibration workbench to preserve observation times, coordinate GPIO/I2C and
+restore the collector's SIGTERM handler across lazy DHT initialization. Documented
+downstream integration, examples and the real run in `docs/acquisition.md`,
+`docs/examples/acquisition-v1.json` and `docs/evidence/np-08/pi-run.jsonl`.
+Updated architecture, handoff context and regression tests.
 
-**Commit subject:** `fix(feedback): ensure fail-safe actuator reset on I2C/GPIO exceptions`
+The five-second monotonic schedule skips missed ticks. Sensor records expose
+freshness and errors independently. The optional #7 level reference supplies
+a second tilt while preserving the original measurements. The operator reports
+0 ADC in air without soil contact. Acquisition accepts successful zeros.
+Interpreting values outside calibrated ranges remains with #9.
 
-**Issue references:** `Refs #12`. Addresses PR review feedback from `hugoArenaza-deusto`
-before merge; physical hardware verification and integration with #8/#9 remain pending.
+All 42 tests passed, including the original 27 calibration/evidence tests.
+Working-tree and staged diff whitespace checks passed. The original #7 evidence
+has no diff and the #8 run SHA-256 matches the externally reviewed artifact.
+The earlier authorized 180-second Pi run produced 36 hardware samples, including
+two DHT checksum errors isolated to that sensor. SIGTERM exited 0 and the lease
+was reacquired. No new hardware run was performed for publication.
 
-**What:** Updated `VisitorFeedbackController` in `src/naturepath/feedback.py` with
-isolated per-actuator safe resets (`_safe_reset_outputs`), immediate cancellation of
-active buzzer/acknowledgement timers when an actuator call raises an exception, and a
-`try...except` guard in `_worker()` and `tick()` so transient I2C/GPIO errors neither
-terminate the background thread nor leave the buzzer or LEDs stuck on. Added a unit
-test in `tests/test_feedback.py` verifying fail-safe output reset and worker survival
-during an injected I2C LCD failure.
-
-**Why / decisions:** Preventing a single peripheral failure (such as a disconnected LCD
-raising `OSError`) from skipping `set_buzzer(False)` or terminating `_worker()` guarantees
-bounded acoustic output and defined safe actuator states under fault conditions.
-
-**Validation:** Ran `.venv/bin/python -m unittest discover -s tests -v` (25 tests
-passed: 20 calibration tests and 5 visitor feedback tests) and `git diff --check`
-(clean). Simulated-state verification only; physical hardware validation remains pending.
-
-**Limitations / next:** Complete team PR review and merge, then run physical module
-checks and integrate with #8 and #9 when hardware testing resumes.
+Rechecked issue #8 and Project 2: open, In Progress, P0, Sprint 2, assigned to
+hugoArenaza-deusto, no comments, blocker #6 closed. Verified commit author
+Hugo Arenaza <hugo.arenaza@opendeusto.es>. The user reported satisfactory
+external review and authorized branch publication. The user will open the PR
+manually. GitHub PR review and merge are pending. Button transitions and
+controlled soil stimuli were outside the recorded run.

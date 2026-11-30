@@ -293,6 +293,7 @@ class WorkbenchTest(unittest.TestCase):
     def test_missing_hardware_reports_error_without_simulation_fallback(self):
         def unavailable():
             raise OSError('No I2C bus')
+        self.enterContext(patch("naturepath.ownership.SYSTEM_LOCK", Path(self.temp.name) / "system.lock"))
         bench = Workbench(self.temp.name, factory=unavailable)
         bench.start()
         self.wait(lambda: not bench.state()['running'])
