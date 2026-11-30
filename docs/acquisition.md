@@ -164,9 +164,8 @@ mounting verification in software.
 - **#12** can use `with open_device() as (device, io_lock)`, instantiate PR #24's
   `VisitorFeedbackController(device, lock=io_lock)`, and start its independent
   fast button polling. Call `collect(device, io_lock, stop, emit, ...)` inside
-  this scope. The controller needs the
-  [pending deadline integration](trail-condition-index.md#pending-12-integration)
-  before it can use `update_condition` with LTCI results. Stop the controller in
+  this scope. The controller receives the absolute LTCI deadline as described in
+  [the classifier integration](trail-condition-index.md#np-12-integration). Stop the controller in
   a `finally` block and ensure its worker exits before leaving the device
   context. Do not hold the I/O lock while
   joining. Whole sensor polls serialize access, so a slow DHT read can delay
@@ -175,3 +174,21 @@ mounting verification in software.
 
 Run all automated checks with
 `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v`.
+
+## Local visitor feedback (NP-12)
+
+Enable the integrated collector, LTCI and physical feedback on a single shared
+hardware instance (stop the calibration workbench and other collectors first):
+
+```bash
+PYTHONPATH=src .venv/bin/python -m naturepath.acquisition \
+  --visitor-feedback --node-id naturepath-pi5 --interval 5 \
+  --profile docs/evidence/np-07/profile.json
+```
+
+The controller receives the classifier's absolute UTC `valid_until`; it checks
+expiry without waiting for the next sample. The button polling worker uses the
+same reentrant I/O lock, and is stopped before the device/lease is released.
+JSON output remains acquisition v1. `--simulate` is explicit and the real
+calibration profile is not a simulation profile; do not treat simulated readings
+as valid real LTCI. Physical feedback was verified on the Raspberry Pi. See [NP-12 evidence](evidence/np-12/validation.md).

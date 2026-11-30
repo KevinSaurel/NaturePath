@@ -77,20 +77,27 @@ check connector availability and power/signal compatibility before connecting.
 Use the documented HAT connections; do not assume 5 V signals are safe on Pi GPIO.
 Connect or move modules with Pi power disconnected.
 
-## Proposed visitor feedback (not implemented)
+## Visitor feedback mapping (implemented and physically validated)
 
-The user selected the LED bar to better represent a future park entrance.
-Use explicit segment masks/patterns, not an unlabelled bar level that might suggest
-precision the experimental index does not have. Initial proposal:
+Implemented in `src/naturepath/feedback.py` (`VisitorFeedbackController`) using
+explicit non-colour-dependent LCD labels, LED bar bitmasks and bounded acoustic
+pulses so trail status remains understandable without relying on colour alone:
 
-- `good`: selected green segments and LCD text identifying favourable conditions.
-- `caution`: amber/yellow segment and a short explanation on the LCD.
-- `poor`: red segment and the relevant environmental reason.
-- `unavailable`: a distinct temporal pattern plus an explicit unavailable message;
-  avoid presenting darkness alone as a healthy or failed state.
-- Button press: show the latest information and briefly acknowledge through its
-  integrated red LED, independently of the environmental classification.
-- Buzzer: short, bounded patterns rather than continuous sound.
+- `good`: LCD `Trail: GOOD` + reason; LED bar mask `0x3FC` (all 8 green segments);
+  1 short buzzer pulse (`0.08 s`) on button press.
+- `caution`: LCD `Trail: CAUTION` + reason; LED bar mask `0x002` (one steady yellow segment);
+  2 short buzzer pulses (`0.08 s` each) on button press.
+- `poor`: LCD `Trail: POOR` + reason; LED bar mask `0x001` (one steady red segment);
+  3 short buzzer pulses (`0.08 s` each) on button press.
+- `unavailable`: LCD `Trail: UNAVAIL` + reason; LED bar alternates temporally
+  between `0x002` (yellow) and `0x000` (off) every `0.6 s`; the explicit LCD
+  label distinguishes unavailable from steady caution and from shutdown;
+  1 distinct `0.14 s` notice pulse on button press.
+- Button press: active-low GPIO 25 is debounced (`50 ms`) independently of slow
+  sensor acquisition, lighting the integrated red LED (GPIO 24) for `0.5 s` and
+  displaying the latest condition with bounded buzzer feedback.
+- Shutdown: resets buzzer, button LED, LED bar (`0x000`) and LCD (`NaturePath /
+  System offline`) before releasing GPIO and I2C resources.
 
 Segment positions, visibility, messages and timing must be tested with the real
 bar/LCD. Do not rely on colour alone. Treat the MMA7660-family result as an

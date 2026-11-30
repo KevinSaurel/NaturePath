@@ -8,6 +8,7 @@ import threading
 import time
 from contextlib import ExitStack, closing, contextmanager
 from pathlib import Path
+from datetime import datetime, timezone
 
 from .hardware import Hardware, SimulatedHardware
 from .ownership import hardware_lease
@@ -50,13 +51,32 @@ def collect(device, io_lock, stop, emit, *, node_id, interval=DEFAULT_INTERVAL_S
         stop.wait(max(0, deadline - now))
 
 
+def visitor_emit(controller, profile, config, emit):
+    """Classify the same acquisition sample; never open a second device."""
+    from .classification import classify
+
+    def publish(sample):
+        result = classify(sample, profile, config=config,
+                          evaluated_at=datetime.now(timezone.utc).isoformat())
+        reason = {'good': 'Low severity', 'caution': 'Use caution',
+                  'poor': 'High severity', 'unavailable': 'Data unavailable'}
+        controller.update_condition(result['state'], reason=reason[result['state']],
+                                    valid_until=result['valid_until'])
+        emit(sample)
+    return publish
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulate', action='store_true')
     parser.add_argument('--interval', type=float, default=DEFAULT_INTERVAL_S)
     parser.add_argument('--node-id', default='naturepath-01')
     parser.add_argument('--profile', type=Path, help='Experimental calibration profile JSON')
+    parser.add_argument('--visitor-feedback', action='store_true',
+                        help='Enable local LTCI visitor outputs on the shared device')
     args = parser.parse_args(argv)
+    if args.visitor_feedback and args.profile is None:
+        parser.error('--visitor-feedback requires --profile')
     try:
         check_config(args.interval, args.node_id)
     except ValueError as exc:
@@ -74,8 +94,19 @@ def main(argv=None):
             for sig in (signal.SIGINT, signal.SIGTERM):
                 previous = signal.signal(sig, request_stop)
                 stack.callback(signal.signal, sig, previous)
+            if args.visitor_feedback:
+                from .classification import IndexConfig, load_calibration_profile
+                from .feedback import VisitorFeedbackController
+                profile = load_calibration_profile(args.profile)
+                config = IndexConfig(acquisition_interval_s=args.interval)
             device, lock = stack.enter_context(open_device(args.simulate))
-            collect(device, lock, stop, output, node_id=args.node_id,
+            emit = output
+            if args.visitor_feedback:
+                controller = VisitorFeedbackController(device, lock=lock)
+                stack.callback(controller.stop)
+                controller.start()
+                emit = visitor_emit(controller, profile, config, output)
+            collect(device, lock, stop, emit, node_id=args.node_id,
                     interval=args.interval, profile=args.profile)
     except Exception as exc:
         print(f'Acquisition failed: {type(exc).__name__}: {exc}', file=sys.stderr)

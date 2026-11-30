@@ -73,6 +73,11 @@ class Hardware:
         self.env_result = None
         self.env_error = None
         self.reference = (0, 0, 1)
+        self.lcd_ready = False
+        self.lcd_lines = None
+        self.led_bar_mask = None
+        self.buzzer_on = None
+        self.button_led_on = None
 
     def _gpio(self):
         if self.gpio is None:
@@ -147,6 +152,12 @@ class Hardware:
             self.claimed.add(pin)
         return {'pressed': not bool(g.input(pin))}
 
+    def read_button(self):
+        try:
+            return {'ok': True, **self._button()}
+        except Exception as exc:
+            return {'ok': False, 'error': f'{type(exc).__name__}: {exc}'}
+
     def read(self):
         result = {}
         readers = {'moisture': lambda: self._adc(0), 'water': lambda: self._adc(2),
@@ -188,6 +199,50 @@ class Hardware:
         g.output(23, True)
         g.output(23, False)
 
+    def set_led_bar(self, mask):
+        value = int(mask) & 0x3FF
+        if value == self.led_bar_mask:
+            return
+        self._bar(value)
+        self.led_bar_mask = value
+
+    def set_buzzer(self, on):
+        state = bool(on)
+        if state == self.buzzer_on:
+            return
+        pin = WIRING['buzzer']['gpio']
+        g = self._output(pin)
+        g.output(pin, state)
+        self.buzzer_on = state
+
+    def set_button_led(self, on):
+        state = bool(on)
+        if state == self.button_led_on:
+            return
+        pin = WIRING['button']['led']
+        g = self._output(pin)
+        g.output(pin, state)
+        self.button_led_on = state
+
+    def set_lcd(self, line1, line2=''):
+        address = WIRING['lcd']['address']
+        if not self.lcd_ready:
+            for command in (0x02, 0x0C, 0x28, 0x01):
+                self.bus.write_byte_data(address, 0x80, command)
+                time.sleep(0.05)
+            self.lcd_ready = True
+        formatted = (
+            str(line1 or '')[:16].ljust(16),
+            str(line2 or '')[:16].ljust(16),
+        )
+        if formatted == self.lcd_lines:
+            return
+        for command, message in ((0x80, formatted[0]), (0xC0, formatted[1])):
+            self.bus.write_byte_data(address, 0x80, command)
+            for char in message:
+                self.bus.write_byte_data(address, 0x40, ord(char))
+        self.lcd_lines = formatted
+
     def test_output(self, name):
         if name in ('buzzer', 'button_led'):
             pin = 16 if name == 'buzzer' else 24
@@ -197,6 +252,10 @@ class Hardware:
                 time.sleep(0.15 if name == 'buzzer' else 0.8)
             finally:
                 g.output(pin, False)
+                if name == 'buzzer':
+                    self.buzzer_on = False
+                else:
+                    self.button_led_on = False
         elif name == 'led_bar':
             try:
                 for mask in (1, 2, 0x3FC):
@@ -204,6 +263,7 @@ class Hardware:
                     time.sleep(0.6)
             finally:
                 self._bar(0)
+                self.led_bar_mask = 0
         elif name == 'lcd':
             address = WIRING['lcd']['address']
             for command in (0x02, 0x0C, 0x28, 0x01):
@@ -213,6 +273,8 @@ class Hardware:
                 self.bus.write_byte_data(address, 0x80, command)
                 for char in message:
                     self.bus.write_byte_data(address, 0x40, ord(char))
+            self.lcd_ready = True
+            self.lcd_lines = ('NaturePath'.ljust(16), 'LCD test OK?'.ljust(16))
         else:
             raise ValueError('Unknown actuator')
 
@@ -223,7 +285,18 @@ class Hardware:
                 self.dht.exit()
             except Exception as exc:
                 errors.append(str(exc))
+        if getattr(self, 'lcd_ready', False):
+            try:
+                self.set_lcd('NaturePath', 'System offline')
+            except Exception as exc:
+                errors.append(str(exc))
         if self.gpio:
+            if 22 in self.claimed or 23 in self.claimed:
+                try:
+                    self._bar(0)
+                    self.led_bar_mask = 0
+                except Exception as exc:
+                    errors.append(str(exc))
             for pin in (16, 24, 22, 23):
                 if pin in self.claimed:
                     try:
@@ -250,6 +323,16 @@ class SimulatedHardware:
     def __init__(self):
         self.reference = (0, 0, 1)
         self.levels = {'moisture': 1600, 'water': 3500, 'angle': 0}
+        self.button_pressed = False
+        self.lcd_lines = ('', '')
+        self.led_bar_mask = 0
+        self.buzzer_on = False
+        self.button_led_on = False
+        self.closed = False
+        self.events = []
+
+    def read_button(self):
+        return {'ok': True, 'pressed': bool(self.button_pressed)}
 
     def read(self):
         result = {name: {'ok': True, 'raw': round(self.levels[name] + random.uniform(-8, 8)),
@@ -261,13 +344,32 @@ class SimulatedHardware:
                                   'z_g': vector[2], 'tilt_deg': tilt_degrees(vector, self.reference)}
         result['environment'] = {'ok': True, 'temperature_c': 22, 'humidity_pct': 55,
                                  'measured_at': time.time()}
-        result['button'] = {'ok': True, 'pressed': False}
+        result['button'] = self.read_button()
         for reading in result.values():
             reading.setdefault('measured_at', time.time())
         return result
+
+    def set_led_bar(self, mask):
+        value = int(mask) & 0x3FF
+        if value != self.led_bar_mask:
+            self.led_bar_mask = value
+
+    def set_buzzer(self, on):
+        self.buzzer_on = bool(on)
+
+    def set_button_led(self, on):
+        self.button_led_on = bool(on)
+
+    def set_lcd(self, line1, line2=''):
+        self.lcd_lines = tuple(str(line or '')[:16].ljust(16)
+                               for line in (line1, line2))
 
     def test_output(self, name):
         time.sleep(0.05)
 
     def close(self):
-        pass
+        self.set_buzzer(False)
+        self.set_button_led(False)
+        self.set_led_bar(0)
+        self.set_lcd('NaturePath', 'System offline')
+        self.closed = True
