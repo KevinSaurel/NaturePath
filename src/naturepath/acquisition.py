@@ -51,7 +51,7 @@ def collect(device, io_lock, stop, emit, *, node_id, interval=DEFAULT_INTERVAL_S
         stop.wait(max(0, deadline - now))
 
 
-def visitor_emit(controller, profile, config, emit):
+def visitor_emit(controller, profile, config, emit, save=None):
     """Classify the same acquisition sample; never open a second device."""
     from .classification import classify
 
@@ -62,32 +62,26 @@ def visitor_emit(controller, profile, config, emit):
                   'poor': 'High severity', 'unavailable': 'Data unavailable'}
         controller.update_condition(result['state'], reason=reason[result['state']],
                                     valid_until=result['valid_until'])
-        emit(sample)
+        if save is not None:
+            save(sample, result)
+        if emit is not None:
+            emit(sample)
     return publish
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--simulate', action='store_true')
+def acquisition_parser(description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--interval', type=float, default=DEFAULT_INTERVAL_S)
     parser.add_argument('--node-id', default='naturepath-01')
     parser.add_argument('--profile', type=Path, help='Experimental calibration profile JSON')
-    parser.add_argument('--visitor-feedback', action='store_true',
-                        help='Enable local LTCI visitor outputs on the shared device')
-    args = parser.parse_args(argv)
-    if args.visitor_feedback and args.profile is None:
-        parser.error('--visitor-feedback requires --profile')
-    try:
-        check_config(args.interval, args.node_id)
-    except ValueError as exc:
-        parser.error(str(exc))
+    return parser
+
+
+def run(args, emit_sample, *, save=None, adc_domains=None):
     stop = threading.Event()
 
     def request_stop(signum, frame):
         stop.set()
-
-    def output(sample):
-        print(json.dumps(sample, allow_nan=False), flush=True)
 
     try:
         with ExitStack() as stack:
@@ -98,20 +92,40 @@ def main(argv=None):
                 from .classification import IndexConfig, load_calibration_profile
                 from .feedback import VisitorFeedbackController
                 profile = load_calibration_profile(args.profile)
-                config = IndexConfig(acquisition_interval_s=args.interval)
+                config = IndexConfig(acquisition_interval_s=args.interval, adc_domains=adc_domains)
             device, lock = stack.enter_context(open_device(args.simulate))
-            emit = output
+            emit = emit_sample
             if args.visitor_feedback:
                 controller = VisitorFeedbackController(device, lock=lock)
                 stack.callback(controller.stop)
+                controller.update_condition('unavailable', valid_until=None)
                 controller.start()
-                emit = visitor_emit(controller, profile, config, output)
+                emit = visitor_emit(controller, profile, config, emit, save)
             collect(device, lock, stop, emit, node_id=args.node_id,
                     interval=args.interval, profile=args.profile)
     except Exception as exc:
         print(f'Acquisition failed: {type(exc).__name__}: {exc}', file=sys.stderr)
         return 1
     return 0
+
+
+def main(argv=None):
+    parser = acquisition_parser(__doc__)
+    parser.add_argument('--simulate', action='store_true')
+    parser.add_argument('--visitor-feedback', action='store_true',
+                        help='Enable local LTCI visitor outputs on the shared device')
+    args = parser.parse_args(argv)
+    if args.visitor_feedback and args.profile is None:
+        parser.error('--visitor-feedback requires --profile')
+    try:
+        check_config(args.interval, args.node_id)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    def output(sample):
+        print(json.dumps(sample, allow_nan=False), flush=True)
+
+    return run(args, output)
 
 
 if __name__ == '__main__':

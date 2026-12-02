@@ -379,3 +379,29 @@ Hugo Arenaza <hugo.arenaza@opendeusto.es>. The user reported satisfactory
 external review and authorized branch publication. The user will open the PR
 manually. GitHub PR review and merge are pending. Button transitions and
 controlled soil stimuli were outside the recorded run.
+
+## 2026-12-02 UTC — Codex — Issue #10 persistence and REST API
+
+Commit subject: `feat(storage): persist station cycles and expose the v1 REST API (Refs #10)`
+
+The collector uses the acquisition loop and local visitor feedback controller.
+Each cycle writes the sample, sensor records and LTCI result in one SQLite WAL
+transaction. The shared sample/classification key supports future #29 references.
+Age and count limits prune ordinary samples. Separate mode-bound databases
+preserve provenance. The independent read-only API uses the LTCI validity
+deadline for valid results and two acquisition intervals for unavailable results.
+Expired results retain their original metadata in last_known.
+
+Changes are in acquisition.py, collector.py, storage.py, api.py, the synthetic
+simulation profile, test_storage_api.py and test_station_processes.py. The README,
+architecture, station guide and handoff cover configuration, contracts and Pi checks.
+The user reported manual architectural review and an independent 92-test run
+before the freshness correction. The full 94-test suite passed again before
+publication, including the two new freshness regressions and loopback process
+restart coverage. The staged diff passed the Git whitespace check.
+
+Issue #10 was open, assigned to hugoArenaza-deusto, P0 and In Progress in
+Project 2, Sprint 2, with no comments. Blockers #8 and #9 were closed. The user
+authorized feature branch publication. Real persistence and restart evidence,
+LAN access from a second device and PR review remain pending. The station guide
+includes the physical acceptance procedure.

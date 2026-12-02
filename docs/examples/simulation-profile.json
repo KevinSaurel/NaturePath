@@ -1,0 +1,83 @@
+{
+  "created_at": "2020-01-01T00:00:00+00:00",
+  "mode": "simulation",
+  "wiring": {
+    "moisture": {
+      "port": "A0",
+      "channel": 0
+    },
+    "water": {
+      "port": "A2",
+      "channel": 2
+    },
+    "environment": {
+      "port": "D5",
+      "gpio": 5
+    },
+    "buzzer": {
+      "port": "D16",
+      "gpio": 16
+    },
+    "led_bar": {
+      "port": "D22",
+      "data": 22,
+      "clock": 23
+    },
+    "button": {
+      "port": "D24",
+      "led": 24,
+      "input": 25
+    },
+    "lcd": {
+      "port": "I2C",
+      "address": 62
+    },
+    "accelerometer": {
+      "port": "I2C",
+      "address": 76
+    }
+  },
+  "purpose": "Synthetic development fixture for SimulatedHardware",
+  "sensors": {
+    "moisture": {
+      "labels": [
+        "dry",
+        "damp",
+        "wet"
+      ],
+      "raw_increases_with_wetness": true,
+      "boundaries_raw": [
+        1496.0,
+        2340.5
+      ],
+      "capture_ids": [
+        "synthetic-moisture-dry",
+        "synthetic-moisture-damp",
+        "synthetic-moisture-wet"
+      ]
+    },
+    "water": {
+      "labels": [
+        "dry",
+        "wet"
+      ],
+      "raw_increases_with_wetness": false,
+      "boundaries_raw": [
+        1340.5
+      ],
+      "capture_ids": [
+        "synthetic-water-dry",
+        "synthetic-water-wet"
+      ]
+    },
+    "accelerometer": {
+      "reference_g": [
+        0,
+        0,
+        1
+      ],
+      "capture_id": "synthetic-level"
+    }
+  },
+  "pending": []
+}

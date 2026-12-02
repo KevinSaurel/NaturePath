@@ -1,6 +1,29 @@
 # Current agent handoff context
 
-Last updated: 30 November 2026 (UTC).
+Last updated: 2 December 2026 (UTC).
+
+## Issue #10 physical validation and PR handoff
+
+Branch `feat/np-10-persistence-api` starts at merged #12 on main (`f1d8b89`).
+GitHub and Project KevinSaurel/2 show #10 open, In Progress, P0, Sprint 2,
+assigned to hugoArenaza-deusto, with no comments. Both formal blockers #8 and #9
+are closed. It blocks #11, #15, #19 and #29. Project items #11 (P0 Sprint 2),
+#15 (P1 Sprint 3) and #29 (P0 Sprint 3) are Todo. This supersedes older handoffs
+that describe #9 or visitor feedback as pending integration.
+
+The [station guide](storage-api.md) describes the local collector, mode-bound
+SQLite schema, v1 API, hybrid retention and Raspberry Pi acceptance procedure.
+The user confirmed manual architectural review and an independent 92-test pass.
+A follow-up corrected status freshness for unavailable results using two acquisition
+intervals from the original sample time. The regression reproduced the original bug;
+all 94 tests passed after the fix. The feature branch was published at `36b706d`.
+On 2 December the operator reported 94 passing tests on the Pi 5 and verified
+hardware acquisition, actuator feedback, all four local REST routes, persistence
+across collector restart, acquisition during API downtime and status access from
+a second LAN device. The [physical validation report](evidence/np-10/README.md)
+records the operator's excerpts and observations. The physical database was
+unavailable in the development checkout. The evidence documentation awaits
+commit and inclusion in the PR. Keep #10 open through review and merge.
 
 ## Issue #9 classifier handoff (30 November, UTC)
 

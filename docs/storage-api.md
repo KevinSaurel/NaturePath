@@ -1,0 +1,170 @@
+# Local station storage and REST API (NP-10)
+
+## Start a simulated station
+
+Use a Linux development computer with Python 3.11+ and run from the repository root.
+Install the project once. The simulator uses no GPIO, Grove, DHT or I²C devices.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+In terminal A run the station. In terminal B run the API from the same directory.
+
+```bash
+# A
+NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.collector
+```
+
+```bash
+# B
+NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.api --host 0.0.0.0 --port 5000
+```
+
+Use Ctrl-C in each terminal to stop that process. The API can start first and
+will recover when the collector creates its database. Bind to a local interface
+for a trusted LAN demonstration. Serve the dashboard on the same origin or proxy
+the API there. The development server has no authentication or TLS.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `NATUREPATH_MODE` | `hardware` | Accepts `hardware` or `simulation` in both processes. |
+| `NATUREPATH_DB_PATH` | `data/naturepath.db` or `data/simulation.db` | Local SQLite path selected by mode. Set identically in both terminals when overriding. |
+| `NATUREPATH_MAX_AGE_SECONDS` | 86400 | Positive integer, maximum ordinary sample age at pruning time. |
+| `NATUREPATH_MAX_SAMPLES` | 10000 | Positive integer, maximum ordinary samples. |
+| Collector `--interval`, `--node-id` | 5 seconds, `naturepath-01` | Cadence and physical station label from #8. |
+| Collector `--profile` | `docs/evidence/np-07/profile.json` (hardware), `docs/examples/simulation-profile.json` (simulation) | Calibration identity and level vector. The simulator has synthetic ADC bands bound to its fixture hash. LTCI reports profile/domain incompatibility via its reasons. |
+| API `--host`, `--port` | `127.0.0.1`, 5000 | Use the Pi's LAN address or `0.0.0.0` for access from another device. |
+
+## Ownership and persistence
+
+The collector shares one device and lock between periodic acquisition and visitor
+feedback. It renders unavailable at startup, classifies each new sample using
+LTCI v1.2, updates the actuators, then persists that exact sample/result pair.
+The acquisition JSONL CLI and calibration workbench keep their own entry points.
+Run one station collector. The hardware lease excludes a second GPIO owner.
+
+SQLite schema version 1 uses the following tables.
+
+| Table | Identity and data |
+|---|---|
+| `station` | Singleton acquisition mode, checked on every database connection. All samples inherit this provenance. Both write and read fail on a mode mismatch. |
+| `samples` | UUID text primary key, physical node ID, original UTC timestamp, numeric time for ordering/ranges, retention flag, remaining sample metadata as JSON (schema version, level reference and calibrated tilt). |
+| `readings` | Primary key `(sample_id, sensor)`. Each row stores the sensor contract as JSON, including named values, units, measurement time, validity, quality and error. |
+| `classifications` | Primary key `sample_id` is also its immutable classification ID. One row per sample stores the filterable field `state` and the remaining LTCI fields as JSON, including the algorithm version, profile hash, evaluation time, validity deadline, score, factors, reasons and quality. |
+
+Both child tables have foreign keys with cascading deletion. Node, timestamp
+and mode in the classification response come from its parent cycle. A new sensor
+requires a new reading row. Two time indexes support newest-first access and
+pruning ordinary samples. Unsupported schema versions are rejected.
+
+The collector opens one WAL write transaction per cycle with a 100 ms SQLite
+lock timeout. A persistence failure logs the affected timestamp and error. The
+failed cycle has no retry queue. The next cycle opens a fresh connection. Missed
+acquisition deadlines follow #8's skip policy. The API opens SQLite with
+`mode=ro` and a single read snapshot per request. Use a local filesystem with
+WAL/shared-memory support and access to SQLite's sidecar files.
+
+Both retention limits run on every successful write. Rows exactly at the age
+cutoff survive the age check. Quantity is counted after age pruning, newest
+first, with ID as the tie-breaker. While collection is stopped, pruning pauses
+and the API continues to evaluate freshness against the clock. For #29, mark a
+sample `retained=1` in the same writer transaction that verifies freshness and
+creates its capture reference. Future capture references should use a foreign
+key with `ON DELETE RESTRICT`. On replacement/reset, release the pin only after
+the last reference is removed. Pinned samples are outside both ordinary quotas.
+
+## JSON contract
+
+All routes are GET, return JSON and disable HTTP caching. The original acquisition
+and classification timestamps are UTC ISO 8601 strings. Sensor units remain
+keyed by field, including ADC counts and mV. Every success or error identifies
+the database mode. Historical quality fields describe acquisition time.
+
+| Route under `/api/v1` | Successful response |
+|---|---|
+| `/status` | `{mode,state,score,stale,current,last_known}`. A valid LTCI result is current through its inclusive `valid_until` deadline. An unavailable result has null score and `valid_until`. Its reasons remain in `current` with `stale=false` through two acquisition intervals after `sample_timestamp`, using the interval stored in that result. Once the applicable limit passes, state is `unavailable`, score and current are null, stale is true and last_known contains the full original result, including its IDs, timestamps and original `valid_until`. |
+| `/measurements` | Latest acquisition v1 sample plus `sample_id`. Every sensor has its stored record and `stale_now`, evaluated at request time. Inspect `valid`, `quality` and `stale_now` together. Missing/invalid readings preserve their fields, nulls and errors. |
+| `/measurements/{sensor}` | Same sample metadata, with `sensor` and `reading` in place of `sensors`. Names include moisture, water, environment, accelerometer and button. Lookup uses only the newest sample. |
+| `/history` | `{mode,cycles:[{sample,classification},…]}`. Original records ordered by sample time descending, then ID descending. No live freshness decoration. An empty selection returns 200 with an empty list. |
+
+History accepts `limit` (default 100, range 1–500), inclusive `start` and `end`
+(ISO date-time with a timezone), `node`, `sensor` and `condition` (good, caution,
+poor, unavailable). Filters combine with AND. Sensor selects complete cycles
+containing that sensor, including failed readings. Condition selects the
+classification as originally evaluated. Unknown, empty, repeated and out-of-range
+parameters or reversed ranges return 400. The other routes accept no query
+parameters. The proposal's unversioned monitoring routes were never released;
+use these v1 routes for #11 and the later #15 OpenAPI specification. Calibration
+workbench endpoints run separately on their existing port.
+
+Errors have `{mode,error:{code,message}}`. Codes include `invalid_query` (400),
+`no_samples` (404 for latest reads of an initialized empty DB), `sensor_not_found`
+(404), `not_found` (404), `method_not_allowed` (405) and `database_unavailable`
+(503 for a missing file, database access failure or incompatible mode/schema).
+An expired or intrinsically unavailable persisted classification returns 200.
+
+```bash
+base=http://127.0.0.1:5000/api/v1
+curl -fsS "$base/status"
+curl -fsS "$base/measurements"
+curl -fsS "$base/measurements/moisture"
+curl -fsSG "$base/history" --data-urlencode node=naturepath-01 --data-urlencode sensor=water --data-urlencode limit=3
+curl -fsSG "$base/history" --data-urlencode 'start=2026-01-01T00:00:00+00:00' --data-urlencode condition=good
+curl -si "$base/history?limit=501"
+```
+
+## Verification
+
+Run the software suite from the repository root. Process tests use an ephemeral
+loopback port, temporary SQLite files and the simulation profile.
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+### Raspberry Pi acceptance procedure
+
+The operator completed physical validation on 2026-12-02 at `36b706d`. All four
+routes were queried on the Pi and a separate LAN computer retrieved status.
+The [physical validation record](evidence/np-10/README.md) includes the observed
+sensor values, original IDs and timestamps, restart results and actuator checks.
+Use the following steps to reproduce the checks.
+
+1. Use the prepared Pi environment and agreed wiring. Confirm that the calibration
+   workbench and other collectors have released the devices using the
+   [ownership preflight](acquisition.md#real-pi-check-and-three-minute-run).
+   Use a stable, calibrated setup with the probe in soil. Start in the repository
+   root in both Pi terminals. Use the same dedicated validation DB path throughout.
+2. In terminal A run:
+   ```bash
+   export NATUREPATH_MODE=hardware NATUREPATH_DB_PATH=data/np10-pi-validation.db
+   PYTHONPATH=src ~/grove_env/bin/python -m naturepath.collector --node-id naturepath-pi5 --interval 5 --profile data/calibration/hardware/profile.json
+   ```
+   Observe the initial unavailable indication and the LCD/LED after a fresh
+   classification. Note the UTC time, physical setup and any persistence errors.
+3. In terminal B run:
+   ```bash
+   export NATUREPATH_MODE=hardware NATUREPATH_DB_PATH=data/np10-pi-validation.db
+   hostname -I
+   PYTHONPATH=src ~/grove_env/bin/python -m naturepath.api --host 0.0.0.0 --port 5000
+   ```
+4. In a third Pi terminal, use `base=http://127.0.0.1:5000/api/v1` and query
+   status, measurements, a sensor and history using the curl examples above.
+   For filtered history use `node=naturepath-pi5`. On another LAN device set
+   `base=http://<Pi-LAN-IP>:5000/api/v1` using the printed address and run
+   `curl -fsS "$base/status"`. Save the responses.
+   Verify hardware mode, node, UTC timestamps, units, profile hash, quality and
+   agreement between a valid current result and the physical indicator. If a
+   mandatory input is unavailable, record its reason and obtain a fresh valid
+   physical setup before testing classification expiry.
+5. Stop A with Ctrl-C while B runs. Save the final latest sample ID and the
+   classification. After its deadline check `curl -fsS "$base/status"` for
+   unavailable, null score, stale=true and the same ID/timestamps in last_known.
+6. Restart A with the same command. Verify unavailable on startup, then a new
+   sample ID after acquisition. Run `curl -fsS "$base/history?limit=10"` and
+   verify that the saved cycle still has its original ID, measurements, reasons
+   and timestamps. Stop B for two acquisition intervals, restart B and verify
+   that history includes the intervening cycles. Save HTTP outputs and operator
+   observations with the code revision; stop both processes with Ctrl-C.
