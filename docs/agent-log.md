@@ -405,3 +405,48 @@ Project 2, Sprint 2, with no comments. Blockers #8 and #9 were closed. The user
 authorized feature branch publication. Real persistence and restart evidence,
 LAN access from a second device and PR review remain pending. The station guide
 includes the physical acceptance procedure.
+
+## 2026-12-02 UTC — Codex — Issue #11 station monitoring backoffice
+
+Commit subject: `feat(dashboard): implement station monitoring backoffice (Refs #11)`
+
+Implemented the read-only station monitoring dashboard on feature branch
+`feat/np-11-monitoring-backoffice`, based on `main` at `f8f74c4`. Added the `/`
+dashboard route in `src/naturepath/api.py`, the operator page in
+`src/naturepath/templates/monitoring.html`, dedicated assets in
+`src/naturepath/static/monitoring.css` and `src/naturepath/static/monitoring.js`,
+and the shell/asset regression in `tests/test_monitoring_dashboard.py`.
+The dashboard consumes the released v1 status, measurements and history routes,
+requests a 100-cycle history, renders units/freshness/classification reasons,
+labels hardware versus simulation, preserves last-known classifications after
+expiry, marks missing or invalid history readings, handles empty/unavailable/
+network states and recovery, and keeps calibration separate. Future weather,
+health/analytics and multipoint areas are explicit unavailable placeholders.
+Updated `docs/agent-context.md` with the current issue handoff and Project access
+limitation.
+
+This was needed to complete the #11 operator-facing vertical slice over the
+released #10 JSON contract. The design keeps the monitoring app read-only and
+shares only the versioned API boundary; it does not implement the linked future
+issues or embed the calibration workbench. The commit uses the local Git identity
+configured for `rubenalonsouria`.
+
+Checks actually run: changed-file diagnostics reported no errors; `node --check`
+passed for the dashboard JavaScript; the focused Windows test
+`python -m unittest discover -s tests -p test_monitoring_dashboard.py -v` passed
+1 test; Flask smoke checks returned the page and both assets, and returned 200
+with an empty list for `/api/v1/history?limit=100`; browser validation with
+simulated API responses confirmed current readings, units, freshness, invalid
+history markers, expired last-known classification, offline handling and
+recovery to API online. `git diff --cached --check` passed.
+
+The complete existing suite was not verified on this Windows environment because
+its collector imports Linux-only `fcntl`; the configured interpreter is Python
+3.10 while the project declares Python 3.11+. A separate classification-suite
+attempt also exposed unrelated baseline fixture failures. No hardware run was
+performed, so real sensor-to-dashboard evidence, screenshots from the station,
+PR review and issue closure remain pending. The linked Project could not be read:
+`gh` is unavailable/unauthenticated and both public Project page requests ended
+unexpectedly; Project custom fields remain unverified. Next action is to run the
+collector and API on the Raspberry Pi, attach real evidence, then publish the
+feature branch and request review after rechecking the live issue and Project.

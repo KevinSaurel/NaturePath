@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>NaturePath · Station monitoring</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='monitoring.css') }}">
+  <script defer src="{{ url_for('static', filename='monitoring.js') }}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">NaturePath <span>MONITOR</span></a>
+    <div class="header-status" aria-label="Station connection status">
+      <span id="mode-indicator" class="mode-badge unknown">MODE UNKNOWN</span>
+      <span id="connection-indicator" class="connection-badge loading">CONNECTING</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SHARED OPERATOR INTERFACE</p>
+        <h1>Station monitoring</h1>
+        <p class="lead">Live readings, trail condition classification and recent acquisition cycles.</p>
+      </div>
+      <div class="refresh-info">
+        <span>Auto-refresh</span>
+        <strong id="last-refresh">Waiting for the station API…</strong>
+      </div>
+    </section>
+
+    <p id="global-message" class="message" role="status" aria-live="polite" hidden></p>
+
+    <section class="overview-grid" aria-label="Station overview">
+      <article id="classification-panel" class="panel classification-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CURRENT CONDITION</p>
+            <h2>Trail condition</h2>
+          </div>
+          <span id="classification-state" class="state-badge unavailable">UNAVAILABLE</span>
+        </div>
+        <div class="classification-value">
+          <strong id="classification-score">—</strong>
+          <span>score</span>
+        </div>
+        <p id="classification-note" class="supporting-text">No current classification is available.</p>
+        <div class="classification-details">
+          <div>
+            <span class="detail-label">Evaluated</span>
+            <strong id="classification-time">—</strong>
+          </div>
+          <div>
+            <span class="detail-label">Valid until</span>
+            <strong id="classification-valid-until">—</strong>
+          </div>
+        </div>
+        <div class="reason-block">
+          <span class="detail-label">Classification reasons</span>
+          <ul id="classification-reasons" class="tag-list">
+            <li class="muted-tag">Unavailable</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="panel health-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">STATION HEALTH</p>
+            <h2>Data pipeline</h2>
+          </div>
+          <span id="health-state" class="state-badge unavailable">UNAVAILABLE</span>
+        </div>
+        <dl class="metadata-list">
+          <div><dt>Node</dt><dd id="node-id">Unavailable</dd></div>
+          <div><dt>Latest acquisition</dt><dd id="latest-acquisition">Unavailable</dd></div>
+          <div><dt>API refresh</dt><dd id="api-refresh">Waiting…</dd></div>
+          <div><dt>Health metrics</dt><dd id="health-metrics">Unavailable</dd></div>
+        </dl>
+        <p class="panel-note">Station health is kept separate from environmental sensor readings. More health and statistics will use this panel.</p>
+      </article>
+    </section>
+
+    <section class="panel readings-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LATEST READINGS</p>
+          <h2>Sensor measurements</h2>
+        </div>
+        <span id="readings-timestamp" class="timestamp">No persisted sample</span>
+      </div>
+      <div id="readings-grid" class="readings-grid">
+        <p class="empty-state">Waiting for the first persisted sample…</p>
+      </div>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="section-heading history-heading">
+        <div>
+          <p class="eyebrow">RECENT ACQUISITIONS</p>
+          <h2>Latest 100 cycles</h2>
+          <p class="supporting-text">Moisture and water raw counts. Gaps and red markers identify missing or invalid readings.</p>
+        </div>
+        <span id="history-count" class="count-badge">0 / 100 cycles</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="history-chart" width="900" height="250" aria-label="Latest moisture and water acquisition cycles"></canvas>
+        <p id="history-empty" class="empty-state">No acquisition history is available.</p>
+      </div>
+      <div class="chart-legend" aria-label="Chart legend">
+        <span><i class="legend-line moisture-line"></i>Moisture</span>
+        <span><i class="legend-line water-line"></i>Water</span>
+        <span><i class="legend-mark">×</i>Missing or invalid</span>
+      </div>
+      <div id="history-quality" class="quality-summary">
+        <strong>Data quality</strong>
+        <p>No history loaded.</p>
+      </div>
+      <ul id="history-issues" class="issue-list" hidden></ul>
+    </section>
+
+    <section class="extension-grid" aria-label="Future monitoring panels">
+      <article class="panel extension-panel" data-panel="weather">
+        <p class="eyebrow">WEATHER CONTEXT</p>
+        <h2>Weather</h2>
+        <span class="state-badge unavailable">UNAVAILABLE</span>
+        <p>Weather context will appear here when the weather provider is connected.</p>
+      </article>
+      <article class="panel extension-panel" data-panel="analytics">
+        <p class="eyebrow">RECENT STATISTICS</p>
+        <h2>System analytics</h2>
+        <span class="state-badge unavailable">UNAVAILABLE</span>
+        <p>Device health and recent statistics will appear here without mixing them with trail readings.</p>
+      </article>
+      <article class="panel extension-panel" data-panel="multipoint">
+        <p class="eyebrow">MULTIPOINT DEMO</p>
+        <h2>Trail nodes</h2>
+        <span class="state-badge unavailable">UNAVAILABLE</span>
+        <p>Additional station nodes can use this interface when multipoint data is available.</p>
+      </article>
+    </section>
+
+    <p class="calibration-note">The calibration workbench remains a separate interface and process. This page only reads the versioned station API.</p>
+  </main>
+
+  <footer>NaturePath · Read-only station monitoring · Local data stays on the station</footer>
+</body>
+</html>
