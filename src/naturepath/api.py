@@ -3,7 +3,7 @@ import argparse
 import sqlite3
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from .storage import Database, cycles
@@ -53,6 +53,11 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc)):
     def prevent_cached_status(response):
         response.headers['Cache-Control'] = 'no-store'
         return response
+
+    @app.get('/')
+    def dashboard():
+        """Render the read-only operator dashboard, separate from calibration."""
+        return render_template('monitoring.html')
 
     @app.errorhandler(HTTPException)
     def http_error(exc):

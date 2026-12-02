@@ -2,6 +2,42 @@
 
 Last updated: 2 December 2026 (UTC).
 
+## Issue #11 monitoring backoffice — current implementation (2 December, UTC)
+
+Live REST reads verified issue #11 (`[NP-11] Implement station monitoring backoffice`)
+open, assigned to `rubenalonsouria`, labelled P0 and `area:frontend`, with no
+comments and the Sprint 2 milestone. Issue #10 is closed; related future issues
+#16 and #18 are P1 Sprint 3 and #21 is P0 Sprint 3. These are issue metadata
+observations, not Project custom-field observations.
+
+The linked Project could not be read from this Windows session. GitHub CLI is not
+installed or authenticated here, the public Project pages terminated their HTTPS
+connections, and the unauthenticated REST issue endpoint does not expose Project
+v2 item fields. Project owner/number, custom status, priority, dependencies and
+board sprint remain unverified; no Project or issue state was changed.
+
+The feature branch `feat/np-11-monitoring-backoffice` starts from `main` at
+`f8f74c4`. The read-only Flask API now serves `monitoring.html` at `/`, with
+dedicated monitoring CSS and JavaScript. The dashboard consumes the v1 status,
+measurements and history contracts, requests `limit=100`, shows units, freshness,
+LTCI reasons, timestamps and hardware/simulation mode, distinguishes stale,
+missing, invalid, empty and network states, marks bad historical readings, and
+keeps calibration separate. Weather, station analytics and multipoint areas are
+prepared as explicit unavailable panels without implementing their future issues.
+The new dashboard shell test is in `tests/test_monitoring_dashboard.py`.
+
+`problems` reports no diagnostics for the changed files, `node --check` passes for
+the dashboard JavaScript, the dashboard integration test passes on Windows, and
+manual Flask smoke checks pass for the page, assets and empty history contract.
+The complete existing suite cannot import on Windows because `fcntl` is absent;
+the configured interpreter is Python 3.10 although the project declares Python
+3.11+. A separate classification-suite attempt also showed unrelated baseline
+fixture failures, so neither result is evidence against this dashboard change.
+Physical sensor-to-dashboard evidence, stale-data timing on the station and PR
+review remain pending. Before committing, re-read issue #11 and the Project
+access limitation; after committing, append and amend the required agent-log
+record before handing off.
+
 ## Issue #10 physical validation and PR handoff
 
 Branch `feat/np-10-persistence-api` starts at merged #12 on main (`f1d8b89`).
