@@ -124,7 +124,13 @@ loopback port, temporary SQLite files and the simulation profile.
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-### Raspberry Pi acceptance procedure (pending)
+### Raspberry Pi acceptance procedure
+
+The operator completed physical validation on 2026-12-02 at `36b706d`. All four
+routes were queried on the Pi and a separate LAN computer retrieved status.
+The [physical validation record](evidence/np-10/README.md) includes the observed
+sensor values, original IDs and timestamps, restart results and actuator checks.
+Use the following steps to reproduce the checks.
 
 1. Use the prepared Pi environment and agreed wiring. Confirm that the calibration
    workbench and other collectors have released the devices using the
@@ -134,7 +140,7 @@ loopback port, temporary SQLite files and the simulation profile.
 2. In terminal A run:
    ```bash
    export NATUREPATH_MODE=hardware NATUREPATH_DB_PATH=data/np10-pi-validation.db
-   PYTHONPATH=src ~/grove_env/bin/python -m naturepath.collector --node-id naturepath-pi5 --interval 5
+   PYTHONPATH=src ~/grove_env/bin/python -m naturepath.collector --node-id naturepath-pi5 --interval 5 --profile data/calibration/hardware/profile.json
    ```
    Observe the initial unavailable indication and the LCD/LED after a fresh
    classification. Note the UTC time, physical setup and any persistence errors.
@@ -144,8 +150,11 @@ loopback port, temporary SQLite files and the simulation profile.
    hostname -I
    PYTHONPATH=src ~/grove_env/bin/python -m naturepath.api --host 0.0.0.0 --port 5000
    ```
-4. On another LAN device set `base=http://<Pi-LAN-IP>:5000/api/v1` using the
-   printed address. Execute the four route examples above and save responses.
+4. In a third Pi terminal, use `base=http://127.0.0.1:5000/api/v1` and query
+   status, measurements, a sensor and history using the curl examples above.
+   For filtered history use `node=naturepath-pi5`. On another LAN device set
+   `base=http://<Pi-LAN-IP>:5000/api/v1` using the printed address and run
+   `curl -fsS "$base/status"`. Save the responses.
    Verify hardware mode, node, UTC timestamps, units, profile hash, quality and
    agreement between a valid current result and the physical indicator. If a
    mandatory input is unavailable, record its reason and obtain a fresh valid
