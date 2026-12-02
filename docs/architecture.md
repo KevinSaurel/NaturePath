@@ -40,7 +40,8 @@ explícitamente, sin sustituir silenciosamente fallos del hardware.
 
 El JSON de ejemplo del PDF contiene `node_id`, `soil_moisture`, `status` y `timestamp`.
 Antes de implementar, concretar esquema, unidades, información de errores y códigos HTTP.
-No hay rutas HTTP implementadas en esta preparación.
+The table above records the original proposal. The implemented monitoring routes,
+SQLite model and process boundaries are in the [station guide](storage-api.md).
 
 ## Implemented acquisition layer
 

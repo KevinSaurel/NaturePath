@@ -25,7 +25,8 @@ python3 scripts/check_environment.py
 
 The diagnostic does not read sensors or activate outputs. Detecting Python modules
 does not validate the wiring. The separate calibration workbench acquires hardware only after an explicit start.
-The final monitoring API and autonomous MVP services are not implemented yet.
+Run the persistent collector and the read-only API as independent processes.
+The [station guide](docs/storage-api.md) includes simulation setup, LAN access, curl examples and restart checks.
 
 To create a separate environment (requires network access):
 
@@ -67,9 +68,9 @@ team inputs, weather integration, and later extensions.
 - `docs/backlog.md`: four planned sprints and their completion criteria.
 - `docs/hardware.md`: hardware inventory and pending checks.
 - `docs/git-setup.md`: Git connection, authentication, and initial setup issues.
-- `src/naturepath/`: project source code; currently an empty starter package.
+- `src/naturepath/`: station, acquisition, calibration, feedback, storage and API modules.
 - `scripts/`: environment diagnostic tools.
-- `tests/`: planned tests for classification, persistence, and the API.
+- `tests/`: automated hardware-independent regression and integration tests.
 - `data/`: local databases, excluded from Git.
 
 ## Agent handoff

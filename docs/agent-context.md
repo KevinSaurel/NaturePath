@@ -1,6 +1,24 @@
 # Current agent handoff context
 
-Last updated: 30 November 2026 (UTC).
+Last updated: 2 December 2026 (UTC).
+
+## Issue #10 local review
+
+Branch `feat/np-10-persistence-api` starts at merged #12 on main (`f1d8b89`).
+GitHub and Project KevinSaurel/2 show #10 open, In Progress, P0, Sprint 2,
+assigned to hugoArenaza-deusto, with no comments. Both formal blockers #8 and #9
+are closed. It blocks #11, #15, #19 and #29. Project items #11 (P0 Sprint 2),
+#15 (P1 Sprint 3) and #29 (P0 Sprint 3) are Todo. This supersedes older handoffs
+that describe #9 or visitor feedback as pending integration.
+
+The [station guide](storage-api.md) describes the local collector, mode-bound
+SQLite schema, v1 API, hybrid retention and Raspberry Pi acceptance procedure.
+The user confirmed manual architectural review and an independent 92-test pass.
+A follow-up corrected status freshness for unavailable results using two acquisition
+intervals from the original sample time. The regression reproduced the original bug;
+all 94 tests passed after the fix. Real persistence/restart and a second-device
+LAN check remain pending. After local review, the user authorized committing
+and publishing the NP-10 feature branch. PR review and merge remain pending.
 
 ## Issue #9 classifier handoff (30 November, UTC)
 
