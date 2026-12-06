@@ -60,8 +60,9 @@ def visitor_emit(controller, profile, config, emit, save=None):
                           evaluated_at=datetime.now(timezone.utc).isoformat())
         reason = {'good': 'Low severity', 'caution': 'Use caution',
                   'poor': 'High severity', 'unavailable': 'Data unavailable'}
-        controller.update_condition(result['state'], reason=reason[result['state']],
-                                    valid_until=result['valid_until'])
+        if controller is not None:
+            controller.update_condition(result['state'], reason=reason[result['state']],
+                                        valid_until=result['valid_until'])
         if save is not None:
             save(sample, result)
         if emit is not None:
@@ -72,12 +73,14 @@ def visitor_emit(controller, profile, config, emit, save=None):
 def acquisition_parser(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--interval', type=float, default=DEFAULT_INTERVAL_S)
+    parser.add_argument('--info-display-s', type=float, default=5.0,
+                        help='Visitor consultation duration in seconds (default: 5)')
     parser.add_argument('--node-id', default='naturepath-01')
     parser.add_argument('--profile', type=Path, help='Experimental calibration profile JSON')
     return parser
 
 
-def run(args, emit_sample, *, save=None, adc_domains=None):
+def run(args, emit_sample, *, save=None, adc_domains=None, recorded_summary=None):
     stop = threading.Event()
 
     def request_stop(signum, frame):
@@ -96,11 +99,13 @@ def run(args, emit_sample, *, save=None, adc_domains=None):
             device, lock = stack.enter_context(open_device(args.simulate))
             emit = emit_sample
             if args.visitor_feedback:
-                controller = VisitorFeedbackController(device, lock=lock)
+                controller = VisitorFeedbackController(device, lock=lock, recorded_summary=recorded_summary,
+                                                       info_display_s=args.info_display_s)
                 stack.callback(controller.stop)
                 controller.update_condition('unavailable', valid_until=None)
                 controller.start()
-                emit = visitor_emit(controller, profile, config, emit, save)
+                live_controller = controller if recorded_summary is None else None
+                emit = visitor_emit(live_controller, profile, config, emit, save)
             collect(device, lock, stop, emit, node_id=args.node_id,
                     interval=args.interval, profile=args.profile)
     except Exception as exc:

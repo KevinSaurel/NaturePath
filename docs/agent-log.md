@@ -450,3 +450,120 @@ PR review and issue closure remain pending. The linked Project could not be read
 unexpectedly; Project custom fields remain unverified. Next action is to run the
 collector and API on the Raspberry Pi, attach real evidence, then publish the
 feature branch and request review after rechecking the live issue and Project.
+
+## 2026-12-06 UTC — Codex — Issue #29 recorded trail condition
+
+Commit subject: `feat(trail): add recorded five-point trail condition and demo feedback (Refs #29)`
+
+The single-station demo in `src/naturepath/trail.py` associates five illustrative
+route points with explicitly selected sample IDs. The backend computes coverage,
+the worst known score and the first relevant distances from those saved results.
+The storage migration and API changes in `storage.py` and `api.py` preserve
+NP-10 history, use the original LTCI deadline at save time and update references
+and retention flags in one transaction. Coordinates and distances are illustrative.
+Original samples retain the physical node identity and calibration provenance.
+
+The collector, acquisition loop, feedback controller and two launch scripts
+select live or recorded feedback independently of acquisition mode. SQLite reads
+for demo feedback run outside the hardware lock. The station guide documents
+the NP-21 contract and the Raspberry Pi procedure. The index guide, README and
+agent context describe the implementation and handoff.
+
+Before implementation, all 95 existing tests passed. Before publication,
+`.venv/bin/python -m unittest discover -s tests` passed all 104 tests, including
+the new trail tests and updated schema assertion. A separate simulated HTTP run
+captured five distinct cycles, restarted the collector and API, replaced a
+capture and reset while preserving history. Both launchers passed Bash syntax
+checks. The staged diff passed whitespace checks. Its file list and additions
+were checked for credentials, databases and generated artifacts.
+
+At the pre-commit check, #29 was open, assigned to hugoArenaza-deusto, with no
+comments. Project KevinSaurel/2 listed Todo, P0 and Sprint 3. Formal blockers
+#9, #10 and #12 were closed. The owner authorized feature-branch publication
+for independent code review and physical validation. Both remain pending.
+Use the five-point procedure in `docs/storage-api.md` to record sequential
+Pi captures, recapture, reset and LCD, LED and buzzer observations.
+
+## 2026-12-06 UTC — Codex — NP-23 independent point captures
+
+Commit subject: `fix(trail): require distinct samples and record capture confirmation (Refs #29)`
+
+Independent review of `c8d3baa` found that a single cycle could fill all five
+points. In `src/naturepath/storage.py` and `trail.py`, v3 adds a unique sample
+index and checks ownership in the capture transaction. A different point
+receives HTTP 409 with `sample_already_assigned`. Each new association records
+its UTC confirmation time. Fresh retries preserve a known time. The global
+summary now identifies its recorded context. The station guide documents the
+contracts, retries and migration. Agent context records the review handoff.
+
+V2 had no operator timestamp or evidence to select a location for a shared
+measurement. The migration keeps unambiguous captures with a null confirmation
+time, clears ambiguous associations, restores prior pins and preserves raw cycles.
+The pre-migration read path applies the same coverage rule.
+
+The full suite passed 104/104 on the reviewed base (2.930 s) and 107/107 after
+the correction (2.899 s). The 12 trail tests passed (0.304 s). Twenty further
+runs of the synchronized five-point contention test each yielded one success
+and four conflicts. The tests in `tests/test_trail.py` and
+`tests/test_storage_api.py` cover uniqueness, timestamps, retention, v1/v2
+migration, rollback and compatible reads. The staged diff passed whitespace checks.
+
+At commit time #29 was open with no comments, assigned to hugoArenaza-deusto,
+P0, Todo and Sprint 3 in Project KevinSaurel/2. Its formal blockers #9, #10
+and #12 were closed. Physical validation and independent verification of this
+correction remain pending. Follow the five-point procedure in `docs/storage-api.md`.
+
+## 2026-12-06 UTC — Codex — NP-23 on-demand visitor feedback
+
+Commit subject: `feat(feedback): activate visitor outputs on button press (Refs #29)`
+
+The operator requested a quiet station between visitor consultations.
+The feedback controller gates the LCD and bar with the existing monotonic
+display timer and debounced button. Acquisition supplies the configured duration
+(default five seconds). The live and demo launchers expose the setting. The
+hardware adapter blanks both rows at shutdown and invalidates its LCD cache
+before writing. The hardware and station guides document operation and Pi checks.
+
+The original 107 tests passed before implementation. At publication preparation,
+the full suite passed 108/108 in 2.490 seconds. Feedback, integration, storage
+and trail tests cover idle outputs, consultation timing, repeated presses,
+source selection, LCD repaint and shutdown. Bash syntax checks for both
+launchers and staged whitespace checks passed.
+
+The operator reported physical validation of the previous NP-23 implementation.
+Physical validation of this change remains pending. Check the actual idle LCD
+backlight, consultation duration, reset and shutdown on the Pi. The monochrome
+driver provides no backlight switching. Resetting an already empty demo does
+not change its polled summary, so an active consultation expires on its timer.
+
+GitHub issue #29 was open with no comments, assigned to hugoArenaza-deusto,
+Todo, P0 and Sprint 3 in Project KevinSaurel/2. Dependencies #9, #10 and #12
+were closed. The owner authorized feature-branch publication for validation.
+
+## 2026-12-06 UTC — Codex — NP-23 physical validation evidence
+
+Commit subject: `docs(trail): record final Raspberry Pi validation (Refs #29)`
+
+Archived six original API responses in `docs/evidence/np-23/` and added a
+report that separates those snapshots from operator-confirmed results. Updated
+`README.md`, `docs/storage-api.md`, `docs/hardware.md` and
+`docs/agent-context.md` to explain the operator and visitor workflows and
+supersede the pending physical checks recorded above. The NP-21 backoffice is
+separate work. This commit contains documentation and evidence only.
+
+The operator confirmed independent static review and physical validation on
+2026-12-06 for `4f0ff991e7d821525bec892138d631569514b32a` (107/107 tests
+in 3.215 s) and `2c77a93ad8280a5770ff54fd1e1a8d7bb5b18b17` (108/108 tests
+in 3.180 s). Codex compared the archived responses byte for byte with their
+sources, parsed the JSON, checked summary and capture consistency, and
+verified the report links and staged diff. The revision diff confirmed the
+API, storage, classification and GTCI modules stayed identical between the
+two tested commits. The Pi checks were reported by the operator.
+
+The LCD character rows blank and the backlight may remain lit. The final run has
+no recorded physical result for reset or shutdown during an active consultation.
+Terminal logs, SQLite exports, screenshots and video were unavailable.
+At the pre-commit check, #29 was open with no comments, assigned to
+hugoArenaza-deusto, with Todo, P0 and Sprint 3 in Project KevinSaurel/2.
+Blockers #9, #10 and #12 were closed and Done. Next team action is PR review
+with the evidence linked. Keep #29 open through review and merge.

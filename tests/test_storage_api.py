@@ -59,7 +59,7 @@ class StationTest(unittest.TestCase):
         self.assertEqual(cycle['classification'], dict(result, sample_id=key, classification_id=key))
         with connection(self.db) as c:
             self.assertEqual(c.execute('pragma journal_mode').fetchone()[0], 'wal')
-            self.assertEqual(c.execute('pragma user_version').fetchone()[0], 1)
+            self.assertEqual(c.execute('pragma user_version').fetchone()[0], 3)
             self.assertEqual(c.execute('select count(*) from readings').fetchone()[0], 6)
             with self.assertRaises(sqlite3.OperationalError):
                 c.execute('DELETE FROM samples')
@@ -255,5 +255,5 @@ class StationTest(unittest.TestCase):
                 patch.object(acquisition, 'SimulatedHardware', return_value=device), \
                 patch.object(acquisition, 'collect', side_effect=exercise):
             self.assertEqual(collector.main([]), 0)
-        self.assertEqual(observed, ['Trail: UNAVAIL', 'Trail: GOOD'])
+        self.assertEqual(observed, ['', ''])
         self.assertEqual(len(cycles(self.db, limit=10)), 2)

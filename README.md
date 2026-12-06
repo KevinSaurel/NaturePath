@@ -7,8 +7,7 @@ IoT group project 2026–2027 · University of Deusto.
 
 ## Project status
 
-A local visual calibration workbench is implemented. The complete MVP is still in development;
-physical module validation and calibration are pending.
+A local visual calibration workbench is implemented. The complete MVP is still in development.
 The proposal uses a Raspberry Pi 5, Grove sensors, Python, Flask, and SQLite.
 The experimental classification will report `good`, `caution`, or `poor`, with
 `unavailable` used when sensor data cannot be trusted or obtained.
@@ -25,8 +24,10 @@ python3 scripts/check_environment.py
 
 The diagnostic does not read sensors or activate outputs. Detecting Python modules
 does not validate the wiring. The separate calibration workbench acquires hardware only after an explicit start.
-Run the persistent collector and the read-only API as independent processes.
+Run the persistent collector and the station API as independent processes.
 The [station guide](docs/storage-api.md) includes simulation setup, LAN access, curl examples and restart checks.
+See the [five-point demonstration workflow](docs/storage-api.md#demonstration-workflow)
+and the [NP-23 Raspberry Pi validation report](docs/evidence/np-23/README.md).
 
 To create a separate environment (requires network access):
 

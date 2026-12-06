@@ -1,4 +1,4 @@
-"""Read-only local station API. Run independently of the collector."""
+"""Local station and recorded trail API. Run independently of the collector."""
 import argparse
 import sqlite3
 from datetime import datetime, timezone
@@ -7,6 +7,7 @@ from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from .storage import Database, cycles
+from .trail import CaptureError, capture_point, reset_trail, trail_points, trail_summary
 
 
 MAX_HISTORY = 500
@@ -69,7 +70,7 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc)):
 
     @app.errorhandler(sqlite3.Error)
     def database_error(exc):
-        app.logger.warning('Database read failed: %s', exc)
+        app.logger.warning('Database access failed: %s', exc)
         return error('database_unavailable', 'Station database is inaccessible or incompatible', 503)
 
     def latest():
@@ -78,7 +79,8 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc)):
 
     @app.before_request
     def validate_query():
-        if request.endpoint in ('status', 'measurements', 'reading') and request.args:
+        if request.endpoint in ('status', 'measurements', 'reading', 'points', 'summary',
+                                'capture', 'reset') and request.args:
             return error('invalid_query', 'Only history accepts query parameters', 400)
 
     @app.get('/api/v1/status')
@@ -137,6 +139,32 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc)):
         except ValueError as exc:
             return error('invalid_query', str(exc), 400)
         return jsonify(mode=db.mode, cycles=cycles(db, **filters))
+
+    @app.get('/api/v1/trail/points')
+    def points():
+        return jsonify(mode=db.mode, points=trail_points(db))
+
+    @app.get('/api/v1/trail/summary')
+    def summary():
+        return jsonify(mode=db.mode, **trail_summary(db))
+
+    @app.put('/api/v1/trail/points/<point_id>/capture')
+    def capture(point_id):
+        body = request.get_json(silent=True)
+        if (not isinstance(body, dict) or set(body) != {'sample_id'}
+                or not isinstance(body['sample_id'], str) or not body['sample_id'].strip()):
+            return error('invalid_request', 'Expected a JSON object with one non-empty sample_id string', 400)
+        try:
+            result = capture_point(db, point_id, body['sample_id'], clock)
+        except CaptureError as exc:
+            return error(exc.code, str(exc), exc.status)
+        return jsonify(mode=db.mode, **result)
+
+    @app.post('/api/v1/trail/reset')
+    def reset():
+        if request.get_data():
+            return error('invalid_request', 'Reset expects an empty body', 400)
+        return jsonify(mode=db.mode, **reset_trail(db))
 
     return app
 

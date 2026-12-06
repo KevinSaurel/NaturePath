@@ -42,7 +42,7 @@ echo "Dashboard and API: $HOST:$PORT"
 echo "Profile: $PROFILE"
 
 "$PYTHON" -m naturepath.collector \
-  --node-id "$NODE_ID" --interval "$INTERVAL" --profile "$PROFILE" &
+  --info-display-s "${NATUREPATH_INFO_DISPLAY_S:-5}" --feedback demo --node-id "$NODE_ID" --interval "$INTERVAL" --profile "$PROFILE" &
 pids+=("$!")
 
 "$PYTHON" -m naturepath.api --host "$HOST" --port "$PORT" &

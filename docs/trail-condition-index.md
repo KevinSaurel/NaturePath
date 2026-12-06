@@ -6,6 +6,18 @@ profile. Its integer score is an ordinal severity from 0 to 4. It provides
 neither a probability nor a percentage. The index provides no safety
 certification or accessibility guarantee.
 
+## Recorded global trail condition
+
+One station captures five illustrative route points sequentially. Once all five
+have a saved valid LTCI, GTCI is their maximum and uses the same v1.2 state
+mapping. With missing points, the global score is null. Any recorded poor point
+makes the partial state poor, otherwise it is unavailable. The worst known score
+is null until the first capture. First poor, caution and unknown refer to
+distance along the route from the entrance. These observations describe point
+coverage. Unmeasured segments have no assessment. The original sensor deadline
+controls eligibility at capture time. Saved results keep their original times
+across later live readings and restarts. See the [operator and API contract](storage-api.md#recorded-trail-api-for-np-21).
+
 ## Factors and scoring
 
 Load the [real #7 profile](evidence/np-07/profile.json). It was created at

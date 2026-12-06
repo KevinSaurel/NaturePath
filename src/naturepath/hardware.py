@@ -237,6 +237,7 @@ class Hardware:
         )
         if formatted == self.lcd_lines:
             return
+        self.lcd_lines = None  # A partial I2C write invalidates the previous frame.
         for command, message in ((0x80, formatted[0]), (0xC0, formatted[1])):
             self.bus.write_byte_data(address, 0x80, command)
             for char in message:
@@ -287,7 +288,7 @@ class Hardware:
                 errors.append(str(exc))
         if getattr(self, 'lcd_ready', False):
             try:
-                self.set_lcd('NaturePath', 'System offline')
+                self.set_lcd('', '')
             except Exception as exc:
                 errors.append(str(exc))
         if self.gpio:
@@ -371,5 +372,5 @@ class SimulatedHardware:
         self.set_buzzer(False)
         self.set_button_led(False)
         self.set_led_bar(0)
-        self.set_lcd('NaturePath', 'System offline')
+        self.set_lcd('', '')
         self.closed = True

@@ -7,7 +7,9 @@ from naturepath.feedback import (
     VisitorFeedbackController,
     normalize_condition,
 )
-from naturepath.hardware import SimulatedHardware
+from unittest.mock import Mock
+
+from naturepath.hardware import Hardware, SimulatedHardware
 
 
 class _SpyRLock:
@@ -28,17 +30,24 @@ class _SpyRLock:
 
 class VisitorFeedbackTest(unittest.TestCase):
     def test_all_four_states_have_distinct_non_colour_outputs(self):
-        hw = SimulatedHardware()
-        ctrl = VisitorFeedbackController(hw)
-
         masks = {}
         titles = {}
         for state in ('good', 'caution', 'poor', 'unavailable'):
+            hw = SimulatedHardware()
+            ctrl = VisitorFeedbackController(hw)
             ctrl.update_condition(state, reason=f'Reason {state}', now=1.0)
+            self.assertEqual(hw.led_bar_mask, 0)
+            self.assertFalse(any(line.strip() for line in hw.lcd_lines))
+            ctrl.handle_button_sample(True, now=1.1)
+            self.assertTrue(ctrl.handle_button_sample(True, now=1.2))
             masks[state] = (hw.led_bar_mask, STATE_FEEDBACK_MAPPING[state]['blink_alt_mask'])
             titles[state] = hw.lcd_lines[0].strip()
             self.assertEqual(hw.lcd_lines[1].strip(), f'Reason {state}'[:16])
-            self.assertFalse(hw.buzzer_on)
+            self.assertTrue(hw.buzzer_on)
+            ctrl.tick(now=6.2, poll_button=False)
+            self.assertFalse(any(line.strip() for line in hw.lcd_lines))
+            self.assertEqual(hw.led_bar_mask, 0)
+            self.assertFalse(hw.buzzer_on or hw.button_led_on)
 
         self.assertEqual(masks, {'good': (0x3FC, None), 'caution': (0x002, None),
                                  'poor': (0x001, None), 'unavailable': (0x002, 0x000)})
@@ -53,6 +62,8 @@ class VisitorFeedbackTest(unittest.TestCase):
         self.assertEqual(normalize_condition('unknown_state'), 'unavailable')
 
         ctrl.update_condition('good', stale=True, now=10.0)
+        ctrl.handle_button_sample(True, now=9.9)
+        ctrl.handle_button_sample(True, now=10.0)
         first_mask = hw.led_bar_mask
         self.assertEqual(first_mask, STATE_FEEDBACK_MAPPING['unavailable']['led_mask'])
         self.assertNotEqual(first_mask, 0)
@@ -148,10 +159,31 @@ class VisitorFeedbackTest(unittest.TestCase):
         self.assertEqual(ctrl.condition, 'good')
 
         # Advancing past stale_after_s degrades automatically to 'unavailable'
+        ctrl.handle_button_sample(True, now=12.2)
+        ctrl.handle_button_sample(True, now=12.3)
         ctrl.tick(now=12.5, poll_button=False)
         self.assertEqual(ctrl.condition, 'unavailable')
         self.assertEqual(hw.lcd_lines[0].strip(), 'Trail: UNAVAIL')
         self.assertEqual(hw.lcd_lines[1].strip(), 'Stale trail data')
+
+    def test_same_message_reappears_after_custom_timeout_on_cached_lcd(self):
+        lcd = Hardware.__new__(Hardware)
+        lcd.bus, lcd.lcd_ready, lcd.lcd_lines = Mock(), True, None
+        hw = SimulatedHardware()
+        hw.set_lcd = lcd.set_lcd
+        ctrl = VisitorFeedbackController(hw, info_display_s=0.5)
+        ctrl.update_condition('good', now=1)
+        for start in (2, 4):
+            ctrl.handle_button_sample(False, now=start - 0.2)
+            ctrl.handle_button_sample(False, now=start - 0.1)
+            ctrl.handle_button_sample(True, now=start)
+            self.assertTrue(ctrl.handle_button_sample(True, now=start + 0.1))
+            self.assertEqual(lcd.lcd_lines[0].strip(), 'Trail: GOOD')
+            ctrl.tick(now=start + 0.6, poll_button=False)
+            self.assertEqual(lcd.lcd_lines, (' ' * 16, ' ' * 16))
+            lcd.bus.reset_mock()
+            ctrl.tick(now=start + 0.7, poll_button=False)
+            lcd.bus.write_byte_data.assert_not_called()
 
     def test_shutdown_leaves_outputs_in_defined_safe_state(self):
         hw = SimulatedHardware()
@@ -168,8 +200,8 @@ class VisitorFeedbackTest(unittest.TestCase):
         self.assertFalse(hw.buzzer_on)
         self.assertFalse(hw.button_led_on)
         self.assertEqual(hw.led_bar_mask, 0)
-        self.assertEqual(hw.lcd_lines[0].strip(), 'NaturePath')
-        self.assertEqual(hw.lcd_lines[1].strip(), 'System offline')
+        self.assertEqual(hw.lcd_lines[0].strip(), '')
+        self.assertEqual(hw.lcd_lines[1].strip(), '')
         self.assertTrue(hw.closed)
 
 

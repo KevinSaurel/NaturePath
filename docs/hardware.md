@@ -77,7 +77,7 @@ check connector availability and power/signal compatibility before connecting.
 Use the documented HAT connections; do not assume 5 V signals are safe on Pi GPIO.
 Connect or move modules with Pi power disconnected.
 
-## Visitor feedback mapping (implemented and physically validated)
+## On-demand visitor feedback
 
 Implemented in `src/naturepath/feedback.py` (`VisitorFeedbackController`) using
 explicit non-colour-dependent LCD labels, LED bar bitmasks and bounded acoustic
@@ -96,8 +96,24 @@ pulses so trail status remains understandable without relying on colour alone:
 - Button press: active-low GPIO 25 is debounced (`50 ms`) independently of slow
   sensor acquisition, lighting the integrated red LED (GPIO 24) for `0.5 s` and
   displaying the latest condition with bounded buzzer feedback.
-- Shutdown: resets buzzer, button LED, LED bar (`0x000`) and LCD (`NaturePath /
-  System offline`) before releasing GPIO and I2C resources.
+- The LCD and bar show the condition for five seconds from the debounced press.
+  A release followed by another press restarts the consultation. Configure the
+  interval with collector `--info-display-s` or launcher environment variable
+  `NATUREPATH_INFO_DISPLAY_S` (positive, finite seconds).
+- Startup, expiry and shutdown blank both character rows and turn off the bar,
+  button LED and buzzer. A recorded transition to zero captures cancels the
+  active consultation on the next summary refresh. Acquisition continues while idle.
+- The inventoried White on Blue v2.0 uses the monochrome character interface.
+  Seeed's JHD1802 driver inherits an empty backlight hardware hook. The station
+  blanks characters and the backlight may remain illuminated while powered.
+  [JHD1802 driver](https://github.com/Seeed-Studio/grove.py/blob/master/grove/display/jhd1802.py)
+  and [display base](https://github.com/Seeed-Studio/grove.py/blob/master/grove/display/base.py).
+
+The [NP-23 physical validation report](evidence/np-23/README.md#operator-confirmed-final-visitor-feedback)
+records the observed behaviour on the Pi 5. For further physical checks, reset
+a populated demo during a consultation and stop the collector during another.
+Record character visibility, backlight behaviour, LED bar, button LED and buzzer
+separately.
 
 Segment positions, visibility, messages and timing must be tested with the real
 bar/LCD. Do not rely on colour alone. Treat the MMA7660-family result as an

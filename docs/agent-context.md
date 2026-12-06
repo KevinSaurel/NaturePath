@@ -1,6 +1,25 @@
 # Current agent handoff context
 
-Last updated: 2 December 2026 (UTC).
+Last updated: 6 December 2026 (UTC).
+
+## Issue #29 physical validation — 6 December 2026 (UTC)
+
+The [NP-23 report](evidence/np-23/README.md) supersedes the pending validation
+status in earlier records. The operator confirmed independent static review
+and physical Raspberry Pi 5 validation at `4f0ff99` and `2c77a93` on
+`feat/np-23-global-trail-condition`. The Pi suites passed 107/107 and 108/108,
+respectively. Six original API responses document the core run. Final hardware
+observations cover startup idle, on-demand feedback in both modes and the
+five-second timeout. The LCD backlight limitation and the remaining unverified
+physical cases are in the report.
+
+Live GitHub shows #29 open, assigned to hugoArenaza-deusto, with no comments
+and the Sprint 3 milestone. Project KevinSaurel/2 shows Todo, P0 and Sprint 3.
+Formal blockers #9, #10 and #12 are closed and Done. GitHub lists #14, #15
+and #21 as downstream dependencies. The [station guide](storage-api.md#demonstration-workflow)
+describes the operator and visitor workflows. NP-21 owns the backoffice
+implementation. The next team step is PR review of the feature branch with
+the physical evidence attached. Keep #29 open through review and merge.
 
 ## Issue #11 monitoring backoffice — current implementation (2 December, UTC)
 
