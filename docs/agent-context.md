@@ -2,7 +2,7 @@
 
 Last updated: 6 December 2026 (UTC).
 
-## Issue #29 remote review handoff — 6 December 2026 (UTC)
+## Issue #29 review correction — 6 December 2026 (UTC)
 
 Live GitHub and Project KevinSaurel/2 show #29 open, Todo, P0, Sprint 3,
 assigned to hugoArenaza-deusto, with no comments. Formal blockers #9, #10 and
@@ -15,8 +15,12 @@ review implementation, migration, API and pending Raspberry Pi procedure.
 The baseline passed 95 tests and the implementation passed 104. A loopback
 rehearsal with separate simulated collector and API processes captured five distinct
 cycles, restarted both processes, recaptured one point and reset with history intact.
-The owner authorized publishing the feature branch for independent code review and
-physical validation. Both remain pending. The Raspberry Pi procedure in the station
+Independent review of published commit `c8d3baa` accepted the architecture and
+requested distinct point measurements, confirmation timestamps and recorded
+summary context. The follow-up adds the v3 uniqueness constraint and HTTP 409
+conflict, migrates unambiguous v2 captures with unknown confirmation time and
+requires recapture of ambiguous points. Physical validation and independent
+verification of the correction remain pending. The Raspberry Pi procedure in the station
 guide covers five sequential captures, recapture, visitor feedback and reset.
 
 ## Issue #11 monitoring backoffice — current implementation (2 December, UTC)

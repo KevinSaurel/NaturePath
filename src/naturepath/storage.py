@@ -83,7 +83,7 @@ def connection(db, *, write=False, create=True):
                 conn.execute(statement)
             conn.execute('INSERT INTO station VALUES (1,?)', (db.mode,))
             version = 1
-        elif version not in (1, 2):
+        elif version not in (1, 2, 3):
             raise sqlite3.DatabaseError('Unsupported database schema')
         identity = conn.execute('SELECT mode FROM station WHERE singleton=1').fetchone()
         if not identity or identity[0] != db.mode:
@@ -93,7 +93,17 @@ def connection(db, *, write=False, create=True):
                 point_id TEXT PRIMARY KEY NOT NULL,
                 sample_id TEXT NOT NULL REFERENCES samples(id) ON DELETE RESTRICT,
                 previously_retained INTEGER NOT NULL CHECK(previously_retained IN (0,1)))""")
-            conn.execute('PRAGMA user_version=2')
+            version = 2
+        if write and version == 2:
+            # No v2 record identifies the true location of a shared sample.
+            duplicates = conn.execute("""SELECT sample_id, MAX(previously_retained)
+                FROM trail_captures GROUP BY sample_id HAVING COUNT(*) > 1""").fetchall()
+            for sample_id, prior_pin in duplicates:
+                conn.execute('DELETE FROM trail_captures WHERE sample_id=?', (sample_id,))
+                conn.execute('UPDATE samples SET retained=? WHERE id=?', (prior_pin, sample_id))
+            conn.execute('ALTER TABLE trail_captures ADD COLUMN captured_at TEXT')
+            conn.execute('CREATE UNIQUE INDEX trail_capture_sample ON trail_captures(sample_id)')
+            conn.execute('PRAGMA user_version=3')
         yield conn
 
 

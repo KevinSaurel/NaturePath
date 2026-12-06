@@ -483,3 +483,32 @@ comments. Project KevinSaurel/2 listed Todo, P0 and Sprint 3. Formal blockers
 for independent code review and physical validation. Both remain pending.
 Use the five-point procedure in `docs/storage-api.md` to record sequential
 Pi captures, recapture, reset and LCD, LED and buzzer observations.
+
+## 2026-12-06 UTC — Codex — NP-23 independent point captures
+
+Commit subject: `fix(trail): require distinct samples and record capture confirmation (Refs #29)`
+
+Independent review of `c8d3baa` found that a single cycle could fill all five
+points. In `src/naturepath/storage.py` and `trail.py`, v3 adds a unique sample
+index and checks ownership in the capture transaction. A different point
+receives HTTP 409 with `sample_already_assigned`. Each new association records
+its UTC confirmation time. Fresh retries preserve a known time. The global
+summary now identifies its recorded context. The station guide documents the
+contracts, retries and migration. Agent context records the review handoff.
+
+V2 had no operator timestamp or evidence to select a location for a shared
+measurement. The migration keeps unambiguous captures with a null confirmation
+time, clears ambiguous associations, restores prior pins and preserves raw cycles.
+The pre-migration read path applies the same coverage rule.
+
+The full suite passed 104/104 on the reviewed base (2.930 s) and 107/107 after
+the correction (2.899 s). The 12 trail tests passed (0.304 s). Twenty further
+runs of the synchronized five-point contention test each yielded one success
+and four conflicts. The tests in `tests/test_trail.py` and
+`tests/test_storage_api.py` cover uniqueness, timestamps, retention, v1/v2
+migration, rollback and compatible reads. The staged diff passed whitespace checks.
+
+At commit time #29 was open with no comments, assigned to hugoArenaza-deusto,
+P0, Todo and Sprint 3 in Project KevinSaurel/2. Its formal blockers #9, #10
+and #12 were closed. Physical validation and independent verification of this
+correction remain pending. Follow the five-point procedure in `docs/storage-api.md`.

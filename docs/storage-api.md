@@ -46,7 +46,7 @@ classification. Recorded feedback uses the trail summary described below.
 The acquisition JSONL CLI and calibration workbench keep their own entry points.
 Run one station collector. The hardware lease excludes a second GPIO owner.
 
-SQLite schema version 2 extends the four NP-10 tables.
+SQLite schema version 3 extends the four NP-10 tables.
 
 | Table | Identity and data |
 |---|---|
@@ -54,7 +54,7 @@ SQLite schema version 2 extends the four NP-10 tables.
 | `samples` | UUID text primary key, physical node ID, original UTC timestamp, numeric time for ordering/ranges, retention flag, remaining sample metadata as JSON (schema version, level reference and calibrated tilt). |
 | `readings` | Primary key `(sample_id, sensor)`. Each row stores the sensor contract as JSON, including named values, units, measurement time, validity, quality and error. |
 | `classifications` | Primary key `sample_id` is also its immutable classification ID. One row per sample stores the filterable field `state` and the remaining LTCI fields as JSON, including the algorithm version, profile hash, evaluation time, validity deadline, score, factors, reasons and quality. |
-| `trail_captures` | One row per captured `point_id` (primary key), with a `sample_id` foreign key (`ON DELETE RESTRICT`) and `previously_retained` (0 or 1). |
+| `trail_captures` | One row per captured `point_id` (primary key), with a unique `sample_id` foreign key (`ON DELETE RESTRICT`), UTC confirmation time `captured_at` and `previously_retained` (0 or 1). |
 
 The readings and classifications tables have foreign keys with cascading deletion. Node, timestamp
 and mode in the classification response come from its parent cycle. A new sensor
@@ -73,10 +73,15 @@ cutoff survive the age check. Quantity is counted after age pruning, newest
 first, with ID as the tie-breaker. While collection is stopped, pruning pauses
 and the API continues to evaluate freshness against the clock. Pinned samples are outside both ordinary quotas.
 
-The first successful writer on a v1 database checks the station mode, adds the
-empty capture table and sets `user_version=2` in the same transaction. Existing
-sample IDs, flags, readings and results survive. Before migration, reads still
-serve NP-10 history and an empty trail. Only the collector can create a database.
+The first successful writer checks the station mode and migrates v1 or v2 to
+`user_version=3` in the same transaction. NP-10 (v1) starts with an empty trail.
+For v2, each sample associated with exactly one point keeps that association and
+pin. Its `captured_at` is null because v2 did not record confirmation time.
+If several points shared a sample, its actual location is ambiguous. Those
+points require fresh captures. The migration clears all such associations and
+restores the sample's prior retention flag. It leaves acquisition history intact.
+Before migration, read-only trail requests expose the same unambiguous captures.
+Only the collector can create a database.
 Capture and reset open an existing file for writing. They use `BEGIN IMMEDIATE`
 to serialize with pruning and other operators. Capture checks the exact sample
 and original UTC deadline inside that transaction, replaces the association and
@@ -133,8 +138,8 @@ configuration. Coverage counts logical points visited sequentially with one Pi.
 
 | Request under `/api/v1/trail` | HTTP 200 response |
 |---|---|
-| `GET /points` | `{mode,points:[…]}` in increasing entrance-distance order. Each point has `point_id,label,latitude,longitude,distance_m,capture`. Capture is null or the original NP-10 history cycle `{sample,classification}`, including sensors, IDs, physical node, timestamps, profile, score, deadline and reason codes. |
-| `GET /summary` | Summary below. Each first point is null or `{point_id,distance_m}`. Unknown counts missing captures. |
+| `GET /points` | `{mode,points:[…]}` in increasing entrance-distance order. Each point has `point_id,label,latitude,longitude,distance_m,capture`. Capture is null or `{captured_at,sample,classification}`. The two NP-10 history objects retain their original fields. `captured_at` is the UTC time of operator confirmation (for example `2026-12-06T12:04:03+00:00`), or null for a legacy capture of unknown confirmation time. |
+| `GET /summary` | Summary below, with `context: "recorded_demo"` on GET, capture and reset. Each first point is null or `{point_id,distance_m}`. Unknown counts missing captures. |
 | `PUT /points/{point_id}/capture` | Send JSON with exactly one non-empty string `sample_id`. Creates or replaces this point, returning the summary from the same transaction. |
 | `POST /reset` | Empty request body. Returns the empty summary even when already empty. |
 
@@ -148,7 +153,7 @@ With only a score-3 sample saved at the stream, the summary is:
 
 ```json
 {
-  "mode": "hardware", "score": null, "state": "poor", "worst_known_score": 3,
+  "mode": "hardware", "context": "recorded_demo", "score": null, "state": "poor", "worst_known_score": 3,
   "recorded_count": 1, "total_count": 5,
   "distribution": {"good": 0, "caution": 0, "poor": 1, "unknown": 4},
   "first_poor": {"point_id": "stream", "distance_m": 310}, "first_caution": null,
@@ -178,6 +183,15 @@ curl -fsS "$base/trail/summary"
 curl -fsS -X POST "$base/trail/reset"
 ```
 
+A sample ID can occupy one point at a time. If another point holds it, capture
+returns HTTP 409 with `sample_already_assigned`. This conflict takes precedence
+over expiry. For the same point and ID, a retry within the original freshness
+window returns 200 with the current summary and preserves the confirmation time.
+A fresh explicit retry on a legacy capture with a null time records that
+confirmation. An expired same-point retry returns `sample_expired` and preserves
+the capture. Saving a different eligible ID updates `captured_at`. Replacement
+or reset releases the former ID for another point if it is still eligible.
+
 On rejection, keep the previous capture visible. A new preview needs a new
 operator confirmation. An expired request returns HTTP 409, for example:
 
@@ -189,7 +203,7 @@ operator confirmation. An expired request returns HTTP 409, for example:
 |---|---|
 | 400 | `invalid_query` for query parameters. `invalid_request` for missing, malformed or extra capture fields, a non-JSON capture or a reset body. |
 | 404 | `point_not_found` for an unknown point. `sample_not_found` for an ID absent from this acquisition database, including a pruned ID. |
-| 409 | `sample_expired` after the inclusive original deadline. `sample_unavailable` for an unavailable classification. `invalid_sample` for a missing/malformed result, incompatible schema, algorithm or calibration mode, failed mandatory quality, inconsistent score/state or invalid timing. |
+| 409 | `sample_already_assigned` for a sample held by another point. `sample_expired` after the inclusive original deadline. `sample_unavailable` for an unavailable classification. `invalid_sample` for a missing/malformed result, incompatible schema, algorithm or calibration mode, failed mandatory quality, inconsistent score/state or invalid timing. |
 | 503 | `database_unavailable` for a missing, busy, inaccessible or incompatible database. |
 
 ### Five-point physical validation (pending)
@@ -202,7 +216,7 @@ operator confirmation. An expired request returns HTTP 409, for example:
    the empty summary and the button's `Demo: UNAVAIL` and `0/5 recorded`.
 3. Visit entrance, meadow, stream, ridge and lookout in turn. At each position
    let the sensors stabilise, inspect matching live status and measurements,
-   then explicitly PUT the selected ID. Record the setup, ID, UTC time, LTCI
+   then explicitly PUT the selected ID. Record the setup, distinct sample ID, original sample time, `captured_at`, LTCI
    and returned summary. Include a poor and a caution setup where achievable.
    Check the first relevant distance from the entrance and the partial-state rule.
 4. After five saves compare the GTCI with the maximum saved score. Change live

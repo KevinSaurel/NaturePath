@@ -1,6 +1,6 @@
 """Recorded condition of five illustrative points on one route."""
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from .classification import ALGORITHM_VERSION, SCHEMA_VERSION, STATES
 from .storage import connection, cycle_records
@@ -23,11 +23,19 @@ class CaptureError(ValueError):
 
 
 def _capture_rows(conn, columns):
-    if conn.execute('PRAGMA user_version').fetchone()[0] == 1:
-        return []  # NP-10, before the first successful v2 write.
+    version = conn.execute('PRAGMA user_version').fetchone()[0]
+    if version == 1:
+        return []
+    timestamp = 't.captured_at' if version == 3 else 'NULL'
+    # Serve the same unambiguous captures before and after the first v3 write.
+    where = ''
+    if version == 2:
+        where = """WHERE t.sample_id IN (SELECT sample_id FROM trail_captures
+                   GROUP BY sample_id HAVING COUNT(*)=1)"""
     return conn.execute(f"""
-        SELECT t.point_id, {columns} FROM trail_captures t
+        SELECT t.point_id, {timestamp} AS captured_at, {columns} FROM trail_captures t
         JOIN samples s ON s.id=t.sample_id JOIN classifications c ON c.sample_id=s.id
+        {where}
     """).fetchall()
 
 
@@ -58,7 +66,7 @@ def _summary(conn):
         state = 'poor' if distribution['poor'] else 'unavailable'
     else:
         state = STATES[score]
-    return dict(score=score, state=state, worst_known_score=worst, recorded_count=len(scores),
+    return dict(context='recorded_demo', score=score, state=state, worst_known_score=worst, recorded_count=len(scores),
                 total_count=len(points), distribution=distribution, **first)
 
 
@@ -66,7 +74,8 @@ def trail_points(db):
     with connection(db) as conn:
         rows = _capture_rows(conn, 's.*, c.state, c.result')
         records = cycle_records(conn, rows, db.mode)
-        return _points({row['point_id']: record for row, record in zip(rows, records)})
+        return _points({row['point_id']: dict(record, captured_at=row['captured_at'])
+                        for row, record in zip(rows, records)})
 
 
 def trail_summary(db):
@@ -74,7 +83,7 @@ def trail_summary(db):
         return _summary(conn)
 
 
-def _validate(row, mode, clock):
+def _validate(row, mode, now):
     if row is None:
         raise CaptureError('sample_not_found', 'Sample does not exist', 404)
     invalid = CaptureError('invalid_sample', 'Expected a valid LTCI v1.2 classification', 409)
@@ -97,7 +106,6 @@ def _validate(row, mode, clock):
             or any(t.utcoffset() != timedelta(0) for t in times)):
         raise invalid
     acquired, evaluated, deadline = times
-    now = clock()
     if not acquired <= evaluated <= deadline or evaluated > now:
         raise invalid
     if now > deadline:
@@ -118,15 +126,22 @@ def capture_point(db, point_id, sample_id, clock):
         row = conn.execute("""SELECT s.timestamp, s.retained, c.state, c.result FROM samples s
                            LEFT JOIN classifications c ON c.sample_id=s.id WHERE s.id=?""",
                            (sample_id,)).fetchone()
-        _validate(row, db.mode, clock)
+        owner = conn.execute('SELECT point_id FROM trail_captures WHERE sample_id=?',
+                             (sample_id,)).fetchone()
+        if owner and owner['point_id'] != point_id:
+            raise CaptureError('sample_already_assigned', 'Sample is already assigned to another point', 409)
+        confirmed = clock().astimezone(timezone.utc)
+        _validate(row, db.mode, confirmed)
+        if owner:
+            # A fresh retry can supply the first known confirmation time for v2.
+            conn.execute("""UPDATE trail_captures SET captured_at=? WHERE point_id=?
+                         AND captured_at IS NULL""", (confirmed.isoformat(), point_id))
+            return _summary(conn)
         old = conn.execute('SELECT * FROM trail_captures WHERE point_id=?', (point_id,)).fetchone()
-        shared = conn.execute('SELECT previously_retained FROM trail_captures WHERE sample_id=?',
-                              (sample_id,)).fetchone()
-        previously_retained = shared[0] if shared else row['retained']
-        conn.execute("""INSERT INTO trail_captures VALUES (?,?,?) ON CONFLICT(point_id)
-                     DO UPDATE SET sample_id=excluded.sample_id,
-                     previously_retained=excluded.previously_retained""",
-                     (point_id, sample_id, previously_retained))
+        conn.execute("""INSERT INTO trail_captures (point_id,sample_id,previously_retained,captured_at)
+                     VALUES (?,?,?,?) ON CONFLICT(point_id) DO UPDATE SET sample_id=excluded.sample_id,
+                     previously_retained=excluded.previously_retained, captured_at=excluded.captured_at""",
+                     (point_id, sample_id, row['retained'], confirmed.isoformat()))
         conn.execute('UPDATE samples SET retained=1 WHERE id=?', (sample_id,))
         _release(conn, old)
         return _summary(conn)
