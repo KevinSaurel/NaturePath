@@ -539,3 +539,31 @@ not change its polled summary, so an active consultation expires on its timer.
 GitHub issue #29 was open with no comments, assigned to hugoArenaza-deusto,
 Todo, P0 and Sprint 3 in Project KevinSaurel/2. Dependencies #9, #10 and #12
 were closed. The owner authorized feature-branch publication for validation.
+
+## 2026-12-06 UTC — Codex — NP-23 physical validation evidence
+
+Commit subject: `docs(trail): record final Raspberry Pi validation (Refs #29)`
+
+Archived six original API responses in `docs/evidence/np-23/` and added a
+report that separates those snapshots from operator-confirmed results. Updated
+`README.md`, `docs/storage-api.md`, `docs/hardware.md` and
+`docs/agent-context.md` to explain the operator and visitor workflows and
+supersede the pending physical checks recorded above. The NP-21 backoffice is
+separate work. This commit contains documentation and evidence only.
+
+The operator confirmed independent static review and physical validation on
+2026-12-06 for `4f0ff991e7d821525bec892138d631569514b32a` (107/107 tests
+in 3.215 s) and `2c77a93ad8280a5770ff54fd1e1a8d7bb5b18b17` (108/108 tests
+in 3.180 s). Codex compared the archived responses byte for byte with their
+sources, parsed the JSON, checked summary and capture consistency, and
+verified the report links and staged diff. The revision diff confirmed the
+API, storage, classification and GTCI modules stayed identical between the
+two tested commits. The Pi checks were reported by the operator.
+
+The LCD character rows blank and the backlight may remain lit. The final run has
+no recorded physical result for reset or shutdown during an active consultation.
+Terminal logs, SQLite exports, screenshots and video were unavailable.
+At the pre-commit check, #29 was open with no comments, assigned to
+hugoArenaza-deusto, with Todo, P0 and Sprint 3 in Project KevinSaurel/2.
+Blockers #9, #10 and #12 were closed and Done. Next team action is PR review
+with the evidence linked. Keep #29 open through review and merge.

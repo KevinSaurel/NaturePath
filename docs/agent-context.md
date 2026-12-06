@@ -2,33 +2,24 @@
 
 Last updated: 6 December 2026 (UTC).
 
-## NP-23 on-demand visitor interaction
+## Issue #29 physical validation — 6 December 2026 (UTC)
 
-The operator reports physical validation of the previously published NP-23
-implementation. The owner authorized publishing the on-demand button consultation to the
-feature branch for testing. Physical validation of the new timing, idle/shutdown
-outputs and LCD behaviour remains pending. See [hardware](hardware.md#on-demand-visitor-feedback).
+The [NP-23 report](evidence/np-23/README.md) supersedes the pending validation
+status in earlier records. The operator confirmed independent static review
+and physical Raspberry Pi 5 validation at `4f0ff99` and `2c77a93` on
+`feat/np-23-global-trail-condition`. The Pi suites passed 107/107 and 108/108,
+respectively. Six original API responses document the core run. Final hardware
+observations cover startup idle, on-demand feedback in both modes and the
+five-second timeout. The LCD backlight limitation and the remaining unverified
+physical cases are in the report.
 
-## Issue #29 review correction — 6 December 2026 (UTC)
-
-Live GitHub and Project KevinSaurel/2 show #29 open, Todo, P0, Sprint 3,
-assigned to hugoArenaza-deusto, with no comments. Formal blockers #9, #10 and
-#12 are closed and Done. NP-11 is merged in the base. This supersedes the
-older handoff below. #21 consumes this API and #14 covers the multipoint scenario.
-
-Local branch `feat/np-23-global-trail-condition` starts at `e6e0e8c`. The
-[station guide](storage-api.md#recorded-trail-api-for-np-21) describes the
-review implementation, migration, API and pending Raspberry Pi procedure.
-The baseline passed 95 tests and the implementation passed 104. A loopback
-rehearsal with separate simulated collector and API processes captured five distinct
-cycles, restarted both processes, recaptured one point and reset with history intact.
-Independent review of published commit `c8d3baa` accepted the architecture and
-requested distinct point measurements, confirmation timestamps and recorded
-summary context. The follow-up adds the v3 uniqueness constraint and HTTP 409
-conflict, migrates unambiguous v2 captures with unknown confirmation time and
-requires recapture of ambiguous points. Physical validation and independent
-verification of the correction remain pending. The Raspberry Pi procedure in the station
-guide covers five sequential captures, recapture, visitor feedback and reset.
+Live GitHub shows #29 open, assigned to hugoArenaza-deusto, with no comments
+and the Sprint 3 milestone. Project KevinSaurel/2 shows Todo, P0 and Sprint 3.
+Formal blockers #9, #10 and #12 are closed and Done. GitHub lists #14, #15
+and #21 as downstream dependencies. The [station guide](storage-api.md#demonstration-workflow)
+describes the operator and visitor workflows. NP-21 owns the backoffice
+implementation. The next team step is PR review of the feature branch with
+the physical evidence attached. Keep #29 open through review and merge.
 
 ## Issue #11 monitoring backoffice — current implementation (2 December, UTC)
 

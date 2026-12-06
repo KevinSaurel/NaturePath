@@ -109,11 +109,11 @@ pulses so trail status remains understandable without relying on colour alone:
   [JHD1802 driver](https://github.com/Seeed-Studio/grove.py/blob/master/grove/display/jhd1802.py)
   and [display base](https://github.com/Seeed-Studio/grove.py/blob/master/grove/display/base.py).
 
-For physical acceptance, observe idle outputs while status and history advance,
-then press in live and demo modes. Compare the condition and distance, time the
-return to idle and press again with the same condition. Reset a populated demo
-during a consultation and stop the collector during another. Record character
-visibility, backlight behaviour and the three other outputs separately.
+The [NP-23 physical validation report](evidence/np-23/README.md#operator-confirmed-final-visitor-feedback)
+records the observed behaviour on the Pi 5. For further physical checks, reset
+a populated demo during a consultation and stop the collector during another.
+Record character visibility, backlight behaviour, LED bar, button LED and buzzer
+separately.
 
 Segment positions, visibility, messages and timing must be tested with the real
 bar/LCD. Do not rely on colour alone. Treat the MMA7660-family result as an

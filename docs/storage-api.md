@@ -206,7 +206,28 @@ operator confirmation. An expired request returns HTTP 409, for example:
 | 409 | `sample_already_assigned` for a sample held by another point. `sample_expired` after the inclusive original deadline. `sample_unavailable` for an unavailable classification. `invalid_sample` for a missing/malformed result, incompatible schema, algorithm or calibration mode, failed mandatory quality, inconsistent score/state or invalid timing. |
 | 503 | `database_unavailable` for a missing, busy, inaccessible or incompatible database. |
 
-### Five-point physical validation (pending)
+### Demonstration workflow
+
+Dev mode (`bash start-dev.sh`) represents a local station. The button presents
+the current local LTCI. Demo mode (`bash start-demo.sh`) uses the same physical
+station to represent one illustrative trail with five logical points.
+
+**Operator.** Select a point in the backoffice, observe live measurements and
+LTCI, and physically reproduce the selected point's conditions. Once readings
+stabilise, explicitly confirm a fresh valid capture. Repeat for the other points
+while preserving previous captures, then inspect the recorded GTCI. NP-23
+provides the API for this workflow. The NP-21 backoffice implementation is tracked
+separately, and the requests above support running the workflow directly.
+
+**Visitor.** Approach the idle station and press the physical button. Demo mode
+presents the recorded global trail condition and the relevant distance from the
+entrance when available, with LED and buzzer feedback. Outputs automatically
+return to idle after five seconds by default.
+
+### Five-point Raspberry Pi reproduction procedure
+
+See the [physical validation report](evidence/np-23/README.md) for the observed
+results and limits of the 2026-12-06 run.
 
 1. On the Pi run `bash start-demo.sh` (hardware, `data/demo.db`, collector
    `--feedback demo`). The development launcher selects live feedback. For a
@@ -214,10 +235,11 @@ operator confirmation. An expired request returns HTTP 409, for example:
    to the collector. Keep the API on the same mode and database.
 2. With the operator's agreement reset the demo and check the five null captures,
    the empty summary and the button's `Demo: UNAVAIL` and `0/5 recorded`.
-3. Visit entrance, meadow, stream, ridge and lookout in turn. At each position
-   let the sensors stabilise, inspect matching live status and measurements,
-   then explicitly PUT the selected ID. Record the setup, distinct sample ID, original sample time, `captured_at`, LTCI
-   and returned summary. Include a poor and a caution setup where achievable.
+3. Reproduce the conditions of Entrance, Meadow, Stream, Ridge and Lookout in
+   turn at the single station. For each point, let the sensors stabilise, inspect
+   matching live status and measurements, then explicitly PUT the selected ID.
+   Record the setup, distinct sample ID, original sample time, `captured_at`,
+   LTCI and returned summary. Include a poor and a caution setup where achievable.
    Check the first relevant distance from the entrance and the partial-state rule.
 4. After five saves compare the GTCI with the maximum saved score. Change live
    conditions without saving and press the button after the old deadline. Check
