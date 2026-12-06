@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .acquisition import acquisition_parser, check_config, run
 from .classification import AdcDomains
+from .trail import trail_summary
 from .storage import Database, Retention, persist
 
 
@@ -27,6 +28,8 @@ SIMULATION_DOMAINS = AdcDomains(
 
 def main(argv=None):
     parser = acquisition_parser(__doc__)
+    parser.add_argument('--feedback', choices=('live', 'demo'), default='live',
+                        help='Visitor output source (independent of acquisition mode)')
     args = parser.parse_args(argv)
     try:
         check_config(args.interval, args.node_id)
@@ -40,6 +43,7 @@ def main(argv=None):
         args.profile = Path('docs/examples/simulation-profile.json' if args.simulate
                             else 'docs/evidence/np-07/profile.json')
     return run(args, None, save=cycle_writer(database, retention),
+               recorded_summary=(lambda: trail_summary(database)) if args.feedback == 'demo' else None,
                adc_domains=SIMULATION_DOMAINS if args.simulate else None)
 
 

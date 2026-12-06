@@ -1,6 +1,23 @@
 # Current agent handoff context
 
-Last updated: 2 December 2026 (UTC).
+Last updated: 6 December 2026 (UTC).
+
+## Issue #29 remote review handoff — 6 December 2026 (UTC)
+
+Live GitHub and Project KevinSaurel/2 show #29 open, Todo, P0, Sprint 3,
+assigned to hugoArenaza-deusto, with no comments. Formal blockers #9, #10 and
+#12 are closed and Done. NP-11 is merged in the base. This supersedes the
+older handoff below. #21 consumes this API and #14 covers the multipoint scenario.
+
+Local branch `feat/np-23-global-trail-condition` starts at `e6e0e8c`. The
+[station guide](storage-api.md#recorded-trail-api-for-np-21) describes the
+review implementation, migration, API and pending Raspberry Pi procedure.
+The baseline passed 95 tests and the implementation passed 104. A loopback
+rehearsal with separate simulated collector and API processes captured five distinct
+cycles, restarted both processes, recaptured one point and reset with history intact.
+The owner authorized publishing the feature branch for independent code review and
+physical validation. Both remain pending. The Raspberry Pi procedure in the station
+guide covers five sequential captures, recapture, visitor feedback and reset.
 
 ## Issue #11 monitoring backoffice — current implementation (2 December, UTC)
 

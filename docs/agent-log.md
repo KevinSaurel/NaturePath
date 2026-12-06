@@ -450,3 +450,36 @@ PR review and issue closure remain pending. The linked Project could not be read
 unexpectedly; Project custom fields remain unverified. Next action is to run the
 collector and API on the Raspberry Pi, attach real evidence, then publish the
 feature branch and request review after rechecking the live issue and Project.
+
+## 2026-12-06 UTC — Codex — Issue #29 recorded trail condition
+
+Commit subject: `feat(trail): add recorded five-point trail condition and demo feedback (Refs #29)`
+
+The single-station demo in `src/naturepath/trail.py` associates five illustrative
+route points with explicitly selected sample IDs. The backend computes coverage,
+the worst known score and the first relevant distances from those saved results.
+The storage migration and API changes in `storage.py` and `api.py` preserve
+NP-10 history, use the original LTCI deadline at save time and update references
+and retention flags in one transaction. Coordinates and distances are illustrative.
+Original samples retain the physical node identity and calibration provenance.
+
+The collector, acquisition loop, feedback controller and two launch scripts
+select live or recorded feedback independently of acquisition mode. SQLite reads
+for demo feedback run outside the hardware lock. The station guide documents
+the NP-21 contract and the Raspberry Pi procedure. The index guide, README and
+agent context describe the implementation and handoff.
+
+Before implementation, all 95 existing tests passed. Before publication,
+`.venv/bin/python -m unittest discover -s tests` passed all 104 tests, including
+the new trail tests and updated schema assertion. A separate simulated HTTP run
+captured five distinct cycles, restarted the collector and API, replaced a
+capture and reset while preserving history. Both launchers passed Bash syntax
+checks. The staged diff passed whitespace checks. Its file list and additions
+were checked for credentials, databases and generated artifacts.
+
+At the pre-commit check, #29 was open, assigned to hugoArenaza-deusto, with no
+comments. Project KevinSaurel/2 listed Todo, P0 and Sprint 3. Formal blockers
+#9, #10 and #12 were closed. The owner authorized feature-branch publication
+for independent code review and physical validation. Both remain pending.
+Use the five-point procedure in `docs/storage-api.md` to record sequential
+Pi captures, recapture, reset and LCD, LED and buzzer observations.

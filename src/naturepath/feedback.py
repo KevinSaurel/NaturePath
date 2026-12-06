@@ -1,4 +1,5 @@
 """Non-blocking visitor feedback controller for LCD, LED bar, buzzer, and button."""
+import sqlite3
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -78,6 +79,7 @@ class VisitorFeedbackController:
         blink_interval_s=0.6,
         stale_after_s=None,
         utc_now=_utc_now,
+        recorded_summary=None,
     ):
         self.hardware = hardware
         self.lock = lock or threading.RLock()
@@ -109,6 +111,8 @@ class VisitorFeedbackController:
         self._last_blink_at = 0.0
         self._stopped = False
 
+        self._recorded_summary = recorded_summary
+        self._summary_thread = None
         self._thread = None
         self._stop_event = threading.Event()
 
@@ -133,6 +137,8 @@ class VisitorFeedbackController:
                 pass
 
     def _apply_stale_timeout(self, now):
+        if self._recorded_summary is not None:
+            return  # Historical captures were validated when the operator saved them.
         deadline_expired = (self._valid_until is not None
                             and self._utc_now() > self._valid_until)
         receipt_expired = (self.stale_after_s is not None
@@ -261,6 +267,8 @@ class VisitorFeedbackController:
             mask = spec['led_mask']
 
         line1 = spec['lcd_title']
+        if self._recorded_summary is not None:
+            line1 = line1.replace('Trail:', 'Demo:')
         # Keep the entire condition label visible on the 16-column LCD.
         # The integrated button LED already acknowledges the press.
 
@@ -305,6 +313,25 @@ class VisitorFeedbackController:
             self._render_outputs(ts)
         return triggered
 
+    def _refresh_recorded(self):
+        # Read outside the hardware lock. The button worker renders the snapshot.
+        try:
+            summary = self._recorded_summary()
+            state = summary['state']
+            relevant = summary['first_poor'] or summary['first_caution']
+            if relevant:
+                label = 'Poor' if summary['first_poor'] else 'Caution'
+                reason = f"{label} {relevant['distance_m']}m"
+            else:
+                reason = f"{summary['recorded_count']}/{summary['total_count']} recorded"
+        except (sqlite3.Error, OSError, ValueError, LookupError, TypeError):
+            state, reason = 'unavailable', 'Database error'
+        with self.lock:
+            if state != self.condition:
+                self._clear_active_pulses()
+                self._blink_phase = False
+            self.condition, self.reason = state, reason
+
     def start(self, poll_interval_s=0.02):
         """Run non-blocking button/output polling on a background daemon thread."""
         if self._thread and self._thread.is_alive():
@@ -323,6 +350,15 @@ class VisitorFeedbackController:
                         self._safe_reset_outputs(lcd_line2='Output error')
                 self._stop_event.wait(poll_interval_s)
 
+        if self._recorded_summary is not None:
+            def read_summaries():
+                while not self._stop_event.is_set():
+                    self._refresh_recorded()
+                    self._stop_event.wait(0.25)
+
+            self._summary_thread = threading.Thread(target=read_summaries, name='naturepath-trail', daemon=True)
+            self._summary_thread.start()
+
         self._thread = threading.Thread(target=_worker, name='naturepath-feedback', daemon=True)
         self._thread.start()
 
@@ -332,6 +368,8 @@ class VisitorFeedbackController:
         if self._thread and self._thread.is_alive():
             # Do not release the shared hardware while the worker still uses it.
             self._thread.join()
+        if self._summary_thread is not None:
+            self._summary_thread.join()
         self.shutdown()
 
     def shutdown(self):

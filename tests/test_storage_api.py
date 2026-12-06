@@ -59,7 +59,7 @@ class StationTest(unittest.TestCase):
         self.assertEqual(cycle['classification'], dict(result, sample_id=key, classification_id=key))
         with connection(self.db) as c:
             self.assertEqual(c.execute('pragma journal_mode').fetchone()[0], 'wal')
-            self.assertEqual(c.execute('pragma user_version').fetchone()[0], 1)
+            self.assertEqual(c.execute('pragma user_version').fetchone()[0], 2)
             self.assertEqual(c.execute('select count(*) from readings').fetchone()[0], 6)
             with self.assertRaises(sqlite3.OperationalError):
                 c.execute('DELETE FROM samples')

@@ -25,7 +25,7 @@ python3 scripts/check_environment.py
 
 The diagnostic does not read sensors or activate outputs. Detecting Python modules
 does not validate the wiring. The separate calibration workbench acquires hardware only after an explicit start.
-Run the persistent collector and the read-only API as independent processes.
+Run the persistent collector and the station API as independent processes.
 The [station guide](docs/storage-api.md) includes simulation setup, LAN access, curl examples and restart checks.
 
 To create a separate environment (requires network access):
