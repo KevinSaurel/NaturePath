@@ -252,9 +252,17 @@ class TrailTest(unittest.TestCase):
     def test_recorded_feedback_replacement_reset_failure_and_recovery(self):
         ctrl = VisitorFeedbackController(self.hw, stale_after_s=1, recorded_summary=lambda: trail_summary(self.db))
         ctrl.update_condition('unavailable', valid_until=None, now=0)
+        now = 0
+
         def check(title, detail):
+            nonlocal now
+            now += 1
             ctrl._refresh_recorded()
-            ctrl.tick(poll_button=False)
+            ctrl.handle_button_sample(False, now=now)
+            ctrl.handle_button_sample(False, now=now + 0.1)
+            ctrl.handle_button_sample(True, now=now + 0.2)
+            ctrl.handle_button_sample(True, now=now + 0.3)
+            ctrl.tick(now=now + 0.31, poll_button=False)
             self.assertEqual([v.strip() for v in self.hw.lcd_lines], [title, detail])
         check('Demo: UNAVAIL', '0/5 recorded')
         self.put('ridge', self.save(2))
@@ -262,13 +270,15 @@ class TrailTest(unittest.TestCase):
         self.put('ridge', self.save(4))
         self.now += timedelta(days=1)
         check('Demo: POOR', 'Poor 480m')
-        ctrl.handle_button_sample(True, now=1)
-        self.assertTrue(ctrl.handle_button_sample(True, now=1.1))
+
         self.assertTrue(self.hw.buzzer_on)
         self.assertEqual(self.hw.led_bar_mask, 1)
-        ctrl.tick(now=2, poll_button=False)
+        ctrl.tick(now=now + 0.8, poll_button=False)
         self.assertFalse(self.hw.buzzer_on)
         self.reset()
+        ctrl._refresh_recorded()
+        ctrl.tick(now=now + 0.9, poll_button=False)
+        self.assertFalse(any(line.strip() for line in self.hw.lcd_lines))
         check('Demo: UNAVAIL', '0/5 recorded')
         moved = self.db.path.with_suffix('.offline')
         self.db.path.rename(moved)
@@ -330,7 +340,7 @@ class TrailTest(unittest.TestCase):
             sample = cycles(self.db)[0]['sample']
             emit(sample)
             self.assertEqual(len(cycles(self.db, limit=5)), 2)
-            self.assertEqual(device.lcd_lines[0].strip(), 'Demo: UNAVAIL')
+            self.assertEqual(device.lcd_lines[0].strip(), '')
             device.button_pressed = True
             self.assertTrue(acknowledged.wait(1))
             release.set()

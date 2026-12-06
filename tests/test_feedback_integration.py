@@ -17,6 +17,8 @@ class FeedbackDeadlineTest(unittest.TestCase):
     def test_deadline_is_inclusive_and_expires_without_new_sample_or_button(self):
         deadline = (self.clock + timedelta(seconds=1)).isoformat()
         self.ctrl.update_condition('good', valid_until=deadline, now=10)
+        self.ctrl.handle_button_sample(True, now=10.1)
+        self.ctrl.handle_button_sample(True, now=10.2)
         self.clock += timedelta(seconds=1)
         self.ctrl.tick(now=11, poll_button=False)
         self.assertEqual(self.ctrl.condition, 'good')
@@ -67,4 +69,4 @@ class FeedbackDeadlineTest(unittest.TestCase):
         self.ctrl.tick(now=1.3)
         self.assertFalse(self.hw.buzzer_on)
         self.assertEqual(self.hw.led_bar_mask, 0)
-        self.assertEqual(self.hw.lcd_lines[1].strip(), 'Input error')
+        self.assertEqual(self.hw.lcd_lines[1].strip(), '')

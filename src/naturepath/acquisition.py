@@ -73,6 +73,8 @@ def visitor_emit(controller, profile, config, emit, save=None):
 def acquisition_parser(description):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--interval', type=float, default=DEFAULT_INTERVAL_S)
+    parser.add_argument('--info-display-s', type=float, default=5.0,
+                        help='Visitor consultation duration in seconds (default: 5)')
     parser.add_argument('--node-id', default='naturepath-01')
     parser.add_argument('--profile', type=Path, help='Experimental calibration profile JSON')
     return parser
@@ -97,7 +99,8 @@ def run(args, emit_sample, *, save=None, adc_domains=None, recorded_summary=None
             device, lock = stack.enter_context(open_device(args.simulate))
             emit = emit_sample
             if args.visitor_feedback:
-                controller = VisitorFeedbackController(device, lock=lock, recorded_summary=recorded_summary)
+                controller = VisitorFeedbackController(device, lock=lock, recorded_summary=recorded_summary,
+                                                       info_display_s=args.info_display_s)
                 stack.callback(controller.stop)
                 controller.update_condition('unavailable', valid_until=None)
                 controller.start()

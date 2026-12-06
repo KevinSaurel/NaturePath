@@ -40,7 +40,7 @@ the API there. The development server has no authentication or TLS.
 ## Ownership and persistence
 
 The collector shares one device and lock between periodic acquisition and visitor
-feedback. It renders unavailable at startup, classifies each new sample using
+feedback. It starts with idle outputs, classifies each new sample using
 LTCI v1.2 and persists that exact sample/result pair. Live feedback uses the current
 classification. Recorded feedback uses the trail summary described below.
 The acquisition JSONL CLI and calibration workbench keep their own entry points.
@@ -224,7 +224,7 @@ operator confirmation. An expired request returns HTTP 409, for example:
    the recorded state and distance, mapped LED, button acknowledgement and short
    buzzer. The demo reader polls between acquisitions (250 ms between reads)
    outside the hardware lock. The 20 ms button worker renders the latest snapshot.
-   A failed read displays `Demo: UNAVAIL` / `Database error` until recovery.
+   During a consultation a failed read displays `Demo: UNAVAIL` / `Database error` until recovery.
 5. Recapture the worst point with a fresh stable setup. Verify the replacement
    ID, recomputed summary and physical outputs. Restart both processes with the
    same database and check the saved IDs. Reset, press again and compare history
@@ -258,7 +258,7 @@ Use the following steps to reproduce the checks.
    export NATUREPATH_MODE=hardware NATUREPATH_DB_PATH=data/np10-pi-validation.db
    PYTHONPATH=src ~/grove_env/bin/python -m naturepath.collector --node-id naturepath-pi5 --interval 5 --profile data/calibration/hardware/profile.json
    ```
-   Observe the initial unavailable indication and the LCD/LED after a fresh
+   Observe the idle outputs, then press the button to inspect the LCD/LED after a fresh
    classification. Note the UTC time, physical setup and any persistence errors.
 3. In terminal B run:
    ```bash

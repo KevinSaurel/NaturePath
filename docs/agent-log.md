@@ -512,3 +512,30 @@ At commit time #29 was open with no comments, assigned to hugoArenaza-deusto,
 P0, Todo and Sprint 3 in Project KevinSaurel/2. Its formal blockers #9, #10
 and #12 were closed. Physical validation and independent verification of this
 correction remain pending. Follow the five-point procedure in `docs/storage-api.md`.
+
+## 2026-12-06 UTC — Codex — NP-23 on-demand visitor feedback
+
+Commit subject: `feat(feedback): activate visitor outputs on button press (Refs #29)`
+
+The operator requested a quiet station between visitor consultations.
+The feedback controller gates the LCD and bar with the existing monotonic
+display timer and debounced button. Acquisition supplies the configured duration
+(default five seconds). The live and demo launchers expose the setting. The
+hardware adapter blanks both rows at shutdown and invalidates its LCD cache
+before writing. The hardware and station guides document operation and Pi checks.
+
+The original 107 tests passed before implementation. At publication preparation,
+the full suite passed 108/108 in 2.490 seconds. Feedback, integration, storage
+and trail tests cover idle outputs, consultation timing, repeated presses,
+source selection, LCD repaint and shutdown. Bash syntax checks for both
+launchers and staged whitespace checks passed.
+
+The operator reported physical validation of the previous NP-23 implementation.
+Physical validation of this change remains pending. Check the actual idle LCD
+backlight, consultation duration, reset and shutdown on the Pi. The monochrome
+driver provides no backlight switching. Resetting an already empty demo does
+not change its polled summary, so an active consultation expires on its timer.
+
+GitHub issue #29 was open with no comments, assigned to hugoArenaza-deusto,
+Todo, P0 and Sprint 3 in Project KevinSaurel/2. Dependencies #9, #10 and #12
+were closed. The owner authorized feature-branch publication for validation.

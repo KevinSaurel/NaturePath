@@ -255,5 +255,5 @@ class StationTest(unittest.TestCase):
                 patch.object(acquisition, 'SimulatedHardware', return_value=device), \
                 patch.object(acquisition, 'collect', side_effect=exercise):
             self.assertEqual(collector.main([]), 0)
-        self.assertEqual(observed, ['Trail: UNAVAIL', 'Trail: GOOD'])
+        self.assertEqual(observed, ['', ''])
         self.assertEqual(len(cycles(self.db, limit=10)), 2)

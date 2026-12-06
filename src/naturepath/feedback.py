@@ -1,4 +1,5 @@
 """Non-blocking visitor feedback controller for LCD, LED bar, buzzer, and button."""
+import math
 import sqlite3
 import threading
 import time
@@ -75,7 +76,7 @@ class VisitorFeedbackController:
         lock=None,
         debounce_s=0.05,
         ack_led_s=0.5,
-        info_display_s=4.0,
+        info_display_s=5.0,
         blink_interval_s=0.6,
         stale_after_s=None,
         utc_now=_utc_now,
@@ -86,6 +87,8 @@ class VisitorFeedbackController:
         self.debounce_s = float(debounce_s)
         self.ack_led_s = float(ack_led_s)
         self.info_display_s = float(info_display_s)
+        if not math.isfinite(self.info_display_s) or self.info_display_s <= 0:
+            raise ValueError('Display duration must be positive and finite')
         self.blink_interval_s = float(blink_interval_s)
         self.stale_after_s = None if stale_after_s is None else float(stale_after_s)
 
@@ -112,6 +115,7 @@ class VisitorFeedbackController:
         self._stopped = False
 
         self._recorded_summary = recorded_summary
+        self._recorded_count = None
         self._summary_thread = None
         self._thread = None
         self._stop_event = threading.Event()
@@ -123,18 +127,18 @@ class VisitorFeedbackController:
         self._ack_led_until = 0.0
         self._info_until = 0.0
 
-    def _safe_reset_outputs(self, lcd_line2='Output error'):
+    def _safe_reset_outputs(self):
         """Best-effort reset of each actuator independently so one failure cannot leave outputs active."""
         for fn in (
             lambda: self.hardware.set_buzzer(False),
             lambda: self.hardware.set_button_led(False),
             lambda: self.hardware.set_led_bar(0),
-            lambda: self.hardware.set_lcd('NaturePath', lcd_line2),
+            lambda: self.hardware.set_lcd('', ''),
         ):
             try:
                 fn()
-            except Exception:
-                pass
+            except Exception as exc:
+                self.last_error = f'{type(exc).__name__}: {exc}'
 
     def _apply_stale_timeout(self, now):
         if self._recorded_summary is not None:
@@ -208,6 +212,8 @@ class VisitorFeedbackController:
 
     def _trigger_visitor_feedback(self, now):
         self._apply_stale_timeout(now)
+        self._last_blink_at = now
+        self._blink_phase = False
         self.press_count += 1
         spec = STATE_FEEDBACK_MAPPING[self.condition]
         self._ack_led_until = now + self.ack_led_s
@@ -256,6 +262,10 @@ class VisitorFeedbackController:
         self._apply_stale_timeout(now)
         spec = STATE_FEEDBACK_MAPPING[self.condition]
 
+        if now >= self._info_until:
+            self._clear_active_pulses()
+            self._safe_reset_outputs()
+            return
         if spec['blink_alt_mask'] is not None:
             if self._last_blink_at == 0.0:
                 self._last_blink_at = now
@@ -281,7 +291,7 @@ class VisitorFeedbackController:
         except Exception as exc:
             self.last_error = f'{type(exc).__name__}: {exc}'
             self._clear_active_pulses()
-            self._safe_reset_outputs(lcd_line2='Output error')
+            self._safe_reset_outputs()
 
     def tick(self, now=None, poll_button=True):
         """Advance button debounce, buzzer pulses, and blink timers under self.lock."""
@@ -299,13 +309,13 @@ class VisitorFeedbackController:
                     self.last_error = f'{type(exc).__name__}: {exc}'
                     self._clear_active_pulses()
                     self._apply_stale_timeout(ts)
-                    self._safe_reset_outputs(lcd_line2='Input error')
+                    self._safe_reset_outputs()
                     return False
                 if not reading.get('ok'):
                     self.last_error = str(reading.get('error', 'Button unavailable'))
                     self._clear_active_pulses()
                     self._apply_stale_timeout(ts)
-                    self._safe_reset_outputs(lcd_line2='Input error')
+                    self._safe_reset_outputs()
                     return False
                 triggered = self.handle_button_sample(reading.get('pressed', False), now=ts)
 
@@ -317,6 +327,7 @@ class VisitorFeedbackController:
         # Read outside the hardware lock. The button worker renders the snapshot.
         try:
             summary = self._recorded_summary()
+            count = summary['recorded_count']
             state = summary['state']
             relevant = summary['first_poor'] or summary['first_caution']
             if relevant:
@@ -325,10 +336,16 @@ class VisitorFeedbackController:
             else:
                 reason = f"{summary['recorded_count']}/{summary['total_count']} recorded"
         except (sqlite3.Error, OSError, ValueError, LookupError, TypeError):
+            count = None
             state, reason = 'unavailable', 'Database error'
         with self.lock:
-            if state != self.condition:
+            if count == 0 and self._recorded_count:
                 self._clear_active_pulses()
+            if count is not None:
+                self._recorded_count = count
+            if state != self.condition:
+                self._buzzer_steps.clear()
+                self._buzzer_active = False
                 self._blink_phase = False
             self.condition, self.reason = state, reason
 
@@ -347,7 +364,7 @@ class VisitorFeedbackController:
                     with self.lock:
                         self.last_error = f'{type(exc).__name__}: {exc}'
                         self._clear_active_pulses()
-                        self._safe_reset_outputs(lcd_line2='Output error')
+                        self._safe_reset_outputs()
                 self._stop_event.wait(poll_interval_s)
 
         if self._recorded_summary is not None:
@@ -377,4 +394,4 @@ class VisitorFeedbackController:
         with self.lock:
             self._stopped = True
             self._clear_active_pulses()
-            self._safe_reset_outputs(lcd_line2='System offline')
+            self._safe_reset_outputs()

@@ -2,6 +2,13 @@
 
 Last updated: 6 December 2026 (UTC).
 
+## NP-23 on-demand visitor interaction
+
+The operator reports physical validation of the previously published NP-23
+implementation. The owner authorized publishing the on-demand button consultation to the
+feature branch for testing. Physical validation of the new timing, idle/shutdown
+outputs and LCD behaviour remains pending. See [hardware](hardware.md#on-demand-visitor-feedback).
+
 ## Issue #29 review correction — 6 December 2026 (UTC)
 
 Live GitHub and Project KevinSaurel/2 show #29 open, Todo, P0, Sprint 3,
