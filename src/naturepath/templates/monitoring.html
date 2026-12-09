@@ -22,7 +22,7 @@
       <div>
         <p class="eyebrow">SHARED OPERATOR INTERFACE</p>
         <h1>Station monitoring</h1>
-        <p class="lead">Live readings, trail condition classification and recent acquisition cycles.</p>
+        <p class="lead">Live readings, trail condition classification, Raspberry Pi health, and recent 100-cycle statistics.</p>
       </div>
       <div class="refresh-info">
         <span>Auto-refresh</span>
@@ -64,21 +64,29 @@
         </div>
       </article>
 
-      <article class="panel health-panel">
+      <article class="panel health-panel" aria-label="Raspberry Pi device health">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">STATION HEALTH</p>
-            <h2>Data pipeline</h2>
+            <p class="eyebrow">RASPBERRY PI DEVICE HEALTH</p>
+            <h2>System &amp; service telemetry</h2>
           </div>
           <span id="health-state" class="state-badge unavailable">UNAVAILABLE</span>
         </div>
         <dl class="metadata-list">
-          <div><dt>Node</dt><dd id="node-id">Unavailable</dd></div>
+          <div><dt>Device CPU temp (SoC)</dt><dd id="device-cpu-temp">Unavailable</dd></div>
+          <div><dt>CPU utilisation / load</dt><dd id="device-cpu-load">Unavailable</dd></div>
+          <div><dt>RAM usage</dt><dd id="device-memory">Unavailable</dd></div>
+          <div><dt>Disk usage</dt><dd id="device-disk">Unavailable</dd></div>
+          <div><dt>System uptime</dt><dd id="device-uptime">Unavailable</dd></div>
+          <div><dt>Collector service</dt><dd id="service-collector">Unavailable</dd></div>
+          <div><dt>REST API service</dt><dd id="service-api">Unavailable</dd></div>
+          <div><dt>MQTT broker</dt><dd id="service-mqtt">Unavailable</dd></div>
+          <div><dt>Station node</dt><dd id="node-id">Unavailable</dd></div>
           <div><dt>Latest acquisition</dt><dd id="latest-acquisition">Unavailable</dd></div>
+          <div><dt>Health checked</dt><dd id="health-metrics">Waiting…</dd></div>
           <div><dt>API refresh</dt><dd id="api-refresh">Waiting…</dd></div>
-          <div><dt>Health metrics</dt><dd id="health-metrics">Unavailable</dd></div>
         </dl>
-        <p class="panel-note">Station health is kept separate from environmental sensor readings. More health and statistics will use this panel.</p>
+        <p class="panel-note">Device CPU temperature is reported separately from ambient trail air temperature.</p>
       </article>
     </section>
 
@@ -120,19 +128,29 @@
       <ul id="history-issues" class="issue-list" hidden></ul>
     </section>
 
+    <section class="panel analytics-panel" data-panel="analytics" aria-label="Recent environmental statistics">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RECENT ENVIRONMENTAL ANALYTICS</p>
+          <h2>Window summary (up to 100 cycles)</h2>
+          <p id="analytics-window-range" class="supporting-text">Window range: unavailable</p>
+        </div>
+        <span id="analytics-state" class="state-badge unavailable">UNAVAILABLE</span>
+      </div>
+      <div id="analytics-content" class="analytics-wrap">
+        <p class="empty-state">Waiting for recent acquisition cycles…</p>
+      </div>
+      <p id="analytics-note" class="panel-note">Invalid or missing readings are excluded per measurement. Hardware and simulation datasets remain isolated.</p>
+    </section>
+
     <section class="extension-grid" aria-label="Station context">
       <article class="panel extension-panel" data-panel="weather">
+        <p class="eyebrow">AMBIENT CONTEXT</p>
         <h2>Ambient conditions</h2>
         <p id="environment-status" role="status">Waiting for station data…</p>
         <p id="environment-temperature"></p>
         <p id="environment-humidity"></p>
         <a href="https://open-meteo.com/">Weather estimates by Open-Meteo</a>
-      </article>
-      <article class="panel extension-panel" data-panel="analytics">
-        <p class="eyebrow">RECENT STATISTICS</p>
-        <h2>System analytics</h2>
-        <span class="state-badge unavailable">UNAVAILABLE</span>
-        <p>Device health and recent statistics will appear here without mixing them with trail readings.</p>
       </article>
       <article class="panel extension-panel" data-panel="multipoint">
         <p class="eyebrow">MULTIPOINT DEMO</p>

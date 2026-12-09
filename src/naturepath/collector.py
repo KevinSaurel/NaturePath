@@ -6,12 +6,15 @@ from uuid import uuid4
 
 from .acquisition import acquisition_parser, check_config, run
 from .classification import AdcDomains
+from .health import HealthMonitor
 from .mqtt import mqtt_output
 from .trail import trail_summary
 from .storage import Database, Retention, persist
 
 
-def cycle_writer(database, retention, publish=None):
+def cycle_writer(database, retention, publish=None, health_monitor=None):
+    monitor = health_monitor if health_monitor is not None else HealthMonitor.from_env(database)
+
     def save(sample, result):
         sample_id = uuid4().hex
         if publish is not None:
@@ -21,6 +24,11 @@ def cycle_writer(database, retention, publish=None):
             persist(database, sample, result, retention, sample_id=sample_id)
         except (sqlite3.Error, OSError, ValueError) as exc:
             logging.error('Cycle %s persistence failed: %s', sample['timestamp'], exc)
+        try:
+            if monitor is not None:
+                monitor.record_collector_heartbeat(sample)
+        except Exception as exc:
+            logging.warning('Collector health recording failed: %s', exc)
     return save
 
 
