@@ -22,9 +22,13 @@ PR has been published from this session.
 
 The documentation link and anchor checks pass and editor diagnostics report no
 errors for the changed Markdown. Application tests were not run for this
-documentation-only change. The three team reviews, independent teammate setup/run
-reproduction, Wiki publication and PR review remain human/publication steps; do
-not mark #20 Done before actual evidence is recorded.
+documentation-only change. Commit `e20d79d` was pushed to
+`origin/docs/np-20-documentation`; GitHub returned the standard new-PR URL, but no
+PR has been created. The Wiki push fails with `Repository not found` because its
+first page has not been initialized; the integrated browser is signed out. The
+three team reviews, independent teammate setup/run reproduction, Wiki publication
+and PR review remain outstanding. Do not mark #20 Done before actual evidence is
+recorded.
 
 ## Issue #17 optional MQTT publishing — 9 December 2026 (UTC)
 

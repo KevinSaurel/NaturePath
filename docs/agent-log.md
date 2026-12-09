@@ -695,3 +695,25 @@ Limitations / next: GitHub's API reports Wiki enabled, but its first page and
 PR creation/review, all three team reviews and one teammate's independent
 setup/run reproduction remain outstanding. Do not close #20 until those criteria
 have actual evidence.
+
+## 2026-12-09 UTC — Codex — NP-20 branch publication follow-up
+
+Commit subject: `docs: record NP-20 branch publication status (Refs #20)`.
+
+Pushed the primary documentation commit `e20d79d` to
+`origin/docs/np-20-documentation` after confirming remote `main` still pointed
+to the reviewed base `1e0a7f6`. Git returned the GitHub new-PR URL; no PR was
+created. Updated `docs/agent-context.md` to distinguish the published branch from
+unpublished Wiki and review work.
+
+Verified the push succeeded, the feature branch tracks its remote and the working
+tree was clean before this follow-up. Retried `git ls-remote` for the Wiki; GitHub
+returned `Repository not found`. The repository API reports Wiki enabled, but the
+first page has not been created. The browser session is signed out and `gh` is
+not installed. Re-read #20: it remains open/Todo, P0, Sprint 3, assigned to all
+three members, with no visible comments or linked Project and blocks #22. The
+public Project page remains HTTP 404. `git diff --check` passed.
+
+The Wiki is not published and the PR, three team reviews, independent teammate
+setup/run reproduction and PR review remain outstanding. Do not close #20 until
+the required publication and actual human evidence are attached.
