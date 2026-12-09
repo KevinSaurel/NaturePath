@@ -1,24 +1,36 @@
-# Verification
+# Automated and physical verification
 
-Run the current calibration checks without physical hardware:
+## Run the automated suite
+
+Use Python 3.11 or newer from the repository root:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -v
+python -m pip install -e ".[mqtt,dht]"
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-`test_calibration.py` covers reference polarity and overlapping ranges, moving
-accelerometer references, resource cleanup after failure, capture persistence,
-separation of simulation/hardware records and profiles, cancellation, unavailable
-hardware, invalid HTTP input and cached ambient observation counting.
+The optional extras are needed only for the MQTT/DHT-specific paths. Most tests
+use fakes, temporary SQLite databases, Flask's test client or explicit simulation;
+the suite does not activate physical GPIO/I2C devices. The Mosquitto integration
+test also requires `mosquitto` and `mosquitto_sub` on `PATH`.
 
-Browser QA on 19 November 2026 used system Chromium through Playwright with the
-explicit simulation mode: start/stop, dry/wet water captures, profile calculation,
-a simulated actuator command and desktop/mobile rendering. The API tests
-separately verified CSV/JSON exports.
-Playwright was installed only in the project venv as a QA tool; it is not a runtime
-dependency. No browser download was needed. All simulated evidence stayed outside
-tracked project data.
+Coverage includes acquisition contracts and device ownership, calibration and
+evidence export, classification boundaries/freshness, feedback timing, storage and
+API contracts/migrations, process behavior, monitoring dashboard responses,
+weather fallback, recorded-trail aggregation and optional MQTT delivery. See the
+individual `test_*.py` modules for focused commands and scenarios.
 
-Physical driver/module tests and real calibration remain pending. Future MVP
-checks will cover classification boundaries, SQLite persistence, history/REST
-responses, integration of actual indicators and restart/network recovery.
+The operator reported 117/117 tests passing on the Raspberry Pi during the
+NP-17 validation. See the [Pi report](../docs/evidence/np-17/README.md) for the
+scope and physical observations. That report is not an independent team
+reproduction or a blanket hardware certification.
+
+## Evidence boundaries
+
+Automated simulation, source/static review and physical operator observations are
+different evidence types. Passing tests do not verify wiring, a sensor revision,
+calibration accuracy, service boot behavior or independent reproducibility. The
+[documentation index](../docs/index.md#evidence-and-limitations) links the
+calibration and Raspberry Pi reports. No hardware-dependent test should be run
+without the Pi, a confirmed wiring map, device ownership preflight and operator
+authorization.

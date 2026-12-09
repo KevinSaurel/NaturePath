@@ -1,59 +1,69 @@
-# Arquitectura prevista
+# Implemented architecture and decisions
+
+NaturePath is a single-station Raspberry Pi application. The collector owns
+hardware access, acquisition, classification, local visitor feedback and SQLite
+writes. Flask reads persisted cycles and serves the monitoring interface and
+versioned REST API. Optional MQTT publishing runs beside the collector; weather
+fallback is resolved by the API from fresh local sensor readings and Open-Meteo.
 
 ```text
-Humedad Grove → adaptador de hardware → adquisición periódica
-                                            ↓
-                                     índice experimental
-                                      ↙            ↘
-                          LCD / LED / buzzer       SQLite
-                              ↑                     ↓
-                            botón              Flask REST
-                                                    ↓
-                                                dashboard
+Grove sensors and actuators
+          |
+          v
+hardware adapter -> acquisition -> LTCI classification -> SQLite history
+          |                 |                 |                  |
+          +-> button/LCD/LED/buzzer           +-> best-effort MQTT  +-> Flask API/dashboard
 ```
 
-## Separación propuesta
+## Runtime boundaries
 
-- `sensors`: lectura Grove, validación, unidades y errores de hardware.
-- `classification`: reglas puras, umbrales configurables y estado `unavailable`.
-- `indicators`: LCD, LED, buzzer y botón; definir los pines tras verificar cableado.
-- `storage`: SQLite, lecturas UTC y consultas históricas.
-- `collector`: único propietario de la adquisición e indicadores.
-- `api`: Flask consulta el último estado persistido y el historial.
+| Component | Implemented responsibility | Canonical detail |
+| --- | --- | --- |
+| `hardware.py` | Grove sensor and actuator access; one shared device instance | [Hardware and wiring](hardware.md) |
+| `acquisition.py`, `sample.py`, `ownership.py` | Periodic samples, v1 JSON contract and cross-process hardware lease | [Acquisition](acquisition.md) |
+| `classification.py` | Stateless experimental LTCI evaluation with explicit profile, time and quality reasons | [LTCI reference](trail-condition-index.md) |
+| `feedback.py` | Debounced visitor button, bounded outputs and live/recorded condition display | [Hardware feedback](hardware.md#on-demand-visitor-feedback) |
+| `collector.py`, `storage.py` | Single acquisition process, SQLite persistence, retention and recorded-trail API data | [Station and storage guide](storage-api.md) |
+| `api.py`, `templates/`, `static/` | Read-only monitoring API, dashboard and weather endpoint | [REST contract](storage-api.md#json-contract) |
+| `weather.py` | Per-field Open-Meteo fallback for missing or stale ambient values | [Weather contract](weather.md) |
+| `mqtt.py` | Optional asynchronous best-effort publication of station cycles | [MQTT guide](mqtt.md) |
+| `calibration.py`, `calibration_evidence.py` | Separate operator workbench and offline evidence exporter | [Calibration guide](calibration.md) |
+| `trail.py` | Backend aggregation for five sequentially recorded logical points | [Recorded trail API](storage-api.md#recorded-trail-api-for-np-21) |
 
-Esto es un diseño, no módulos implementados. Evitar que cada petición HTTP lea el
-hardware y que el reloader de Flask arranque dos bucles de adquisición.
-Los datos antiguos deben marcarse como no disponibles; definir el tiempo máximo de
-validez al fijar la frecuencia de muestreo. Un modo simulado deberá identificarse
-explícitamente, sin sustituir silenciosamente fallos del hardware.
+Full repository navigation is in the [documentation index](index.md); the root
+[README](../README.md) is the user-facing project entry point.
 
-## Rutas propuestas por el documento
+## Design decisions
 
-| Ruta GET | Información |
-| --- | --- |
-| `/api/moisture` | Humedad del suelo |
-| `/api/water` | Agua acumulada, opcional |
-| `/api/environment` | Temperatura y humedad ambiental, opcional |
-| `/api/inclination` | Inclinación, opcional |
-| `/api/status` | Clasificación del sendero |
-| `/api/all` | Todas las mediciones disponibles |
+- **One hardware owner.** Only the collector opens GPIO/I2C for station operation.
+  A process-wide lock prevents the calibration tool or another collector from
+  claiming the same device concurrently. HTTP workers read SQLite, not hardware.
+- **Separate collection and serving processes.** This avoids hardware acquisition
+  being tied to browser requests or Flask worker count. `start-dev.sh` and
+  `start-demo.sh` supervise both processes for a demonstration. There is no
+  committed `systemd` unit or automatic boot configuration.
+- **Local, mode-bound persistence.** SQLite stores original sample and
+  classification records. Hardware and simulation use separate databases and
+  cannot silently be mixed. The API is read-only except the explicitly scoped
+  recorded-point capture/reset routes.
+- **Explicit simulation.** Simulation must be selected by configuration; a missing
+  driver, network service or reading never changes hardware mode into synthetic data.
+- **Evidence-bound experimental index.** LTCI uses a versioned profile, original
+  timestamps and explicit quality/freshness checks. It is environmental guidance,
+  not a safety or accessibility certification. See the [limits and evidence](trail-condition-index.md#data-quality-and-interpretation-limits).
+- **Optional integrations stay optional.** MQTT does not block acquisition or
+  visitor feedback. Weather supplements only unavailable local ambient fields and
+  is not substituted into the stored sensor history or LTCI.
+- **One physical station, sequential demonstration points.** The five trail points
+  are illustrative logical locations, not five installed devices or continuous
+  route coverage. Their coordinates and distances are demo configuration.
 
-El JSON de ejemplo del PDF contiene `node_id`, `soil_moisture`, `status` y `timestamp`.
-Antes de implementar, concretar esquema, unidades, información de errores y códigos HTTP.
-The table above records the original proposal. The implemented monitoring routes,
-SQLite model and process boundaries are in the [station guide](storage-api.md).
+## Original proposal versus current API
 
-## Implemented acquisition layer
-
-The standalone collector, versioned telemetry contract, hardware lease and downstream
-integration points are documented in [Periodic acquisition](acquisition.md).
-
-## Experimental local classification
-
-`naturepath.classification` evaluates acquisition v1 samples with an explicit
-evaluation time and calibration profile. It produces a versioned result with
-a node ID, mandatory-factor severity, reasons, ambient context and the earliest
-mandatory observation expiry. Persistence, the dashboard and visitor feedback
-can consume this result without opening the hardware. The feedback controller
-needs to enforce that deadline independently of the acquisition loop.
-See the [LTCI specification and integration example](trail-condition-index.md).
+The initial proposal's unversioned paths (`/api/moisture`, `/api/status`, etc.)
+are historical requirements, not released endpoints. The implemented monitoring
+routes live under `/api/v1`; the schemas, filters, errors and examples are in the
+[station API reference](storage-api.md#json-contract) and [weather guide](weather.md).
+There is no published OpenAPI specification yet; it is tracked by
+[issue #15](https://github.com/KevinSaurel/NaturePath/issues/15). The map and
+capture-control backoffice is tracked by [issue #21](https://github.com/KevinSaurel/NaturePath/issues/21).

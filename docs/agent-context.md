@@ -2,6 +2,30 @@
 
 Last updated: 9 December 2026 (UTC).
 
+## Issue #20 documentation consolidation — 9 December 2026 (UTC)
+
+Branch `docs/np-20-documentation` starts from current `main` at `1e0a7f6`.
+The public issue page was checked before work: #20 is open/Todo, P0, Sprint 3,
+assigned to all three team members, has no visible comments or linked Project,
+and blocks #22. The issue's Project fields could not be verified in this Windows
+session: `gh` is not installed, the public Project endpoint returned 404, and the
+integrated GitHub browser is signed out. Project status/priority/sprint are not
+inferred from the issue state.
+
+The root README, documentation index, architecture, requirements traceability,
+hardware/calibration summaries, test guide and documentation conventions were
+updated. The initial backlog and roadmap are explicitly historical. Concise Wiki
+source pages are versioned in `docs/wiki/`. GitHub's repository API reports
+`has_wiki: true`, but the Wiki has no first page or initialized `.wiki.git` remote;
+the signed-out Wiki URL redirects to the repository. No Wiki content, branch or
+PR has been published from this session.
+
+The documentation link and anchor checks pass and editor diagnostics report no
+errors for the changed Markdown. Application tests were not run for this
+documentation-only change. The three team reviews, independent teammate setup/run
+reproduction, Wiki publication and PR review remain human/publication steps; do
+not mark #20 Done before actual evidence is recorded.
+
 ## Issue #17 optional MQTT publishing — 9 December 2026 (UTC)
 
 Branch `feat/np-17-mqtt-telemetry` starts at main `9a55d7c`, which includes

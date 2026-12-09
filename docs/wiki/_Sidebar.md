@@ -1,0 +1,8 @@
+* [NaturePath](Home)
+* [Architecture and design](Architecture-and-Design)
+* [Setup and operation](Setup-and-Operation)
+* [Hardware and calibration](Hardware-and-Calibration)
+* [API and integrations](API-and-Integrations)
+* [Operations and troubleshooting](Operations-and-Troubleshooting)
+* [Academic scope](Academic-Scope)
+* [Evidence and limitations](Evidence-and-Limitations)

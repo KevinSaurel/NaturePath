@@ -32,6 +32,31 @@ item Done only when all applicable criteria, evidence and required PR review are
 complete. Report remaining work and distinguish local commits, published work
 and reviewed/merged work. Do not claim or backdate team review.
 
+## Documentation conventions
+
+- Keep `README.md` concise and user-facing. Maintain the navigable source map in
+  `docs/index.md`; cross-link the README, published Wiki and GitHub Project.
+- Keep one canonical repository page for each technical contract. Link to it from
+  the README, index and Wiki instead of copying detailed schemas, procedures or
+  evidence into multiple pages.
+- Separate as-built architecture and decisions, setup/operation guides, technical
+  references, academic scope, evidence and internal agent records. Mark proposals
+  and historical instructions as such when they are not current implementation.
+- Document only behavior present in the current code. State missing capabilities,
+  configuration assumptions and known limits explicitly, including absent service
+  units or unpublished API specifications.
+- Distinguish automated tests, static review, operator-reported physical results
+  and independent reproduction. Link actual evidence; never infer hardware
+  validation from imports, mocks or simulated runs.
+- Preserve original evidence and historical records. Do not silently rewrite old
+  measurements, operator notes, reports or superseded decisions; add a dated
+  correction or clearly mark an old guide as superseded.
+- Keep new repository documentation in English, verify local links and anchors,
+  and never include credentials, tokens, private keys or unredacted commands.
+- Keep the GitHub Wiki navigable and concise, link back to canonical repository
+  documentation and the Project, and verify publication before recording its URL
+  as completed evidence.
+
 ## Required record after every commit
 
 Every agent must document **every logical work commit**, including documentation,

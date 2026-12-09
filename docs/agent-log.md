@@ -663,3 +663,35 @@ test count and hardware outcomes come from the operator's run. The existing
 subscriber JSON remains evidence of the separate simulation. At commit time
 #17 was open, assigned to hugoArenaza-deusto, with no comments, In Progress,
 P1 and Sprint 3. Its blocker #8 was closed. Independent PR review is pending.
+
+## 2026-12-09 UTC — Codex — Issue #20 documentation consolidation
+
+Commit subject: `docs: consolidate release documentation and Wiki sources (Refs #20)`.
+
+On branch `docs/np-20-documentation`, based on `main` at `1e0a7f6`, replaced the
+stale root README with a concise project entry point and added `docs/index.md` as
+the canonical navigation map. Reworked `docs/architecture.md` as-built, added
+requirements/evidence traceability, corrected the current hardware/calibration
+status, refreshed `tests/README.md`, and marked the initial backlog and roadmap
+as historical rather than current planning. Added documentation conventions to
+`AGENTS.md` and the NP-20 handoff to `docs/agent-context.md`. Added concise source
+pages and `_Sidebar.md` under `docs/wiki/` for the GitHub Wiki.
+
+This consolidates the documentation around the implementation merged through
+NP-17 and later Pi evidence without rewriting original captures or claiming
+independent hardware verification. The issue's public requirements were checked
+before work and again before commit: #20 remained open/Todo, P0, Sprint 3, assigned
+to all three members, with no visible comments or linked Project, and blocking
+#22. Current Project fields could not be verified; no status was inferred.
+
+Checks: local Markdown links and anchors resolve; internal Wiki navigation
+resolves; editor diagnostics found no errors in the changed Markdown; staged
+`git diff --check` passed. Application tests were not run for this
+documentation-only change.
+
+Limitations / next: GitHub's API reports Wiki enabled, but its first page and
+`.wiki.git` remote do not exist yet; the integrated browser is signed out and
+`gh` is unavailable. The content is prepared locally but is not published. Push,
+PR creation/review, all three team reviews and one teammate's independent
+setup/run reproduction remain outstanding. Do not close #20 until those criteria
+have actual evidence.

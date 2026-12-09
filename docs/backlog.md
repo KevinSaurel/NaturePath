@@ -1,8 +1,11 @@
-# Backlog inicial
+# Initial backlog (archived)
 
-> Actualizado: el plan vigente está en [MVP implementation roadmap](roadmap.md),
-> revisado con los labs, la rúbrica y la disponibilidad de todos los componentes.
-> La lista siguiente conserva el planteamiento inicial.
+> This is the original proposal-derived checklist, retained as a historical
+> record. Its unchecked boxes are not current issue status and must not be used
+> to infer unfinished work. Current planning and dependencies live in GitHub
+> [Issues](https://github.com/KevinSaurel/NaturePath/issues) and the
+> [Project board](https://github.com/users/KevinSaurel/projects/2). See the
+> [requirements traceability](requirements.md) for implementation and evidence.
 
 Plan extraído del apartado 11 del challenge. Reparto entre integrantes pendiente.
 
