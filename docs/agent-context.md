@@ -1,6 +1,18 @@
 # Current agent handoff context
 
-Last updated: 6 December 2026 (UTC).
+Last updated: 9 December 2026 (UTC).
+
+## Issue #16 environmental fallback — 9 December 2026 (UTC)
+
+Branch `feat/np-16-open-meteo-fallback` starts at main `a3d4a6b`, including
+merged NP-23. GitHub now shows #29 closed, superseding the earlier handoff.
+Issue #16 is open, assigned to hugoArenaza-deusto, with no comments or formal
+blocking links. Project KevinSaurel/2 lists In Progress, P1 and Sprint 3,
+matching the official milestone. The guide references closed #8, #10 and #11.
+Open #15 and #18 consume the [weather contract and evidence](weather.md).
+The API uses an on-demand cache with explicit station coordinates. Review with
+the backoffice developer and the documented physical Pi demonstration remain
+pending. The automated examples use simulation and a fixture provider.
 
 ## Issue #29 physical validation — 6 December 2026 (UTC)
 

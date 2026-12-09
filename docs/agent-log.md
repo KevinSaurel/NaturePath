@@ -567,3 +567,31 @@ At the pre-commit check, #29 was open with no comments, assigned to
 hugoArenaza-deusto, with Todo, P0 and Sprint 3 in Project KevinSaurel/2.
 Blockers #9, #10 and #12 were closed and Done. Next team action is PR review
 with the evidence linked. Keep #29 open through review and merge.
+
+## 2026-12-09 UTC — Codex — NP-16 environmental fallback
+
+Commit subject: `feat(weather): add per-field Open-Meteo environmental fallback (Refs #16)`
+
+Branched from updated main at `a3d4a6b`. Live issue and Project reads before
+work and commit showed #16 open, In Progress, P1, Sprint 3, assigned to
+hugoArenaza-deusto, without comments or formal dependency links. The guide
+references acquisition, persistence and dashboard work already merged.
+
+The new weather module and v1 environment route resolve temperature and RH
+independently. The API owns the on-demand, bounded-retry cache so a provider
+timeout cannot block acquisition or button feedback. Coordinates require
+operator configuration. Hardware and sample normalization preserve a usable
+DHT sibling on partial returns and retain the invalid quality and error.
+Dashboard HTML/JS reports source, time and failure. The station guide, weather
+guide, simulated response examples and agent context document the handoff.
+
+Baseline passed 108/108 tests with loopback enabled (the sandbox initially
+denied the process test socket). The final suite passed 113/113, including
+the new weather regressions and dashboard shell assertions. A public example
+query for Bilbao returned the expected Open-Meteo fields, UTC Unix timestamp
+and units. Fixture API responses were captured using Flask and temporary SQLite.
+Node syntax and staged whitespace checks passed.
+
+Physical Raspberry Pi demonstration, confirmed station coordinates, backoffice
+review and PR review remain pending. Follow the controlled DHT failure procedure
+in docs/weather.md and use the documented contract for #15 and #18.

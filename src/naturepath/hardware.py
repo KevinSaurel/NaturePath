@@ -131,17 +131,21 @@ class Hardware:
             if self.dht is None:
                 self.dht = _new_dht()
             temperature, humidity = self.dht.temperature, self.dht.humidity
-            if temperature is None or humidity is None:
-                raise ValueError('DHT11 returned no measurement')
-            if not 0 <= temperature <= 50 or not 0 <= humidity <= 100:
-                raise ValueError('Ambient reading outside expected DHT11 range')
+            values = {'temperature_c': temperature, 'humidity_pct': humidity}
+            invalid = [key for key, limit in (('temperature_c', 50), ('humidity_pct', 100))
+                       if type(values[key]) not in (int, float) or not 0 <= values[key] <= limit]
+            if invalid:
+                error = 'Missing or out-of-range DHT11 field: ' + ', '.join(invalid)
+                if len(invalid) == 2:
+                    raise ValueError(error)
+                values[invalid[0]] = None
+                values.update(ok=False, partial=True, error=error)
         except Exception as exc:
             self.env_result = None
             self.env_error = str(exc)
             raise
         self.env_error = None
-        self.env_result = {'temperature_c': temperature, 'humidity_pct': humidity,
-                           'measured_at': time.time()}
+        self.env_result = {**values, 'measured_at': time.time()}
         return self.env_result
 
     def _button(self):

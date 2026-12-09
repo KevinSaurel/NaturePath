@@ -65,7 +65,8 @@ def sensor_sample(name, reading, now, interval):
         return result
     result['quality'] = 'invalid'
     try:
-        if reading['ok'] is not True:
+        partial = name == 'environment' and reading.get('partial') is True
+        if reading['ok'] is not True and not partial:
             raise ValueError(reading.get('error') or 'Sensor read failed')
         timestamp = reading['measured_at']
         if not finite(timestamp) or timestamp > now:
@@ -73,13 +74,18 @@ def sensor_sample(name, reading, now, interval):
         result.update(measured_at=utc(timestamp), age_s=now - timestamp,
                       cached=reading.get('cached') is True)
         for field in units:
-            value = reading[field]
+            value = reading.get(field) if name == 'environment' else reading[field]
             if field == 'pressed':
                 if type(value) is not bool:
                     raise ValueError('Invalid button state')
             elif not finite(value):
+                if name == 'environment':
+                    result['error'] = reading.get('error') or f'Invalid measurement: {field}'
+                    continue
                 raise ValueError(f'Invalid measurement: {field}')
             result['values'][field] = value
+        if result['error']:
+            return result
         if result['age_s'] > result['max_age_s']:
             result.update(quality='stale', error='Observation exceeded maximum age')
         else:

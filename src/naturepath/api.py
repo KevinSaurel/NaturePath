@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
+from .weather import WeatherCache, effective_environment
 from .storage import Database, cycles
 from .trail import CaptureError, capture_point, reset_trail, trail_points, trail_summary
 
@@ -43,9 +44,11 @@ def history_filters(args):
     return filters
 
 
-def create_app(database=None, clock=lambda: datetime.now(timezone.utc)):
+def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=None):
     app = Flask(__name__)
     db = database or Database.from_env()
+
+    weather = weather or WeatherCache(clock)
 
     def error(code, message, status):
         return jsonify(error=dict(code=code, message=message), mode=db.mode), status
@@ -80,7 +83,7 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc)):
     @app.before_request
     def validate_query():
         if request.endpoint in ('status', 'measurements', 'reading', 'points', 'summary',
-                                'capture', 'reset') and request.args:
+                                'capture', 'reset', 'environment') and request.args:
             return error('invalid_query', 'Only history accepts query parameters', 400)
 
     @app.get('/api/v1/status')
@@ -131,6 +134,13 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc)):
         if sensor not in sensors:
             return error('sensor_not_found', 'Sensor absent from latest sample', 404)
         return jsonify(**sample, sensor=sensor, reading=sensors[sensor])
+
+    @app.get('/api/v1/environment')
+    def environment():
+        cycle = latest()
+        if cycle is None:
+            return error('no_samples', 'No persisted samples', 404)
+        return jsonify(effective_environment(cycle['sample'], clock().timestamp(), weather))
 
     @app.get('/api/v1/history')
     def history():
