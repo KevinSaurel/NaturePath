@@ -1,0 +1,218 @@
+{
+  "sample": {
+    "schema_version": 1,
+    "node_id": "np17-loopback",
+    "timestamp": "2026-12-09T13:13:47.176497+00:00",
+    "mode": "simulation",
+    "sensors": {
+      "moisture": {
+        "values": {
+          "raw": 1593,
+          "millivolts": 1289
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-12-09T13:13:47.176491+00:00",
+        "age_s": 5.9604644775390625e-06,
+        "max_age_s": 0.5,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "water": {
+        "values": {
+          "raw": 3496,
+          "millivolts": 2821
+        },
+        "units": {
+          "raw": "count",
+          "millivolts": "mV"
+        },
+        "measured_at": "2026-12-09T13:13:47.176492+00:00",
+        "age_s": 5.245208740234375e-06,
+        "max_age_s": 0.5,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "environment": {
+        "values": {
+          "temperature_c": 22,
+          "humidity_pct": 55
+        },
+        "units": {
+          "temperature_c": "°C",
+          "humidity_pct": "%RH"
+        },
+        "measured_at": "2026-12-09T13:13:47.176488+00:00",
+        "age_s": 8.58306884765625e-06,
+        "max_age_s": 6,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "accelerometer": {
+        "values": {
+          "x_g": 0.0,
+          "y_g": 0,
+          "z_g": 1.0,
+          "tilt_deg": 0.0
+        },
+        "units": {
+          "x_g": "g",
+          "y_g": "g",
+          "z_g": "g",
+          "tilt_deg": "deg"
+        },
+        "measured_at": "2026-12-09T13:13:47.176492+00:00",
+        "age_s": 5.0067901611328125e-06,
+        "max_age_s": 0.5,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      },
+      "button": {
+        "values": {
+          "pressed": false
+        },
+        "units": {
+          "pressed": "boolean"
+        },
+        "measured_at": "2026-12-09T13:13:47.176493+00:00",
+        "age_s": 4.291534423828125e-06,
+        "max_age_s": 0.5,
+        "cached": false,
+        "valid": true,
+        "quality": "fresh",
+        "error": null
+      }
+    },
+    "level_reference": {
+      "status": "applied",
+      "capture_id": "synthetic-level",
+      "reference_g": [
+        0,
+        0,
+        1
+      ],
+      "error": null
+    },
+    "calibrated_tilt_deg": 0.0,
+    "sample_id": "5b89d9e43dbc4c8cb7de0463d9605684"
+  },
+  "classification": {
+    "schema_version": 1,
+    "algorithm_version": "ltci-v1.2",
+    "node_id": "np17-loopback",
+    "sample_timestamp": "2026-12-09T13:13:47.176497+00:00",
+    "evaluated_at": "2026-12-09T13:13:47.176565+00:00",
+    "valid_until": "2026-12-09T13:13:47.676491+00:00",
+    "mode": "simulation",
+    "calibration_profile": {
+      "created_at": "2020-01-01T00:00:00+00:00",
+      "sha256": "6cffc992e148a41d270ae52a660189ea84d42e11d118b3fdf33ac93280fae48b",
+      "mode": "simulation",
+      "level_capture_id": "synthetic-level"
+    },
+    "score": 1,
+    "state": "good",
+    "factors": {
+      "soil_moisture": {
+        "severity": 1,
+        "condition": "DAMP",
+        "raw": 1593,
+        "calibration_support": "interpolated"
+      },
+      "surface_water": {
+        "severity": 0,
+        "condition": "NOT_DETECTED",
+        "raw": 3496,
+        "calibration_support": "observed_band"
+      },
+      "inclination": {
+        "severity": 0,
+        "condition": "LOW",
+        "calibrated_tilt_deg": 0.0
+      }
+    },
+    "base_severity": 1,
+    "triggered_rules": [],
+    "reason_codes": [
+      "SOIL_MOISTURE_DAMP",
+      "SOIL_MOISTURE_INTERPOLATED",
+      "SURFACE_WATER_NOT_DETECTED",
+      "INCLINATION_LOW"
+    ],
+    "data_quality": {
+      "mandatory_valid": true,
+      "inputs": {
+        "soil_moisture": null,
+        "surface_water": null,
+        "inclination": null,
+        "temperature_c": null,
+        "humidity_pct": null
+      },
+      "limitations": [
+        "EXPERIMENTAL_ADC_DOMAINS",
+        "EXPERIMENTAL_INCLINATION_THRESHOLDS",
+        "NO_SAFETY_OR_ACCESSIBILITY_GUARANTEE"
+      ]
+    },
+    "ambient": {
+      "temperature_c": 22,
+      "humidity_pct": 55
+    },
+    "experimental": true,
+    "config": {
+      "inclination_thresholds_deg": [
+        4,
+        7,
+        10
+      ],
+      "acquisition_interval_s": 0.25,
+      "adc_domains_source": "configured",
+      "water_extrapolation_max_raw": null,
+      "requested_adc_profile_sha256": "6cffc992e148a41d270ae52a660189ea84d42e11d118b3fdf33ac93280fae48b",
+      "soil_bands_raw": [
+        [
+          800,
+          1000
+        ],
+        [
+          1600,
+          2000
+        ],
+        [
+          2500,
+          3000
+        ]
+      ],
+      "soil_domain_raw": [
+        800,
+        3000
+      ],
+      "water_bands_raw": [
+        [
+          250,
+          400
+        ],
+        [
+          3400,
+          3600
+        ]
+      ],
+      "water_domain_raw": [
+        250,
+        3600
+      ]
+    },
+    "sample_id": "5b89d9e43dbc4c8cb7de0463d9605684",
+    "classification_id": "5b89d9e43dbc4c8cb7de0463d9605684"
+  }
+}

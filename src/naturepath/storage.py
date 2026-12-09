@@ -111,7 +111,7 @@ def encode(obj):
     return json.dumps(obj, allow_nan=False, separators=(',', ':'))
 
 
-def persist(db, sample, classification, retention, *, now=None):
+def persist(db, sample, classification, retention, *, now=None, sample_id=None):
     metadata = dict(sample)
     mode = metadata.pop('mode')
     node = metadata.pop('node_id')
@@ -122,7 +122,8 @@ def persist(db, sample, classification, retention, *, now=None):
             or result.pop('sample_timestamp') != timestamp):
         raise ValueError('Sample, classification and database provenance must agree')
     state = result.pop('state')
-    sample_id = uuid4().hex
+    if sample_id is None:
+        sample_id = uuid4().hex
     with connection(db, write=True) as conn:
         conn.execute('INSERT INTO samples(id,node_id,timestamp,observed,metadata) VALUES(?,?,?,?,?)',
                      (sample_id, node, timestamp, datetime.fromisoformat(timestamp).timestamp(),

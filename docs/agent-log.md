@@ -613,3 +613,53 @@ on the operator's Pi run. Physical network loss remains untested. At commit
 time #16 was open with no comments or formal dependency links, assigned to
 hugoArenaza-deusto, In Progress, P1 and Sprint 3. Backoffice and PR review
 remain pending.
+
+## 2026-12-09 UTC — Codex — NP-17 optional MQTT publishing
+
+Commit subject: `feat(mqtt): publish optional live station cycles (Refs #17)`
+
+Started from current main at `9a55d7c` (merged NP-16). GitHub and Project
+KevinSaurel/2 showed #17 open, assigned to hugoArenaza-deusto, with no comments,
+In Progress, P1 and official Sprint 3. Its formal blocker #8 was closed and
+there were no downstream blocking links. Rechecked before commit.
+
+The optional Paho extra and the collector's MQTT worker publish a complete v1
+history-shaped cycle. The collector allocates the ID once and hands the cycle
+to the worker before SQLite. Existing storage callers can still request an
+automatically allocated ID. A single latest-cycle slot bounds pending work and
+the network thread owns serialization, socket access and reconnects. README,
+the storage and MQTT guides and the agent context document configuration,
+delivery limits and the independent subscriber.
+
+Baseline passed 113 tests. All 117 passed after implementation, including four
+MQTT regressions, with Mosquitto 2.0.18 and Paho 2.2.0. The independent
+mosquitto_sub process received simulated cycles while Flask was down and
+persistence was failing. Writes continued during broker downtime, and the
+reconnected publisher's cycle matched the SQLite record. A separate cold-start
+run captured a QoS 2 message after an initial connection refusal. The formatted
+capture is in docs/evidence/np-17/subscriber-cycle.json. Checked the capture's
+IDs and simulation mode, documentation links, optional package metadata and
+staged whitespace. This host used a temporary loopback broker.
+
+Physical Raspberry Pi acquisition and visitor feedback during broker and storage
+failures await the documented Pi procedure. PR review remains pending. Delivery
+is best effort and offline cycles may be skipped.
+
+## 2026-12-09 UTC — Codex — NP-17 Raspberry Pi validation
+
+Commit subject: `docs(mqtt): record Raspberry Pi telemetry validation (Refs #17)`
+
+Added the [operator's Pi observations](evidence/np-17/README.md) and updated
+the MQTT guide and current handoff to supersede the earlier pending status.
+The operator confirmed 117/117 tests passed on the Pi and the subscriber
+received telemetry from real sensors every five seconds with Flask stopped.
+Sample and classification IDs were consistent. Physical visitor feedback
+continued during broker failure. Restarting Mosquitto restored MQTT automatically
+while the collector kept running. MQTT and visitor feedback also continued
+during a controlled SQLite persistence failure.
+
+Codex checked local documentation links, anchors and staged whitespace. The
+test count and hardware outcomes come from the operator's run. The existing
+subscriber JSON remains evidence of the separate simulation. At commit time
+#17 was open, assigned to hugoArenaza-deusto, with no comments, In Progress,
+P1 and Sprint 3. Its blocker #8 was closed. Independent PR review is pending.
