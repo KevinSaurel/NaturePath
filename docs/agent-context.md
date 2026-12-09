@@ -10,9 +10,11 @@ Issue #16 is open, assigned to hugoArenaza-deusto, with no comments or formal
 blocking links. Project KevinSaurel/2 lists In Progress, P1 and Sprint 3,
 matching the official milestone. The guide references closed #8, #10 and #11.
 Open #15 and #18 consume the [weather contract and evidence](weather.md).
-The API uses an on-demand cache with explicit station coordinates. Review with
-the backoffice developer and the documented physical Pi demonstration remain
-pending. The automated examples use simulation and a fixture provider.
+The API uses an on-demand cache with explicit station coordinates. The operator
+confirmed DHT11 fallback and recovery on the Pi, continued acquisition and
+physical visitor feedback, and 113 passing tests on 9 December. See the
+[Pi validation report](evidence/np-16/README.md). Network failure has automated
+coverage only. Backoffice and PR review remain pending.
 
 ## Issue #29 physical validation — 6 December 2026 (UTC)
 

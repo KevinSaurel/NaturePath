@@ -55,7 +55,14 @@ the scenarios with `.venv/bin/python -m unittest discover -s tests -p test_weath
 The dashboard labels estimates with an explicit warning and credits the
 [Open-Meteo current weather service](https://open-meteo.com/en/docs#current).
 
-## Raspberry Pi demonstration (pending)
+## Raspberry Pi validation
+
+On 9 December 2026 the operator confirmed fallback and recovery during a controlled
+DHT11 failure. The [Pi validation report](evidence/np-16/README.md) records both
+sources and their values, continuity of visitor feedback, and the 113-test result.
+The network outage scenario in step 4 has automated coverage only.
+
+### Repeating the demonstration
 
 1. Stop other hardware collectors. In two shells, use the station environment,
    export `PYTHONPATH=src`, `NATUREPATH_MODE=hardware` and the same new evidence

@@ -595,3 +595,21 @@ Node syntax and staged whitespace checks passed.
 Physical Raspberry Pi demonstration, confirmed station coordinates, backoffice
 review and PR review remain pending. Follow the controlled DHT failure procedure
 in docs/weather.md and use the documented contract for #15 and #18.
+
+## 2026-12-09 UTC — Codex — NP-16 Raspberry Pi validation
+
+Commit subject: `docs(weather): record Raspberry Pi fallback validation (Refs #16)`
+
+The operator's Pi run supersedes the pending DHT11 demonstration in the
+previous entry. Added the [validation report](evidence/np-16/README.md) and
+updated the weather guide and current handoff. The operator reported 113/113
+tests passing on the Pi, Open-Meteo fallback at 11.90 °C and 62% RH, and
+recovery to local readings of 22.30 °C and 39% RH. Acquisition and physical
+visitor feedback continued during the injected sensor failure.
+
+Codex checked local documentation links, the existing timeout and network
+failure regression, and staged whitespace. This documentation update relies
+on the operator's Pi run. Physical network loss remains untested. At commit
+time #16 was open with no comments or formal dependency links, assigned to
+hugoArenaza-deusto, In Progress, P1 and Sprint 3. Backoffice and PR review
+remain pending.
