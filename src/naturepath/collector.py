@@ -2,17 +2,23 @@
 import logging
 import sqlite3
 from pathlib import Path
+from uuid import uuid4
 
 from .acquisition import acquisition_parser, check_config, run
 from .classification import AdcDomains
+from .mqtt import mqtt_output
 from .trail import trail_summary
 from .storage import Database, Retention, persist
 
 
-def cycle_writer(database, retention):
+def cycle_writer(database, retention, publish=None):
     def save(sample, result):
+        sample_id = uuid4().hex
+        if publish is not None:
+            publish(dict(sample=dict(sample, sample_id=sample_id),
+                         classification=dict(result, sample_id=sample_id, classification_id=sample_id)))
         try:
-            persist(database, sample, result, retention)
+            persist(database, sample, result, retention, sample_id=sample_id)
         except (sqlite3.Error, OSError, ValueError) as exc:
             logging.error('Cycle %s persistence failed: %s', sample['timestamp'], exc)
     return save
@@ -42,9 +48,13 @@ def main(argv=None):
     if args.profile is None:
         args.profile = Path('docs/examples/simulation-profile.json' if args.simulate
                             else 'docs/evidence/np-07/profile.json')
-    return run(args, None, save=cycle_writer(database, retention),
-               recorded_summary=(lambda: trail_summary(database)) if args.feedback == 'demo' else None,
-               adc_domains=SIMULATION_DOMAINS if args.simulate else None)
+    try:
+        with mqtt_output() as publish:
+            return run(args, None, save=cycle_writer(database, retention, publish),
+                       recorded_summary=(lambda: trail_summary(database)) if args.feedback == 'demo' else None,
+                       adc_domains=SIMULATION_DOMAINS if args.simulate else None)
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == '__main__':

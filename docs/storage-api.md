@@ -46,6 +46,10 @@ classification. Recorded feedback uses the trail summary described below.
 The acquisition JSONL CLI and calibration workbench keep their own entry points.
 Run one station collector. The hardware lease excludes a second GPIO owner.
 
+When [MQTT publishing](mqtt.md) is enabled, the collector assigns the cycle UUID
+before handing the cycle to the publisher and writing it to SQLite. A subscriber
+can therefore receive a cycle even when a write fails.
+
 SQLite schema version 3 extends the four NP-10 tables.
 
 | Table | Identity and data |

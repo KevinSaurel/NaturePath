@@ -26,6 +26,7 @@ The diagnostic does not read sensors or activate outputs. Detecting Python modul
 does not validate the wiring. The separate calibration workbench acquires hardware only after an explicit start.
 Run the persistent collector and the station API as independent processes.
 The [station guide](docs/storage-api.md) includes simulation setup, LAN access, curl examples and restart checks.
+The [MQTT guide](docs/mqtt.md) covers optional live telemetry and a standalone subscriber.
 See the [five-point demonstration workflow](docs/storage-api.md#demonstration-workflow)
 and the [NP-23 Raspberry Pi validation report](docs/evidence/np-23/README.md).
 
