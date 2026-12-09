@@ -644,3 +644,22 @@ staged whitespace. This host used a temporary loopback broker.
 Physical Raspberry Pi acquisition and visitor feedback during broker and storage
 failures await the documented Pi procedure. PR review remains pending. Delivery
 is best effort and offline cycles may be skipped.
+
+## 2026-12-09 UTC — Codex — NP-17 Raspberry Pi validation
+
+Commit subject: `docs(mqtt): record Raspberry Pi telemetry validation (Refs #17)`
+
+Added the [operator's Pi observations](evidence/np-17/README.md) and updated
+the MQTT guide and current handoff to supersede the earlier pending status.
+The operator confirmed 117/117 tests passed on the Pi and the subscriber
+received telemetry from real sensors every five seconds with Flask stopped.
+Sample and classification IDs were consistent. Physical visitor feedback
+continued during broker failure. Restarting Mosquitto restored MQTT automatically
+while the collector kept running. MQTT and visitor feedback also continued
+during a controlled SQLite persistence failure.
+
+Codex checked local documentation links, anchors and staged whitespace. The
+test count and hardware outcomes come from the operator's run. The existing
+subscriber JSON remains evidence of the separate simulation. At commit time
+#17 was open, assigned to hugoArenaza-deusto, with no comments, In Progress,
+P1 and Sprint 3. Its blocker #8 was closed. Independent PR review is pending.

@@ -10,8 +10,11 @@ Issue #17 is open with no comments, assigned to hugoArenaza-deusto. Its formal
 blocker #8 is closed. Project KevinSaurel/2 lists In Progress, P1, Sprint 3,
 matching the official milestone. The collector now offers opt-in, best-effort
 MQTT cycles using the same UUID as SQLite history. The [MQTT guide](mqtt.md)
-records the local broker demonstration and Raspberry Pi procedure. Physical
-visitor feedback during outages and independent PR review remain pending.
+records the local broker demonstration and Raspberry Pi procedure. On 9 December
+the operator confirmed all 117 tests passed on the Pi, live telemetry with Flask
+stopped, automatic broker reconnection and physical visitor feedback during
+broker and persistence failures. See the [Pi validation report](evidence/np-17/README.md).
+Independent PR review remains pending.
 
 ## Issue #16 environmental fallback — 9 December 2026 (UTC)
 
