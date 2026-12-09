@@ -1,0 +1,102 @@
+{
+  "local": {
+    "local_error": null,
+    "local_quality": "fresh",
+    "measurements": {
+      "humidity_pct": {
+        "fallback": false,
+        "fresh": true,
+        "observed_at": "2027-01-15T08:00:00+00:00",
+        "source": "local",
+        "unit": "%RH",
+        "value": 55
+      },
+      "temperature_c": {
+        "fallback": false,
+        "fresh": true,
+        "observed_at": "2027-01-15T08:00:00+00:00",
+        "source": "local",
+        "unit": "°C",
+        "value": 22
+      }
+    },
+    "mode": "simulation",
+    "sample_id": "66b6caee136e48d6aa4cdf0a0eadd4ec",
+    "weather_status": "not_needed"
+  },
+  "partial": {
+    "local_error": "Invalid measurement: humidity_pct",
+    "local_quality": "invalid",
+    "measurements": {
+      "humidity_pct": {
+        "fallback": true,
+        "fresh": true,
+        "observed_at": "2027-01-15T08:00:00+00:00",
+        "source": "open_meteo",
+        "unit": "%RH",
+        "value": 80
+      },
+      "temperature_c": {
+        "fallback": false,
+        "fresh": true,
+        "observed_at": "2027-01-15T08:00:01+00:00",
+        "source": "local",
+        "unit": "°C",
+        "value": 22
+      }
+    },
+    "mode": "simulation",
+    "sample_id": "1c97149968e44add9187785aedbc17e9",
+    "weather_status": "available"
+  },
+  "expired_and_offline": {
+    "local_error": "Invalid measurement: humidity_pct",
+    "local_quality": "invalid",
+    "measurements": {
+      "humidity_pct": {
+        "fallback": false,
+        "fresh": false,
+        "observed_at": null,
+        "source": "unavailable",
+        "unit": "%RH",
+        "value": null
+      },
+      "temperature_c": {
+        "fallback": false,
+        "fresh": false,
+        "observed_at": null,
+        "source": "unavailable",
+        "unit": "°C",
+        "value": null
+      }
+    },
+    "mode": "simulation",
+    "sample_id": "1c97149968e44add9187785aedbc17e9",
+    "weather_status": "failed"
+  },
+  "recovered": {
+    "local_error": null,
+    "local_quality": "fresh",
+    "measurements": {
+      "humidity_pct": {
+        "fallback": false,
+        "fresh": true,
+        "observed_at": "2027-01-15T08:15:01+00:00",
+        "source": "local",
+        "unit": "%RH",
+        "value": 55
+      },
+      "temperature_c": {
+        "fallback": false,
+        "fresh": true,
+        "observed_at": "2027-01-15T08:15:01+00:00",
+        "source": "local",
+        "unit": "°C",
+        "value": 22
+      }
+    },
+    "mode": "simulation",
+    "sample_id": "90e5aa405f0945d8b41dcfd3637dd5b0",
+    "weather_status": "not_needed"
+  }
+}

@@ -120,12 +120,13 @@
       <ul id="history-issues" class="issue-list" hidden></ul>
     </section>
 
-    <section class="extension-grid" aria-label="Future monitoring panels">
+    <section class="extension-grid" aria-label="Station context">
       <article class="panel extension-panel" data-panel="weather">
-        <p class="eyebrow">WEATHER CONTEXT</p>
-        <h2>Weather</h2>
-        <span class="state-badge unavailable">UNAVAILABLE</span>
-        <p>Weather context will appear here when the weather provider is connected.</p>
+        <h2>Ambient conditions</h2>
+        <p id="environment-status" role="status">Waiting for station data…</p>
+        <p id="environment-temperature"></p>
+        <p id="environment-humidity"></p>
+        <a href="https://open-meteo.com/">Weather estimates by Open-Meteo</a>
       </article>
       <article class="panel extension-panel" data-panel="analytics">
         <p class="eyebrow">RECENT STATISTICS</p>

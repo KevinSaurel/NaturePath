@@ -425,6 +425,33 @@
     renderHistory();
   }
 
+  function renderEnvironment(result) {
+    const data = result.status === 'fulfilled' ? result.value : null;
+    const messages = [];
+    if (!data) messages.push('Ambient conditions unavailable.');
+    else {
+      if (data.weather_status !== 'not_needed') {
+        messages.push(`Local DHT11 data incomplete or expired (${data.local_error || data.local_quality}).`);
+        if (Object.values(data.measurements).some(field => field.fallback)) {
+          messages.push('Warning: estimated weather replaces missing local data.');
+        } else {
+          messages.push(`Weather fallback: ${formatState(data.weather_status)}.`);
+        }
+      } else messages.push('Local sensor readings are fresh.');
+    }
+    setText('environment-status', messages.join(' '));
+    for (const [field, label, id] of [
+      ['temperature_c', 'Temperature', 'environment-temperature'],
+      ['humidity_pct', 'Humidity', 'environment-humidity'],
+    ]) {
+      const reading = data?.measurements[field];
+      const detail = reading?.fresh
+        ? `${formatValue(reading.value)} ${reading.unit} · ${reading.fallback ? 'Open-Meteo estimate' : 'Local sensor'} · ${formatTime(reading.observed_at)}`
+        : 'Unavailable';
+      setText(id, `${label}: ${detail}`);
+    }
+  }
+
   async function refresh() {
     if (refreshInFlight) return;
     refreshInFlight = true;
@@ -432,13 +459,15 @@
       getJson('/status'),
       getJson('/measurements'),
       getJson('/history?limit=100'),
+      getJson('/environment'),
     ]);
     refreshInFlight = false;
 
     const errors = results.filter((result) => result.status === 'rejected');
     const operationalErrors = errors.filter((result) => !isNoSamples(result.reason));
     const successes = results.filter((result) => result.status === 'fulfilled');
-    const [statusResult, measurementsResult, historyResult] = results;
+    const [statusResult, measurementsResult, historyResult, environmentResult] = results;
+    renderEnvironment(environmentResult);
     state.noSamples = false;
 
     if (statusResult.status === 'fulfilled') state.status = statusResult.value;

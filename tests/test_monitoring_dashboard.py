@@ -25,6 +25,7 @@ class MonitoringDashboardTests(unittest.TestCase):
         self.assertIn('monitoring.js', page)
         self.assertIn('Latest 100 cycles', page)
         self.assertIn('data-panel="weather"', page)
+        self.assertIn('Weather estimates by Open-Meteo', page)
         self.assertNotIn('calibration.js', page)
         response.close()
 
@@ -34,6 +35,8 @@ class MonitoringDashboardTests(unittest.TestCase):
         self.assertIn("getJson('/history?limit=100')", source)
         self.assertIn('Current data expired; showing the last known classification.', source)
         self.assertIn('Network error: the station API cannot be reached.', source)
+        self.assertIn("getJson('/environment')", source)
+        self.assertIn('Warning: estimated weather replaces missing local data.', source)
         script.close()
 
         stylesheet = self.client.get('/static/monitoring.css')

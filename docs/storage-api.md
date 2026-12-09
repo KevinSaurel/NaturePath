@@ -101,6 +101,7 @@ the database mode. Historical quality fields describe acquisition time.
 |---|---|
 | `/status` | `{mode,state,score,stale,current,last_known}`. A valid LTCI result is current through its inclusive `valid_until` deadline. An unavailable result has null score and `valid_until`. Its reasons remain in `current` with `stale=false` through two acquisition intervals after `sample_timestamp`, using the interval stored in that result. Once the applicable limit passes, state is `unavailable`, score and current are null, stale is true and last_known contains the full original result, including its IDs, timestamps and original `valid_until`. |
 | `/measurements` | Latest acquisition v1 sample plus `sample_id`. Every sensor has its stored record and `stale_now`, evaluated at request time. Inspect `valid`, `quality` and `stale_now` together. Missing/invalid readings preserve their fields, nulls and errors. |
+| `/environment` | Effective temperature and humidity with per-field source, age status, fallback flag and UTC observation time. See the [NP-16 contract](weather.md). |
 | `/measurements/{sensor}` | Same sample metadata, with `sensor` and `reading` in place of `sensors`. Names include moisture, water, environment, accelerometer and button. Lookup uses only the newest sample. |
 | `/history` | `{mode,cycles:[{sample,classification},…]}`. Original records ordered by sample time descending, then ID descending. No live freshness decoration. An empty selection returns 200 with an empty list. |
 
