@@ -1,35 +1,48 @@
-# Requisitos del MVP
+# MVP requirements and academic scope
 
-Fuente: `challengeIoT_groupXX-1.pdf`, apartados 1.3, 5, 7 y 11.1.
+The academic baseline comes from sections 1.3, 5, 7 and 11.1 of the
+[original proposal](challengeIoT_groupXX-1.pdf); [challenge.md](challenge.md)
+is its searchable text. The table below distinguishes implementation from
+evidence. Operator-reported Raspberry Pi results are linked to their reports and
+are not represented as an independent reproduction by the documentation author.
 
-## Obligatorio
+## Proposal traceability
 
-| ID | Requisito | Comprobación pendiente |
+| ID | Proposal requirement | Current implementation and evidence |
 | --- | --- | --- |
-| R1 | Leer humedad del suelo con Raspberry Pi 5 y Grove | Lecturas reales en varios niveles de humedad |
-| R2 | Calcular índice experimental `good`, `caution`, `poor` | Ensayos y umbrales calibrados y documentados |
-| R3 | LCD, LED y buzzer comunican la condición | Demostración física; confirmar tipo de LED |
-| R4 | Botón permite solicitar información | Pulsación muestra información; definir señal acústica |
-| R5 | HTTP/REST devuelve mediciones reales en JSON | Consultas a la Raspberry y comparación con lectura |
-| R6 | Dashboard muestra mediciones y estado actual | Verificación con cambios de humedad |
-| R7 | Gestionar datos inválidos o ausentes | Sensor desconectado produce `unavailable`, nunca `good` |
-| R8 | Demostrar el circuito completo | Sensor → cálculo → indicadores → API/dashboard |
-| R9 | Persistencia e histórico SQLite | Consultar lecturas anteriores tras reiniciar |
+| R1 | Read soil moisture with Raspberry Pi 5 and Grove | Real soil captures are archived in [NP-07](calibration-results-2026-11-29.md); raw ADC values are preserved. Calibration remains experimental. |
+| R2 | Calculate an experimental `good`, `caution`, `poor` index | LTCI v1.2 is implemented with explicit `unavailable`, reasons, quality and freshness. See the [classifier contract](trail-condition-index.md). It is not a safety or accessibility guarantee. |
+| R3 | LCD, LED and buzzer communicate the condition | Physical visitor feedback was operator-confirmed on the Pi. See [NP-23](evidence/np-23/README.md), including the LCD backlight limitation. |
+| R4 | Button requests information | Debounced button consultation and bounded outputs were operator-confirmed in [NP-23](evidence/np-23/README.md). |
+| R5 | HTTP/REST returns measurements as JSON | Versioned Flask routes and SQLite persistence were exercised on the Pi; see [NP-10](evidence/np-10/README.md) and the [REST contract](storage-api.md#json-contract). An OpenAPI specification is not included; see [#15](https://github.com/KevinSaurel/NaturePath/issues/15). |
+| R6 | Dashboard shows measurements and current condition | The read-only monitoring dashboard is implemented and has automated/browser checks. Independent physical sensor-to-browser reproduction is not recorded here. |
+| R7 | Handle invalid or absent data | Quality, freshness, explicit unavailable states and failure recovery are implemented and covered by tests. The classifier rejects the observed soil zero with the probe in air; see [LTCI limits](trail-condition-index.md#data-quality-and-interpretation-limits). |
+| R8 | Demonstrate sensing, calculation, indicators and API/dashboard | Operator-confirmed Pi evidence exists for acquisition, API, visitor feedback, weather recovery and MQTT in separate reports. Do not treat those reports as a new independent full-release reproduction. |
+| R9 | Persist and query SQLite history across restart | Persistence, API restart and history checks were operator-confirmed in [NP-10](evidence/np-10/README.md); the recorded trail evidence also covers capture persistence/reset in [NP-23](evidence/np-23/README.md). |
 
-Los umbrales se determinan experimentalmente: no asumir porcentajes a partir del ADC
-ni fijar valores arbitrarios como si estuvieran calibrados. Registrar unidad y valor bruto.
+The project preserves raw values and units. ADC counts are not volumetric soil
+water percentages. Thresholds remain experimental and specific to the captured
+setup; the complete provenance and uncertainty discussion is in the
+[calibration report](calibration-results-2026-11-29.md).
 
-## Ampliaciones
+## Extensions and current boundaries
 
-Agua acumulada, temperatura/humedad ambiental, acelerómetro y API meteorológica se
-integrarán según disponibilidad y tiempo. Los endpoints opcionales deben comunicar
-su ausencia explícitamente. Falta definir su esquema y códigos HTTP.
+Water, ambient temperature/humidity, inclination, Open-Meteo context and optional
+local MQTT were added to the single-station implementation. MQTT is best-effort;
+weather fallback does not replace the original sensor history or alter LTCI.
+LoRaWAN, cloud infrastructure, solar power, distributed stations and learned
+anomaly detection are outside the current implementation.
 
-LoRaWAN, MQTT distribuido, paneles solares, múltiples nodos, Grafana y despliegue
-urbano forman parte de la evolución y no condicionan el MVP.
+The five-point trail is a sequential single-station demonstration with
+illustrative coordinates, not continuous route monitoring. Its map/capture
+backoffice is tracked separately in [issue #21](https://github.com/KevinSaurel/NaturePath/issues/21).
+No `systemd` service unit is committed. The documentation index records these
+operational and API gaps.
 
-## Privacidad y evaluación
+## Privacy and evaluation
 
-Sin cámaras, micrófonos ni seguimiento de personas. Validación propuesta con 10–15
-participantes: al menos 80 % interpreta los indicadores y 70 % da valoración positiva.
-El índice orienta sobre condiciones ambientales y no garantiza accesibilidad o seguridad.
+The design uses no cameras, microphones or personal tracking. The proposal's
+suggested 10-15-person comprehension/usefulness study and its 80% interpretation
+and 70% positive-feedback targets have no results archived in this repository;
+do not report them as met. The index offers environmental guidance only and
+cannot guarantee trail safety or accessibility.

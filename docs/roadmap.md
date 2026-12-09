@@ -13,18 +13,17 @@ be reread before each task and commit; this document is not a live board mirror.
 | Sprint 3 | 3–11 December 2026 | Complete MVP, documentation and tagged submission ([#22](https://github.com/KevinSaurel/NaturePath/issues/22)) |
 
 Issue #22 records a 15-minute live demonstration during the week of 14 December.
-These dates are verified against GitHub's current plan, not independently against
-an additional assessment brief. The earlier four technical stages below are
-**implementation increments**, not the three official sprints.
+These dates were read from GitHub and are not independently verified against an
+additional assessment brief. The four technical stages below are implementation
+increments, not official sprints.
 
-The calibration workbench and capture deletion are implemented. Real accelerometer,
-ambient and water readings and user-observed output checks were obtained on
-19 November; soil response, button press transition and real calibration still
-need the evidence described in [agent-context.md](agent-context.md).
-
-Planning baseline: 12 November 2026, reconciled with GitHub on 26 November.
-Build the complete MVP first; extend it according to the current issue priorities.
-This roadmap supersedes the initial task list in [backlog.md](backlog.md).
+> **Historical planning document:** baseline 12 November 2026, last reconciled
+> with GitHub on 26 November. The planned steps and open questions below are not
+> a live status mirror and some were superseded by later implementation/evidence.
+> Use [GitHub Issues](https://github.com/KevinSaurel/NaturePath/issues) and the
+> [Project board](https://github.com/users/KevinSaurel/projects/2) for current
+> priorities and status. See the [release documentation index](index.md) for
+> current contracts and evidence.
 
 ## Outcome and scope
 
@@ -37,13 +36,12 @@ The product must help people decide whether to spend time outdoors without
 requiring a smartphone. The dashboard supports monitoring and maintenance; the
 physical indicator is the main visitor interface.
 
-The team reports that all sensors and actuators are available. Plan to integrate
-soil moisture, water detection, ambient temperature/humidity and an accelerometer,
-plus the white-on-blue LCD v2.0, LED bar v2.1, buzzer v1.2 and Red LED Button
-v1.0. All eight reported module names/revisions are now recorded in
-[hardware.md](hardware.md). Connections and inferred chip identities still need
-verification before fixing driver configuration. Availability does not mean the
-modules have been connected, calibrated or tested.
+The team reported the sensors and actuators listed in [hardware.md](hardware.md).
+The current implementation integrates soil moisture, water, ambient temperature/
+humidity and inclination with the LCD, LED bar, buzzer and button. Operator-
+reported Pi tests and the remaining uncertainties are linked from the
+[evidence index](index.md#evidence-and-limitations). Availability or a configured
+port map alone does not establish a component revision or independent wiring audit.
 
 The submitted proposal's minimum acceptance criteria remain the baseline. Water,
 ambient sensing and inclination extend the original moisture-first MVP using the
@@ -53,19 +51,19 @@ extensions. Local MQTT is now explicitly planned as P1 Sprint 3 work in
 [#17](https://github.com/KevinSaurel/NaturePath/issues/17), after the core vertical
 slice. This corrects its earlier blanket classification as an unplanned extension.
 
-## What has actually been verified
+## Verified implementation and evidence
 
-- Repository scaffold, proposal and initial calibration workbench are on GitHub;
-  later local fixes/deletion are separate commits. Check live refs for publication.
-- Raspberry Pi 5, Python 3.13.5 and the existing `~/grove_env` are available.
-- The Lab 4 `check_setup.py` passes: Grove imports, the Pi 5 GPIO backend is
-  available, the HAT answers at `0x08`, and the installed ADC default matches it.
-- Open-Meteo returns HTTP 200 without authentication for Bilbao coordinates,
-  including current conditions and hourly precipitation/probability fields.
-- Initial real reads and user-observed outputs are recorded in agent context.
-  GitHub issue #6 is closed; the local record still lacks a button press transition
-  and soil wet/dry response. Keep that evidence gap explicit; do not infer physical
-  behaviour solely from the issue being marked Done.
+- The project targets Raspberry Pi 5 and Python 3.11+; the operator-reported Pi
+   environment is Python 3.13.5 with the existing `~/grove_env`.
+- Initial HAT ADC setup at `0x08` and the Grove backend check were reported as
+   passing. See [hardware setup](hardware.md).
+- Real calibration data and its uncertainty are archived in the
+   [NP-07 report](calibration-results-2026-11-29.md).
+- Operator-reported Pi verification covers persistence/API (#10), visitor
+   feedback and recorded trail (#23), weather fallback (#16), and MQTT (#17).
+   Each report distinguishes actual observations from automated or simulated checks.
+- The full evidence map and remaining reproduction/review gaps are in the
+   [documentation index](index.md#evidence-and-limitations).
 
 ## Alignment with the labs
 
@@ -88,15 +86,14 @@ API also needs metadata such as node ID, UTC timestamps, units, classification
 reasons and sensor availability. An eventual publisher can flatten this richer
 record without changing the hardware layer.
 
-## Delivery order
+## Original delivery order (historical)
 
-The four increments group technical work; schedule and prioritise it using the
-three official GitHub milestones above. Current Sprint 2 work includes real
-calibration [#7](https://github.com/KevinSaurel/NaturePath/issues/7) and acquisition
-[#8](https://github.com/KevinSaurel/NaturePath/issues/8), then classification #9,
-persistence/API #10, dashboard #11 and visitor feedback #12 for review #13.
-The capture-deletion commit `5558231` supports #7 without completing its physical
-acceptance criteria. The initial workbench issue #4 is already closed.
+The four increments below preserve the implementation plan written before the
+current vertical slice existed. They are not active checklists or official
+sprints. Several items are now implemented and evidenced; use the live issue
+tracker for open work and the [requirements page](requirements.md) for the
+current evidence summary. The capture-deletion work supports #7 but does not
+by itself complete that issue's physical/reproducibility criteria.
 
 ### Increment 1 — Real sensing and the first complete software path
 
@@ -199,44 +196,14 @@ and demonstrates sensing → analysis → physical action → HTTP/history.
 **Human input needed:** physical scenarios, reboot/demo supervision and participant feedback.
 **Coding work:** deployment units, recovery behaviour, meaningful automated tests and documentation.
 
-## Weather: no token required for the proposed integration
+## Current human verification needs
 
-The Lab 5 example uses **Open-Meteo**, not OpenWeather or WeatherAPI. The challenge
-mentions **Euskalmet** as a possible open-data source; that is a different provider.
-Start with Open-Meteo for the academic MVP, matching the lab. Add Euskalmet later
-if local-data requirements justify the extra integration.
-
-Official references checked on 12 November 2026:
-
-- [Open-Meteo documentation](https://open-meteo.com/en/docs)
-- [Free API and pricing](https://open-meteo.com/en/pricing): non-commercial free API,
-  no account/API key required; confirm applicable limits before deployment.
-- [Data attribution](https://open-meteo.com/en/licence): credit Open-Meteo in the dashboard/report.
-
-A proposed starting schedule is local sampling every 5 seconds and weather fetching
-every 15 minutes (96 fetches/day for one location). Confirm each sensor's supported
-read rate before using this schedule. Do not call the weather service per sensor
-sample or browser request. Forecast data is context, not ground truth at the trail.
-
-## Tasks for the team before and during coding
-
-| Task | What to provide | Why it matters |
-| --- | --- | --- |
-| Inventory | Board labels/revisions supplied; confirm inferred sensor chips and actual driver compatibility | DHT timing on Pi 5 and MMA7660/LED bar driver selection |
-| Wiring | Module → labelled Grove port; BCM GPIO/channel and I2C address where known | Prevents driver and pin conflicts; lab ports are examples |
-| Mounting | How the accelerometer is fixed and its zero/reference angle | Makes inclination meaningful |
-| Calibration | Raw readings in dry/damp/wet soil, water absent/present and known angles | Enables defensible thresholds and transition tests |
-| Location | One monitored location and coordinates; confirm Bilbao defaults if suitable | Ensures the forecast represents the intended area |
-| Network/demo | Pi and laptop on a reachable LAN and a stable power supply | Allows HTTP demonstration and reboot tests |
-| UX validation | Check LCD messages, button response and LED/buzzer patterns with users | Validates the nature-first, inclusive value proposition |
-| Delivery | Follow the GitHub milestones (review 3 December; submission 11 December); confirm actual group number and final brief details in #22 | Aligns implementation, evidence and submission |
-
-No weather account, cloud subscription or extra hardware purchase is needed to
-start. The team performs physical wiring and observations; software work can begin
-with explicit interfaces and test fixtures while those inputs are collected.
-An initial three-person task split can follow hardware/calibration, rules/feedback,
-and API/storage/weather, with cross-review and joint integration. Agree owners at
-sprint planning rather than assuming roles from names.
+The operator-reported hardware evidence is not a substitute for the NP-20 team's
+independent setup/run reproduction and three member reviews. Record those checks
+against [issue #20](https://github.com/KevinSaurel/NaturePath/issues/20). Preserve
+the experimental calibration limits, confirm the final monitored coordinates,
+and perform the proposal's user comprehension study only if the team can run it
+and record real results. Do not infer completion from this historical plan.
 
 ## Architecture that supports later extensions
 

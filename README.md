@@ -1,96 +1,54 @@
 # NaturePath
 
-An IoT trail condition monitoring system designed to make access to nature more inclusive.
-IoT group project 2026–2027 · University of Deusto.
+NaturePath is an experimental Raspberry Pi 5 station for monitoring trail
+conditions. It combines Grove sensor readings, an explainable local condition
+index, SQLite history, a Flask dashboard/API and button-activated visitor
+feedback. Optional MQTT publishes station cycles to a local broker.
 
-**Team:** Hugo Arenaza, Kevin Saurel, and Ruben Alonso.
+The software and Raspberry Pi checks are implemented for the current release.
+Calibration remains experimental; the prototype does not certify trail safety,
+accessibility or sensor accuracy. Read the [known limitations](docs/index.md#evidence-and-limitations)
+before interpreting results.
 
-## Project status
+**Team:** Hugo Arenaza, Kevin Saurel and Ruben Alonso · University of Deusto,
+2026–2027.
 
-A local visual calibration workbench is implemented. The complete MVP is still in development.
-The proposal uses a Raspberry Pi 5, Grove sensors, Python, Flask, and SQLite.
-The experimental classification will report `good`, `caution`, or `poor`, with
-`unavailable` used when sensor data cannot be trusted or obtained.
-The index provides environmental guidance and does not guarantee trail safety or accessibility.
+## Run
 
-## Getting started on this Raspberry Pi
+On the prepared Raspberry Pi, `bash start-dev.sh` starts the local station and
+`bash start-demo.sh` starts the recorded five-point demonstration. Both launchers
+use the configured hardware profile and start the collector and API together.
+Review [hardware setup](docs/hardware.md) and the [station operation guide](docs/storage-api.md)
+before connecting or running hardware.
 
-```bash
-cd ~/NaturePath
-python3 scripts/check_environment.py
-# Existing lab environment with Flask and Grove installed:
-~/grove_env/bin/python scripts/check_environment.py
-```
+For software-only setup, simulation, configuration, REST examples, service
+ownership, restart checks and troubleshooting, follow the [documentation index](docs/index.md).
+The separate [calibration workbench](docs/calibration.md) is an operator tool,
+not the monitoring service.
 
-The diagnostic does not read sensors or activate outputs. Detecting Python modules
-does not validate the wiring. The separate calibration workbench acquires hardware only after an explicit start.
-Run the persistent collector and the station API as independent processes.
-The [station guide](docs/storage-api.md) includes simulation setup, LAN access, curl examples and restart checks.
-The [MQTT guide](docs/mqtt.md) covers optional live telemetry and a standalone subscriber.
-See the [five-point demonstration workflow](docs/storage-api.md#demonstration-workflow)
-and the [NP-23 Raspberry Pi validation report](docs/evidence/np-23/README.md).
+## Implementation
 
-To create a separate environment (requires network access):
+- `src/naturepath/`: hardware and acquisition, classification, feedback,
+  persistence, API, weather and MQTT modules.
+- `src/naturepath/templates/` and `static/`: monitoring and calibration interfaces.
+- `scripts/`: calibration launcher and environment diagnostic.
+- `tests/`: hardware-independent unit and process integration tests.
+- `docs/evidence/`: preserved calibration, test and Raspberry Pi evidence.
 
-```bash
-python3 -m venv --system-site-packages .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
+The monitoring API has a versioned REST contract. An OpenAPI document and the
+recorded-trail operator backoffice are tracked separately and are not claimed as
+implemented here. There is no committed `systemd` unit; the shell launchers manage
+the collector/API pair for development and demonstrations.
 
-Configure Grove separately following the [hardware guide](docs/hardware.md).
-Do not install the legacy `RPi.GPIO` package on the Pi 5.
-The shared `~/grove_env` environment does not need to be modified.
+## Project links
 
-## Visual calibration
+- [Documentation index](docs/index.md)
+- [GitHub Wiki (publication pending)](https://github.com/KevinSaurel/NaturePath/wiki)
+- [Wiki source pages](docs/wiki/Home.md)
+- [GitHub Project](https://github.com/users/KevinSaurel/projects/2)
+- [Issues and release planning](https://github.com/KevinSaurel/NaturePath/issues)
 
-The port map, setup and physical capture procedure are in the
-[calibration guide](docs/calibration.md). On the prepared Pi:
-
-```bash
-cd ~/NaturePath
-bash scripts/run_calibration.sh
-```
-
-Open `http://127.0.0.1:5050`. Acquisition starts only after clicking **Iniciar lecturas**.
-The page provides raw readings, labelled batches, reference profiles, CSV/JSON exports
-and bounded output tests. `--simulate` explicitly selects a separate demo without hardware.
-
-## Implementation roadmap
-
-See the [MVP roadmap](docs/roadmap.md) for lab alignment, sprint deliverables,
-team inputs, weather integration, and later extensions.
-
-## Repository structure
-
-- `docs/challengeIoT_groupXX-1.pdf`: original proposal, including figures.
-- `docs/challenge.md`: extracted text for reference and searching.
-- `docs/requirements.md`: scope and acceptance criteria.
-- `docs/architecture.md`: proposed modules and initial HTTP API contract.
-- `docs/backlog.md`: four planned sprints and their completion criteria.
-- `docs/hardware.md`: hardware inventory and pending checks.
-- `docs/git-setup.md`: Git connection, authentication, and initial setup issues.
-- `src/naturepath/`: station, acquisition, calibration, feedback, storage and API modules.
-- `scripts/`: environment diagnostic tools.
-- `tests/`: automated hardware-independent regression and integration tests.
-- `data/`: local databases, excluded from Git.
-
-## Agent handoff
-
-Agents must follow [AGENTS.md](AGENTS.md), read the [current context](docs/agent-context.md),
-and record every work commit in the [agent log](docs/agent-log.md).
-
-## Team workflow
-
-```bash
-git switch -c feat/task-name
-# Edit and check your changes
-git add path/to/file
-git commit -m "feat: describe change"
-git push -u origin feat/task-name
-```
-
-Open a pull request targeting `main` and ask another team member to review it.
-Keep credentials, virtual environments, and databases out of the repository.
-Clearly label simulated data so it cannot be mistaken for real measurements.
-Before starting a task, update your branch with `git pull --ff-only`.
+The Wiki sources are versioned in `docs/wiki/`; the Wiki itself still needs its
+first published page. Once published, it will be a concise release guide, while
+the linked repository documents remain the canonical technical references and
+evidence. The Project board is the planning source of truth.

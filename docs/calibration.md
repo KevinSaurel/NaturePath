@@ -9,7 +9,9 @@ team operating the Pi. Documentation remains in English.
 
 Power off and disconnect Pi power before attaching or moving Grove cables.
 These are the printed **Grove port labels**, not physical header pin numbers.
-The plan is software-configured; the user's actual connections remain unverified.
+The plan is software-configured. The archived captures use this map and the
+operator later reported Raspberry Pi validation; no independent wiring audit or
+component-revision inspection is claimed. See the [hardware evidence summary](hardware.md).
 
 | Module | Grove port | Signal assignment |
 | --- | --- | --- |
@@ -204,8 +206,14 @@ are rejected in hardware mode. Simulation is never a fallback for hardware error
 Automated checks cover reference polarity/overlap, persistence, failed/cancelled
 captures, fresh observation counting, unavailable hardware, HTTP command guards,
 and deletion persistence, mode isolation, exports and dependent-profile invalidation.
-Browser checks use explicitly simulated data. Neither these checks nor installing
-the DHT dependency establishes physical compatibility of the reported revisions.
-Real wiring, I2C addresses, output colour/order, DHT reliability and calibration
-remain to be verified by the team. The final trail classifier, history dashboard,
-weather integration and autonomous MVP services are still separate roadmap work.
+Browser checks use explicitly simulated data. These software checks are separate
+from operator-confirmed physical evidence.
+
+Initial hardware calibration was captured on 29 November and archived in the
+[calibration report](calibration-results-2026-11-29.md) and [NP-07 evidence](evidence/np-07/analysis.json).
+The moisture/water references and angle batches are experimental and specific to
+the recorded setup. They do not prove independent repeatability, sensor accuracy
+or safe trail conditions. Real acquisition, LTCI, API, weather, MQTT and visitor
+feedback are implemented; their physical test scope is described in the linked
+[Pi validation reports](index.md#evidence-and-limitations). The recorded-trail
+map backoffice and OpenAPI specification remain separate issues (#21 and #15).
