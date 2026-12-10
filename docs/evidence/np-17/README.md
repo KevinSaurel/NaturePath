@@ -10,6 +10,6 @@ Raspberry Pi and reported the following observations from the physical station.
 | Mosquitto restarted | MQTT publishing resumed automatically while the same collector continued running. |
 | Controlled SQLite persistence failure | MQTT publishing and physical visitor feedback both continued. |
 
-The [MQTT guide](../../mqtt.md#reproduce-the-raspberry-pi-checks) describes how
+The [MQTT guide](../../guides/mqtt.md#reproduce-the-raspberry-pi-checks) describes how
 to repeat the checks. The [subscriber JSON example](subscriber-cycle.json) comes
 from the earlier development run with simulated sensors.

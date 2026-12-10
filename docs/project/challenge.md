@@ -1,7 +1,7 @@
 # Documento de referencia
 
 Extracción de texto del PDF `challengeIoT_groupXX-1.pdf` (no incluye figuras).
-El PDF completo, incluidas sus figuras, está en `docs/challengeIoT_groupXX-1.pdf`.
+El [PDF original](challengeIoT_groupXX-1.pdf) incluye las figuras.
 También se conserva el original en `~/challengeIoT_groupXX-1.pdf`.
 
 SHA-256 del PDF: `6663f5522c24f3b578b6268c569975a0009054b33f0c4659a3bb932dbf9305cd`.

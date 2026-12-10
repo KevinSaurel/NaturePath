@@ -14,7 +14,10 @@ Formal blockers #5, #15 and #20 are closed. #14 remains open.
 The root README links to the [documentation index](README.md) and
 [development guide](guides/development.md). The old index URL still leads
 to both the canonical index and the evidence section. The architecture
-documents all Python modules and runtime entry points. GitHub lists #20 Done,
+documents all Python modules and runtime entry points. The topic pages are
+organized into architecture, guides, reference and project directories. The
+calibration report is grouped with its NP-07 evidence. Repository links and
+versioned Wiki references use the new paths. GitHub lists #20 Done,
 but the unauthenticated Wiki URL redirects to the repository, so public Wiki
 availability remains unverified. Project 2 reports private visibility. Team
 review and release validation remain separate from this documentation change.
@@ -38,8 +41,8 @@ Project 2 lists it Done, P1, Sprint 3. Issues #19, #21 and #15 are open and
 In Progress in Sprint 3. The earlier #20 branch handoff below predates its
 merge via PR #36.
 
-NP-21 and NP-15 can use the [analytics](storage-api.md#recent-analytics)
-and [health](storage-api.md#system-health) contracts. NP-19 supplies the
+NP-21 and NP-15 can use the [analytics](reference/storage-api.md#recent-analytics)
+and [health](reference/storage-api.md#system-health) contracts. NP-19 supplies the
 collector unit name and matching process environments. The API reports
 process state, acquisition activity and persistence independently. The
 dashboard distinguishes expired classifications and identifies weather
@@ -91,7 +94,7 @@ merged NP-16 (PR #33), superseding the pending review handoff below.
 Issue #17 is open with no comments, assigned to hugoArenaza-deusto. Its formal
 blocker #8 is closed. Project KevinSaurel/2 lists In Progress, P1, Sprint 3,
 matching the official milestone. The collector now offers opt-in, best-effort
-MQTT cycles using the same UUID as SQLite history. The [MQTT guide](mqtt.md)
+MQTT cycles using the same UUID as SQLite history. The [MQTT guide](guides/mqtt.md)
 records the local broker demonstration and Raspberry Pi procedure. On 9 December
 the operator confirmed all 117 tests passed on the Pi, live telemetry with Flask
 stopped, automatic broker reconnection and physical visitor feedback during
@@ -105,7 +108,7 @@ merged NP-23. GitHub now shows #29 closed, superseding the earlier handoff.
 Issue #16 is open, assigned to hugoArenaza-deusto, with no comments or formal
 blocking links. Project KevinSaurel/2 lists In Progress, P1 and Sprint 3,
 matching the official milestone. The guide references closed #8, #10 and #11.
-Open #15 and #18 consume the [weather contract and evidence](weather.md).
+Open #15 and #18 consume the [weather contract and evidence](reference/weather.md).
 The API uses an on-demand cache with explicit station coordinates. The operator
 confirmed DHT11 fallback and recovery on the Pi, continued acquisition and
 physical visitor feedback, and 113 passing tests on 9 December. See the
@@ -126,7 +129,7 @@ physical cases are in the report.
 Live GitHub shows #29 open, assigned to hugoArenaza-deusto, with no comments
 and the Sprint 3 milestone. Project KevinSaurel/2 shows Todo, P0 and Sprint 3.
 Formal blockers #9, #10 and #12 are closed and Done. GitHub lists #14, #15
-and #21 as downstream dependencies. The [station guide](storage-api.md#demonstration-workflow)
+and #21 as downstream dependencies. The [station guide](reference/storage-api.md#demonstration-workflow)
 describes the operator and visitor workflows. NP-21 owns the backoffice
 implementation. The next team step is PR review of the feature branch with
 the physical evidence attached. Keep #29 open through review and merge.
@@ -176,7 +179,7 @@ are closed. It blocks #11, #15, #19 and #29. Project items #11 (P0 Sprint 2),
 #15 (P1 Sprint 3) and #29 (P0 Sprint 3) are Todo. This supersedes older handoffs
 that describe #9 or visitor feedback as pending integration.
 
-The [station guide](storage-api.md) describes the local collector, mode-bound
+The [station guide](reference/storage-api.md) describes the local collector, mode-bound
 SQLite schema, v1 API, hybrid retention and Raspberry Pi acceptance procedure.
 The user confirmed manual architectural review and an independent 92-test pass.
 A follow-up corrected status freshness for unavailable results using two acquisition
@@ -220,7 +223,7 @@ Offline replay of the same six frames with LTCI v1.1 gave score 1 (caution)
 in every frame. The approved v1.2 mapping puts scores 0 and 1 in good. The
 v1.2 replay gives score 1 (good) in all six frames and preserves the earlier
 results. See the [original capture](evidence/np-09/README.md), [v1.2 results](evidence/np-09/replay-ltci-v1.2.md)
-and [LTCI contract](trail-condition-index.md).
+and [LTCI contract](reference/trail-condition-index.md).
 Commit and PR review remain pending. #12 must enforce the earliest
 observation deadline independently of the collector. The current receipt-based
 timeout does not satisfy that contract. The user requested local changes for
@@ -242,7 +245,7 @@ Its fast controller can share the collector's device and reentrant lock.
 The integration and real button latency check remain with #12.
 
 The local branch `feat/np-08-acquisition-loop` starts at `ae41fa9`.
-[Acquisition](acquisition.md) defines the CLI, JSON Lines v1, two-period age
+[Acquisition](reference/acquisition.md) defines the CLI, JSON Lines v1, two-period age
 limits, measurement timestamps and calibration reference behavior. The driver
 preserves the original tilt and axes. The collector derives a second tilt
 from the explicit #7 level vector. A host-wide flock and the old calibration
@@ -278,7 +281,7 @@ respective issues. Earlier handoff entries below describe previous snapshots.
 
 On 29 November, Codex analysed the 11 existing hardware captures (320 samples)
 and the saved experimental profile without changing originals or accessing GPIO.
-See [calibration results](calibration-results-2026-11-29.md), including the linked
+See [calibration results](evidence/np-07/calibration-results-2026-11-29.md), including the linked
 CSV/JSON exports and profile handoff contract for #9. This supersedes the older
 statements below that no real calibration references exist or soil response has
 never been recorded. Those paragraphs describe the earlier sessions.
@@ -355,7 +358,7 @@ day, real readings and user-observed output checks were obtained as noted below.
 - Lab archive: `~/IoT_labs_y_proyecto_contexto.zip`; Labs 1, 3, 4, 5, 6 and proposal.
   No separate Lab 2 handout is present. Nested repositories were not imported.
 - Existing lab setup: `~/lab4`, `~/lab5`, `~/grove.py`, `~/grove_env`.
-- Active plan: [roadmap.md](roadmap.md); the earlier backlog is retained as history.
+- Active plan: [roadmap.md](project/roadmap.md); the earlier backlog is retained as history.
 - Required commit records: [agent-log.md](agent-log.md), following root `AGENTS.md`.
 
 Do not upload the raw lab archive or a verbatim chat transcript. Teaching materials
@@ -365,7 +368,7 @@ and conversation may contain credentials; document only relevant project context
 
 The user requires checking the related issues and configured Project before
 committing. This is now part of root `AGENTS.md`; see the operational commands in
-[git-setup.md](git-setup.md#current-issue-and-project-workflow). Recheck live data
+[git-setup.md](guides/git-setup.md#current-issue-and-project-workflow). Recheck live data
 before each task/commit rather than treating this snapshot as authoritative.
 
 - All 22 issues were retrieved via the GitHub connector. Issues #1–#6 are closed;
@@ -414,7 +417,7 @@ CSV/JSON exports and bounded actuator tests. The isolated project `.venv` contai
 Flask, smbus2 and the optional Adafruit DHT driver; the lab venv was not modified.
 Use `bash scripts/run_calibration.sh` and the Pi browser at `http://127.0.0.1:5050`.
 It starts disarmed until the page's start action. `--simulate` is explicit and
-stores data separately. See [calibration.md](calibration.md).
+stores data separately. See [calibration.md](guides/calibration.md).
 
 On 19 November the user connected the modules and authorised manual API checks.
 I2C scanning detected `0x08`, `0x3E` and `0x4C`. Real accelerometer, ambient and water

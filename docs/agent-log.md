@@ -843,3 +843,29 @@ returned HTTP 200. No physical Pi validation was performed for this change.
 The work is a documentation contribution to #22. Team review, public Wiki and
 Project access, #14 validation, and final release and submission remain outside
 this commit.
+
+## 2026-12-10 UTC — Codex — NP-22 documentation folders
+
+Commit subject: `docs: group delivery documents by topic (Refs #22)`
+
+Grouped the documentation by subject under docs/architecture, docs/guides,
+docs/reference and docs/project. Moved the calibration analysis beside the
+original NP-07 evidence. The central index and required handoff and log paths
+stay at docs/ level. Updated references in the indexes, guides, Wiki source
+pages, evidence and historical notes, AGENTS.md, and the calibration launcher
+and dependency file. The change addresses the user's request to reduce loose
+documents at the top level and keeps the existing topics recognizable.
+
+GitHub and Project 2 were checked before the work and before committing. Issue
+#22 remained open with no comments and the three team members assigned. Project
+2 showed In Progress, P0 and Sprint 3. Formal blockers #5, #15 and #20 were
+closed and #14 remained open. Live main was still at `a6ccf87`.
+
+Verified 264 Markdown link destinations and anchors, including main-branch
+repository targets in the Wiki sources. The moved proposal PDF kept its
+original SHA-256. Shell syntax and staged whitespace checks passed. This
+change updates paths and the calibration setup message. The application suite
+and physical station checks were not repeated.
+
+Bookmarks outside the repository to moved flat paths may need updating. The
+central index remains the entry point. Publication and team review are pending.

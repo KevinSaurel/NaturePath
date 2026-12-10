@@ -1,11 +1,11 @@
 # Local station storage and REST API
 
 For installation, configuration and launch commands, see the
-[Development Guide](guides/development.md).
+[Development Guide](../guides/development.md).
 
 ## Start a simulated station
 
-Follow [Run in simulation](guides/development.md#run-in-simulation) to start the
+Follow [Run in simulation](../guides/development.md#run-in-simulation) to start the
 collector and API with the simulation database and profile.
 
 ## Ownership and persistence
@@ -17,7 +17,7 @@ classification. Recorded feedback uses the trail summary described below.
 The acquisition JSONL CLI and calibration workbench keep their own entry points.
 Run one station collector. The hardware lease excludes a second GPIO owner.
 
-When [MQTT publishing](mqtt.md) is enabled, the collector assigns the cycle UUID
+When [MQTT publishing](../guides/mqtt.md) is enabled, the collector assigns the cycle UUID
 before handing the cycle to the publisher and writing it to SQLite. A subscriber
 can therefore receive a cycle even when a write fails.
 
@@ -89,7 +89,7 @@ containing that sensor, including failed readings. Condition selects the
 classification as originally evaluated. Unknown, empty, repeated and out-of-range
 parameters or reversed ranges return 400. Apart from history and analytics, routes accept no query
 parameters. The proposal's unversioned monitoring routes were never released;
-the [OpenAPI specification](../openapi.yaml) describes the released v1 routes. Calibration
+the [OpenAPI specification](../../openapi.yaml) describes the released v1 routes. Calibration
 workbench endpoints run separately on their existing port.
 
 Errors have `{mode,error:{code,message}}`. Codes include `invalid_query` (400),
@@ -188,7 +188,7 @@ evidence yields `degraded`; no resource metrics or a failed snapshot yields
 | `NATUREPATH_COLLECTOR_STALE_SECONDS` | 30 seconds, inclusive maximum age for recent acquisition and persistence. Allow for the configured acquisition interval. |
 | `NATUREPATH_COLLECTOR_UNIT` | Unset. NP-19 can supply the collector unit name to the API. Without it, process status is unavailable even during successful acquisition. |
 | `NATUREPATH_COLLECTOR_HEARTBEAT` | Defaults to `<resolved-db-path>.<mode>.heartbeat.json`. Both processes must see the same local path and mode. A separate writable location helps diagnose database-directory failures. |
-| MQTT endpoint | Use the [publisher settings](mqtt.md) in both processes. Only `NATUREPATH_MQTT_ENABLED=1` enables the probe. |
+| MQTT endpoint | Use the [publisher settings](../guides/mqtt.md) in both processes. Only `NATUREPATH_MQTT_ENABLED=1` enables the probe. |
 
 Intervals and thresholds must be positive finite seconds. Invalid health settings
 log a warning and disable monitoring for that process. The collector uses the
@@ -205,7 +205,7 @@ the same interval, thermal_zone0/temp, /proc/meminfo, filesystem usage and
 acquisition and visitor feedback. NP-19 supplies service lifecycle and reboot
 evidence. Capture the dashboard with hardware mode and timestamps visible.
 
-The [PR #37 Raspberry Pi validation record](evidence/np-18/README.md) lists
+The [PR #37 Raspberry Pi validation record](../evidence/np-18/README.md) lists
 the operator's observations and the two checks carried forward to NP-14.
 
 ## Recorded trail API for NP-21
@@ -304,7 +304,7 @@ return to idle after five seconds by default.
 
 ### Five-point Raspberry Pi reproduction procedure
 
-See the [physical validation report](evidence/np-23/README.md) for the observed
+See the [physical validation report](../evidence/np-23/README.md) for the observed
 results and limits of the 2026-12-06 run.
 
 1. On the Pi run `bash start-demo.sh` (hardware, `data/demo.db`, collector
@@ -344,7 +344,7 @@ loopback port, temporary SQLite files and the simulation profile.
 
 The operator completed physical validation on 2026-12-02 at `36b706d`. All four
 routes were queried on the Pi and a separate LAN computer retrieved status.
-The [physical validation record](evidence/np-10/README.md) includes the observed
+The [physical validation record](../evidence/np-10/README.md) includes the observed
 sensor values, original IDs and timestamps, restart results and actuator checks.
 Use the following steps to reproduce the checks.
 

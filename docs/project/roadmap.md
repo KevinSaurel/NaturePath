@@ -22,7 +22,7 @@ increments, not official sprints.
 > a live status mirror and some were superseded by later implementation/evidence.
 > Use [GitHub Issues](https://github.com/KevinSaurel/NaturePath/issues) and the
 > [Project board](https://github.com/users/KevinSaurel/projects/2) for current
-> priorities and status. See the [release documentation index](index.md) for
+> priorities and status. See the [release documentation index](../index.md) for
 > current contracts and evidence.
 
 ## Outcome and scope
@@ -36,11 +36,11 @@ The product must help people decide whether to spend time outdoors without
 requiring a smartphone. The dashboard supports monitoring and maintenance; the
 physical indicator is the main visitor interface.
 
-The team reported the sensors and actuators listed in [hardware.md](hardware.md).
+The team reported the sensors and actuators listed in [hardware.md](../architecture/hardware.md).
 The current implementation integrates soil moisture, water, ambient temperature/
 humidity and inclination with the LCD, LED bar, buzzer and button. Operator-
 reported Pi tests and the remaining uncertainties are linked from the
-[evidence index](index.md#evidence-and-limitations). Availability or a configured
+[evidence index](../index.md#evidence-and-limitations). Availability or a configured
 port map alone does not establish a component revision or independent wiring audit.
 
 The submitted proposal's minimum acceptance criteria remain the baseline. Water,
@@ -56,14 +56,14 @@ slice. This corrects its earlier blanket classification as an unplanned extensio
 - The project targets Raspberry Pi 5 and Python 3.11+; the operator-reported Pi
    environment is Python 3.13.5 with the existing `~/grove_env`.
 - Initial HAT ADC setup at `0x08` and the Grove backend check were reported as
-   passing. See [hardware setup](hardware.md).
+   passing. See [hardware setup](../architecture/hardware.md).
 - Real calibration data and its uncertainty are archived in the
-   [NP-07 report](calibration-results-2026-11-29.md).
+   [NP-07 report](../evidence/np-07/calibration-results-2026-11-29.md).
 - Operator-reported Pi verification covers persistence/API (#10), visitor
    feedback and recorded trail (#23), weather fallback (#16), and MQTT (#17).
    Each report distinguishes actual observations from automated or simulated checks.
 - The full evidence map and remaining reproduction/review gaps are in the
-   [documentation index](index.md#evidence-and-limitations).
+   [documentation index](../index.md#evidence-and-limitations).
 
 ## Alignment with the labs
 
@@ -98,7 +98,7 @@ by itself complete that issue's physical/reproducibility criteria.
 ### Increment 1 — Real sensing and the first complete software path
 
 1. Record exact models, port labels, I2C addresses and button polarity in
-   [hardware.md](hardware.md). Distinguish BCM GPIO numbers from physical header pins.
+   [hardware.md](../architecture/hardware.md). Distinguish BCM GPIO numbers from physical header pins.
 2. Stop any old lab scripts that own project pins. Verify one module at a time
    using the Lab 4 pattern, with a bounded test and output cleanup.
 3. Create configuration for channels, pins, I2C addresses, sampling intervals,

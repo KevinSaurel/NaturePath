@@ -22,7 +22,7 @@ flowchart LR
 
 ## Python modules
 
-All modules live in [`src/naturepath/`](../src/naturepath/).
+All modules live in [`src/naturepath/`](../../src/naturepath/).
 
 | Module | Responsibility |
 | --- | --- |
@@ -51,9 +51,9 @@ All modules live in [`src/naturepath/`](../src/naturepath/).
 | `python -m naturepath.collector` | Run periodic acquisition, classification, feedback and persistence. |
 | `python -m naturepath.api` | Serve monitoring at `/`, Swagger UI at `/docs` and station operations under `/api/v1`. |
 | `bash start-dev.sh` or `bash start-demo.sh` | Start both processes on the Pi with live or recorded trail feedback. |
-| `python -m naturepath.acquisition` | Inspect the [acquisition stream](acquisition.md) as JSON Lines. |
-| `bash scripts/run_calibration.sh` | Start the [calibration workbench](calibration.md). |
-| `python -m naturepath.calibration_evidence` | [Export saved calibration evidence](calibration.md#records-profiles-and-exports) offline. |
+| `python -m naturepath.acquisition` | Inspect the [acquisition stream](../reference/acquisition.md) as JSON Lines. |
+| `bash scripts/run_calibration.sh` | Start the [calibration workbench](../guides/calibration.md). |
+| `python -m naturepath.calibration_evidence` | [Export saved calibration evidence](../guides/calibration.md#records-profiles-and-exports) offline. |
 
 ## Runtime boundaries
 
@@ -69,7 +69,7 @@ All modules live in [`src/naturepath/`](../src/naturepath/).
   in sequence. API capture and reset requests update the recorded trail, while
   the monitoring routes read station state and history.
 
-The [requirements](requirements.md) trace the released implementation to the
-proposal. See the [REST and SQLite reference](storage-api.md) for the versioned
-API and storage contracts, and the [Development Guide](guides/development.md)
+The [requirements](../project/requirements.md) trace the released implementation to the
+proposal. See the [REST and SQLite reference](../reference/storage-api.md) for the versioned
+API and storage contracts, and the [Development Guide](../guides/development.md)
 for execution.

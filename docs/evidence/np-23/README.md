@@ -55,14 +55,14 @@ These six original JSON responses come from the core hardware run.
 One physical station reproduced conditions sequentially at five illustrative
 logical points. Coordinates and distances are demonstration data. The GTCI
 describes the recorded conditions at those points. See the [demonstration
-workflow and API](../../storage-api.md#demonstration-workflow). The NP-21
+workflow and API](../../reference/storage-api.md#demonstration-workflow). The NP-21
 backoffice implementation is outside this validation.
 
 The monochrome LCD driver can blank both character rows. The backlight may
 remain lit while powered and physical backlight shutdown was unverified. The
 final operator record covers startup and timed return to idle. Reset during an
 active consultation and shutdown during a consultation have no recorded final
-physical result. See the [hardware guide](../../hardware.md#on-demand-visitor-feedback).
+physical result. See the [hardware guide](../../architecture/hardware.md#on-demand-visitor-feedback).
 
 The evidence bundle contains only the six JSON responses. The suite timings,
 restart comparison, HTTP rejection results, post-reset SQLite check and final

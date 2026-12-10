@@ -13,5 +13,5 @@ coordinates; it is not distributed trail monitoring.
 The proposal's suggested 10-15-person comprehension/usefulness study has no
 results archived in this repository. Do not claim its interpretation or positive
 feedback targets have been met. For source requirements and traceability, see
-the [academic requirements page](https://github.com/KevinSaurel/NaturePath/blob/main/docs/requirements.md)
-and [original challenge text](https://github.com/KevinSaurel/NaturePath/blob/main/docs/challenge.md).
+the [academic requirements page](https://github.com/KevinSaurel/NaturePath/blob/main/docs/project/requirements.md)
+and [original challenge text](https://github.com/KevinSaurel/NaturePath/blob/main/docs/project/challenge.md).

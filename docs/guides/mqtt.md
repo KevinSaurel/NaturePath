@@ -62,11 +62,11 @@ collector and Pi must be running to produce new telemetry.
 ## Reproduce the Raspberry Pi checks
 
 On 9 December 2026 the operator confirmed five-second MQTT telemetry from real
-sensors with Flask stopped. The [Pi validation report](evidence/np-17/README.md)
+sensors with Flask stopped. The [Pi validation report](../evidence/np-17/README.md)
 records the identifier check, broker restart, controlled SQLite failure,
 physical visitor feedback and the 117-test result.
 
-1. Complete the [hardware preflight](acquisition.md#real-pi-check-and-three-minute-run).
+1. Complete the [hardware preflight](../reference/acquisition.md#real-pi-check-and-three-minute-run).
    Stop the simulation collector. In the collector shell set
    `NATUREPATH_MODE=hardware` and `NATUREPATH_DB_PATH="$(mktemp -d)/station.db"`.
    Use the same MQTT settings and collector command. Leave Flask stopped and
@@ -101,5 +101,5 @@ python -m unittest discover -s tests -p test_mqtt.py -v
 On 9 December 2026 this broker regression passed on Linux with simulated sensors,
 Mosquitto 2.0.18 and Paho 2.2.0. A separate run started the collector before
 the broker, observed the initial refusal, then started Mosquitto and received
-a QoS 2 message without restarting the collector. The [subscriber capture](evidence/np-17/subscriber-cycle.json)
+a QoS 2 message without restarting the collector. The [subscriber capture](../evidence/np-17/subscriber-cycle.json)
 matches its SQLite history entry and is formatted for readability.

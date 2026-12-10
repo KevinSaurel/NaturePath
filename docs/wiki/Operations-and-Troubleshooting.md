@@ -6,7 +6,7 @@ The collector owns GPIO/I2C and the API reads SQLite. Run one collector only.
 The development and demo shell launchers coordinate shutdown, but there is no
 committed `systemd` unit or automatic boot service. Do not delete the hardware
 lock file to resolve a busy-device error; identify and stop the owning process.
-See the [acquisition ownership and preflight guide](https://github.com/KevinSaurel/NaturePath/blob/main/docs/acquisition.md).
+See the [acquisition ownership and preflight guide](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/acquisition.md).
 
 ## Common checks
 
@@ -17,13 +17,13 @@ See the [acquisition ownership and preflight guide](https://github.com/KevinSaur
   times, profile mode/wiring and reason codes. Do not replace missing readings
   with zero or assume weather data is a physical sensor observation.
 - **Hardware busy:** stop the other collector or calibration process only after
-  identifying its owner. Follow the [device preflight](https://github.com/KevinSaurel/NaturePath/blob/main/docs/acquisition.md#real-pi-check-and-three-minute-run).
+  identifying its owner. Follow the [device preflight](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/acquisition.md#real-pi-check-and-three-minute-run).
 - **Weather unavailable:** check the API process coordinates and network access.
   Local acquisition and visitor feedback continue; estimates are clearly
   identified in `/api/v1/environment`.
 - **MQTT disconnected:** verify broker address, port and topic. MQTT is optional;
   the collector continues local acquisition and feedback and reconnects with
-  backoff. See [MQTT operations](https://github.com/KevinSaurel/NaturePath/blob/main/docs/mqtt.md).
+  backoff. See [MQTT operations](https://github.com/KevinSaurel/NaturePath/blob/main/docs/guides/mqtt.md).
 
 ## Verification
 

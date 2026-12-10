@@ -20,14 +20,14 @@ scope of each operator-confirmed physical check.
 
 | Module as reported | Role in NaturePath | Expected interface / driver direction | Physical validation |
 | --- | --- | --- | --- |
-| Grove 16x2 LCD (White on Blue) v2.0 | Current condition and short explanations | I2C, expected family address `0x3E` | Operator confirmed text output on the Pi; character rows blank at idle, but the backlight may remain on. Exact revision/address was not independently audited. See [NP-23](evidence/np-23/README.md). |
-| Grove Temperature and Humidity Sensor v1.2 | Ambient measurements | Reported family matches DHT11; digital timing protocol | Operator confirmed real readings, controlled failure and recovery on the Pi. See [NP-16](evidence/np-16/README.md). Exact sensor identity remains as reported. |
-| Grove Buzzer v1.2 | Brief acoustic feedback | Digital output with bounded pulses | Operator confirmed physical visitor feedback on the Pi. See [NP-23](evidence/np-23/README.md). |
-| Grove Red LED Button v1.0 | Request information and acknowledgement LED | LED on slot GPIO; active-low button on `pin + 1` | Button consultation and integrated LED were operator-confirmed on the Pi. See [NP-23](evidence/np-23/README.md). |
-| Grove Moisture Sensor v1.4 | Ground moisture input | Analog via HAT ADC | Eleven archived batches include soil references; the operator confirmed a zero reading with the probe in air. Thresholds remain setup-specific and experimental. See [calibration evidence](calibration-results-2026-11-29.md). |
-| Grove 3-Axis Digital Accelerometer (±1.5g) v1.3 | Estimate inclination at a fixed monitored point | Reported family uses MMA7660FC over I2C, expected `0x4C` | Level and known-angle batches are archived; intermediate angles were visually estimated and no accuracy guarantee is established. See [calibration evidence](calibration-results-2026-11-29.md). |
-| Grove LED Bar v2.1 | Main visible trail-condition indicator | Reported family uses MY9221 and fixed-colour segments | Operator confirmed physical status feedback on the Pi. Exact segment colour/order remains subject to the reported unit. See [NP-23](evidence/np-23/README.md). |
-| Grove Water Sensor v1.1 | Detect water contact at the monitored point | Analog via HAT ADC | Dry/wet calibration labels were clarified by the operator; raw captures and the classifier replay are preserved. Thresholds are experimental, not universal. See [calibration evidence](calibration-results-2026-11-29.md). |
+| Grove 16x2 LCD (White on Blue) v2.0 | Current condition and short explanations | I2C, expected family address `0x3E` | Operator confirmed text output on the Pi; character rows blank at idle, but the backlight may remain on. Exact revision/address was not independently audited. See [NP-23](../evidence/np-23/README.md). |
+| Grove Temperature and Humidity Sensor v1.2 | Ambient measurements | Reported family matches DHT11; digital timing protocol | Operator confirmed real readings, controlled failure and recovery on the Pi. See [NP-16](../evidence/np-16/README.md). Exact sensor identity remains as reported. |
+| Grove Buzzer v1.2 | Brief acoustic feedback | Digital output with bounded pulses | Operator confirmed physical visitor feedback on the Pi. See [NP-23](../evidence/np-23/README.md). |
+| Grove Red LED Button v1.0 | Request information and acknowledgement LED | LED on slot GPIO; active-low button on `pin + 1` | Button consultation and integrated LED were operator-confirmed on the Pi. See [NP-23](../evidence/np-23/README.md). |
+| Grove Moisture Sensor v1.4 | Ground moisture input | Analog via HAT ADC | Eleven archived batches include soil references; the operator confirmed a zero reading with the probe in air. Thresholds remain setup-specific and experimental. See [calibration evidence](../evidence/np-07/calibration-results-2026-11-29.md). |
+| Grove 3-Axis Digital Accelerometer (±1.5g) v1.3 | Estimate inclination at a fixed monitored point | Reported family uses MMA7660FC over I2C, expected `0x4C` | Level and known-angle batches are archived; intermediate angles were visually estimated and no accuracy guarantee is established. See [calibration evidence](../evidence/np-07/calibration-results-2026-11-29.md). |
+| Grove LED Bar v2.1 | Main visible trail-condition indicator | Reported family uses MY9221 and fixed-colour segments | Operator confirmed physical status feedback on the Pi. Exact segment colour/order remains subject to the reported unit. See [NP-23](../evidence/np-23/README.md). |
+| Grove Water Sensor v1.1 | Detect water contact at the monitored point | Analog via HAT ADC | Dry/wet calibration labels were clarified by the operator; raw captures and the classifier replay are preserved. Thresholds are experimental, not universal. See [calibration evidence](../evidence/np-07/calibration-results-2026-11-29.md). |
 
 The LCD is the monochrome white-on-blue variant, not an RGB backlight display.
 The LED bar is a segmented indicator, not an individually recolourable RGB strip.
@@ -38,8 +38,8 @@ not required for this inventory.
 
 The following notes describe the initial inventory investigation, not the current
 implementation status. Subsequent acquisition and Raspberry Pi validation are
-documented in [acquisition](acquisition.md), [NP-16](evidence/np-16/README.md),
-[NP-17](evidence/np-17/README.md) and [NP-23](evidence/np-23/README.md).
+documented in [acquisition](../reference/acquisition.md), [NP-16](../evidence/np-16/README.md),
+[NP-17](../evidence/np-17/README.md) and [NP-23](../evidence/np-23/README.md).
 
 The original inspection of the Grove checkout under `~/grove.py` found:
 
@@ -66,7 +66,7 @@ The software wiring constant and saved calibration records use this map. The
 operator later reported physical Raspberry Pi validation of the integrated
 station. The record establishes use of the configured map, not an independent
 inspection of every connection or printed component revision. See
-[the calibration guide](calibration.md) for setup and capture procedure.
+[the calibration guide](../guides/calibration.md) for setup and capture procedure.
 
 | Module | Grove port label | BCM GPIO(s) / ADC channel | I2C address |
 | --- | --- | --- | --- |
@@ -118,7 +118,7 @@ pulses so trail status remains understandable without relying on colour alone:
   [JHD1802 driver](https://github.com/Seeed-Studio/grove.py/blob/master/grove/display/jhd1802.py)
   and [display base](https://github.com/Seeed-Studio/grove.py/blob/master/grove/display/base.py).
 
-The [NP-23 physical validation report](evidence/np-23/README.md#operator-confirmed-final-visitor-feedback)
+The [NP-23 physical validation report](../evidence/np-23/README.md#operator-confirmed-final-visitor-feedback)
 records the observed behaviour on the Pi 5. For further physical checks, reset
 a populated demo during a consultation and stop the collector during another.
 Record character visibility, backlight behaviour, LED bar, button LED and buzzer
@@ -136,7 +136,7 @@ visitor outputs. The linked reports state which revision and scenarios each run
 covers; do not infer that every module revision or every wiring connection was
 independently inspected. Calibration has one batch per labelled condition and
 does not establish field accuracy or repeatability. The LCD backlight may stay
-lit when its character rows are blank. See the [documentation index](index.md#evidence-and-limitations)
+lit when its character rows are blank. See the [documentation index](../index.md#evidence-and-limitations)
 for the complete evidence map and limitations.
 
 ## Manufacturer references

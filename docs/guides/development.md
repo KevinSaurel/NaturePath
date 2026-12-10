@@ -15,8 +15,8 @@ python3 -m venv .venv
 ```
 
 On the Pi, use the lab's Grove environment with a Pi 5-compatible GPIO backend
-and I²C access. Check the [wiring](../hardware.md#configured-connection-plan-19-november-2026)
-and [hardware ownership preflight](../acquisition.md#real-pi-check-and-three-minute-run).
+and I²C access. Check the [wiring](../architecture/hardware.md#configured-connection-plan-19-november-2026)
+and [hardware ownership preflight](../reference/acquisition.md#real-pi-check-and-three-minute-run).
 Install the package and DHT driver in that environment if needed.
 
 ```bash
@@ -49,7 +49,7 @@ curl -fsS http://127.0.0.1:5000/api/v1/status
 
 Use Ctrl-C in each terminal to stop that process. For a software rehearsal of
 recorded trail mode, add `--feedback demo` to the collector command and follow the
-[five-point procedure](../storage-api.md#five-point-raspberry-pi-reproduction-procedure).
+[five-point procedure](../reference/storage-api.md#five-point-raspberry-pi-reproduction-procedure).
 
 ## Run on a Raspberry Pi
 
@@ -80,10 +80,10 @@ Systemd deployment and reboot validation are tracked in
 | Collector `--interval`, `--node-id` | Five seconds and `naturepath-01` for direct runs. Use `NATUREPATH_INTERVAL` and `NATUREPATH_NODE_ID` with the launchers, which default to `naturepath-pi5` for the node ID. |
 | Collector `--profile` | [Hardware profile](../evidence/np-07/profile.json) or [simulation profile](../examples/simulation-profile.json), selected by mode. Use `NATUREPATH_PROFILE` with the Pi launchers. |
 | API `--host`, `--port` | `127.0.0.1:5000` for direct runs. Use `API_HOST` and `API_PORT` with the launchers. |
-| `NATUREPATH_MAX_AGE_SECONDS`, `NATUREPATH_MAX_SAMPLES` | Keep up to 86,400 seconds and 10,000 ordinary samples, subject to [retention rules](../storage-api.md#ownership-and-persistence). |
+| `NATUREPATH_MAX_AGE_SECONDS`, `NATUREPATH_MAX_SAMPLES` | Keep up to 86,400 seconds and 10,000 ordinary samples, subject to [retention rules](../reference/storage-api.md#ownership-and-persistence). |
 
-To enable optional integrations, follow the [Open-Meteo configuration](../weather.md)
-and [MQTT broker setup](../mqtt.md). The [calibration workbench](../calibration.md)
+To enable optional integrations, follow the [Open-Meteo configuration](../reference/weather.md)
+and [MQTT broker setup](mqtt.md). The [calibration workbench](calibration.md)
 runs separately and requires exclusive hardware access.
 
 ## Verify the run
@@ -91,6 +91,6 @@ runs separately and requires exclusive hardware access.
 - Check `/api/v1/status` and the dashboard for the expected mode and a recent sample.
 - If the API reports no samples or an inaccessible database, check the collector
   logs, matching mode and database path, and access to the SQLite directory.
-- On the Pi, use the [physical acceptance procedure](../storage-api.md#raspberry-pi-acceptance-procedure)
+- On the Pi, use the [physical acceptance procedure](../reference/storage-api.md#raspberry-pi-acceptance-procedure)
   to compare the current result with the LCD, LED bar and buzzer and check persistence across a restart.
 - For software changes, run the [automated tests](../../tests/README.md).

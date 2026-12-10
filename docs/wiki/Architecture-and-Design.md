@@ -29,4 +29,4 @@ backoffice is tracked separately in [issue #21](https://github.com/KevinSaurel/N
 Automatic boot setup and a committed `systemd` unit are pending. The [station OpenAPI specification](https://github.com/KevinSaurel/NaturePath/blob/main/openapi.yaml) covers the REST interface.
 
 For module ownership and implementation boundaries, see the canonical
-[architecture reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture.md).
+[architecture reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture/architecture.md).

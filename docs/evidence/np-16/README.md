@@ -14,5 +14,5 @@ failure. Network failure was covered by the [automated weather tests](../../../t
 only. A physical Internet outage remains untested.
 
 The table records the operator's observations. The [example API responses](simulated-api.json)
-come from a separate simulation run. The [weather guide](../../weather.md) includes
+come from a separate simulation run. The [weather guide](../../reference/weather.md) includes
 the steps to repeat the physical check.
