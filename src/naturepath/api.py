@@ -1,9 +1,10 @@
 """Local station and recorded trail API. Run independently of the collector."""
 import argparse
 import sqlite3
+from pathlib import Path
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_file
 from werkzeug.exceptions import HTTPException
 
 from .analytics import DEFAULT_WINDOW_SIZE, MAX_WINDOW_SIZE, recent_analytics
@@ -80,6 +81,15 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
     def dashboard():
         """Render the read-only operator dashboard, separate from calibration."""
         return render_template('monitoring.html')
+
+    @app.get('/docs')
+    def swagger_ui():
+        return render_template('swagger.html')
+
+    @app.get('/openapi.yaml')
+    def openapi_spec():
+        path = Path(__file__).resolve().parents[2] / 'openapi.yaml'
+        return send_file(path, mimetype='application/yaml')
 
     @app.errorhandler(HTTPException)
     def http_error(exc):

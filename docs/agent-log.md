@@ -787,3 +787,27 @@ No application behavior was modified.
 The specification was simplified to prioritize readability and Swagger UI
 consumption. Swagger publication, Wiki publication and PR review remain
 pending.
+
+## 2026-12-10 UTC — Hugo / ChatGPT — Swagger UI
+
+Commit subject: `docs(api): integrate Swagger UI (Refs #15, #22)`
+
+Integrated official Swagger UI into the Flask application at /docs,
+using the existing OpenAPI specification served at /openapi.yaml.
+
+Updated the README and excluded documentation routes from REST
+contract coverage checks. Interactive requests are restricted to GET
+methods to prevent accidental modifications to recorded trail points.
+
+Validated on Raspberry Pi:
+- Both documentation routes returned HTTP 200.
+- Browser rendering was confirmed by the operator.
+- All 11 REST operations remain covered.
+- 72 Flask responses passed schema validation.
+- Examples matched for all 38 operation/status pairs.
+
+No additional runtime Python dependencies were introduced.
+Swagger UI assets require browser Internet access.
+The specification is served from the repository checkout.
+
+PR review and merge remain pending.
