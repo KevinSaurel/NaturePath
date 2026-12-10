@@ -64,6 +64,5 @@ The initial proposal's unversioned paths (`/api/moisture`, `/api/status`, etc.)
 are historical requirements, not released endpoints. The implemented monitoring
 routes live under `/api/v1`; the schemas, filters, errors and examples are in the
 [station API reference](storage-api.md#json-contract) and [weather guide](weather.md).
-There is no published OpenAPI specification yet; it is tracked by
-[issue #15](https://github.com/KevinSaurel/NaturePath/issues/15). The map and
+The [OpenAPI specification](../openapi.yaml) defines the station REST contract. The map and
 capture-control backoffice is tracked by [issue #21](https://github.com/KevinSaurel/NaturePath/issues/21).

@@ -216,4 +216,4 @@ the recorded setup. They do not prove independent repeatability, sensor accuracy
 or safe trail conditions. Real acquisition, LTCI, API, weather, MQTT and visitor
 feedback are implemented; their physical test scope is described in the linked
 [Pi validation reports](index.md#evidence-and-limitations). The recorded-trail
-map backoffice and OpenAPI specification remain separate issues (#21 and #15).
+map backoffice is tracked in #21.

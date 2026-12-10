@@ -19,8 +19,7 @@ sensor reads.
 The [station reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/storage-api.md#json-contract)
 defines schemas, filters, freshness, units, errors and examples. The
 [weather reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/weather.md)
-documents source and fallback fields. The monitoring API and weather endpoint
-are not described by a published OpenAPI file yet; see [issue #15](https://github.com/KevinSaurel/NaturePath/issues/15).
+documents source and fallback fields. See the [station OpenAPI specification](https://github.com/KevinSaurel/NaturePath/blob/main/openapi.yaml) for all released operations.
 
 MQTT is opt-in. The collector publishes JSON cycles to `naturepath/v1/cycles`
 by default. Delivery is best-effort; samples may be skipped or redelivered during

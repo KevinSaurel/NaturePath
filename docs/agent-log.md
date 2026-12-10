@@ -770,3 +770,20 @@ showed #18 closed/Done (P1) and #14 open/In Progress (P0), both in Sprint 3.
 NP-14 still needs a same-interval numerical CPU utilisation comparison and
 physical button-triggered LCD, LED bar and buzzer observations during the
 SQLite and broker failures. PR #37 remains open for review.
+
+## 2026-12-10 UTC — Codex / Hugo / ChatGPT — NP-15 OpenAPI
+
+Commit subject: `docs(api): add OpenAPI specification (Refs #15)`
+
+Added a concise OpenAPI 3.1.2 reference covering all eleven station
+REST operations, reusable response schemas and representative examples.
+Added contract validation tooling and updated documentation links.
+
+The final local validation confirmed all eleven routes, 72 schema-valid
+Flask responses and matching examples for 38 operation/status pairs.
+Whitespace checks passed. The earlier revision passed 126 Python tests.
+No application behavior was modified.
+
+The specification was simplified to prioritize readability and Swagger UI
+consumption. Swagger publication, Wiki publication and PR review remain
+pending.
