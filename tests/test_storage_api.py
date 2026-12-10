@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from naturepath import acquisition, collector
 from naturepath.api import create_app
@@ -235,6 +235,25 @@ class StationTest(unittest.TestCase):
             later = pool.submit(self.save, 1).result(timeout=3)
             self.assertEqual(reader.execute('select id from samples').fetchone()[0], key)
         self.assertEqual(self.get('measurements').json['sample_id'], later)
+
+    def test_monitor_failure_preserves_classification_feedback_and_both_outputs(self):
+        self.now = datetime.now(timezone.utc) - timedelta(seconds=2)
+        monitor = Mock()
+        monitor.record_collector_heartbeat.side_effect = OSError('heartbeat unavailable')
+        feedback, emitted, published = Mock(), [], []
+        save = collector.cycle_writer(self.db, Retention(), published.append, monitor)
+        consume = acquisition.visitor_emit(feedback, self.profile, self.config, emitted.append, save)
+        samples = [self.cycle(seconds)[0] for seconds in (0, 1)]
+        with self.assertLogs(level='WARNING'):
+            for sample in samples:
+                consume(sample)
+        self.assertEqual(emitted, samples)
+        self.assertEqual(cycles(self.db, limit=2), published[::-1])
+        self.assertEqual(monitor.record_collector_heartbeat.call_count, 2)
+        self.assertEqual(feedback.update_condition.call_count, 2)
+        for call, cycle in zip(feedback.update_condition.call_args_list, published):
+            self.assertEqual(call.args, (cycle['classification']['state'],))
+            self.assertIsNotNone(call.kwargs['valid_until'])
 
     def test_startup_outputs_and_recovery_with_database_locked(self):
         self.now = datetime.now(timezone.utc) - timedelta(seconds=1)

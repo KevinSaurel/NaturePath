@@ -108,13 +108,15 @@ the database mode. Historical quality fields describe acquisition time.
 | `/environment` | Effective temperature and humidity with per-field source, age status, fallback flag and UTC observation time. See the [NP-16 contract](weather.md). |
 | `/measurements/{sensor}` | Same sample metadata, with `sensor` and `reading` in place of `sensors`. Names include moisture, water, environment, accelerometer and button. Lookup uses only the newest sample. |
 | `/history` | `{mode,cycles:[{sample,classification},…]}`. Original records ordered by sample time descending, then ID descending. No live freshness decoration. An empty selection returns 200 with an empty list. |
+| `/analytics` | [Recent analytics](#recent-analytics) for the latest 1–100 cycles. |
+| `/system/health` | [System health](#system-health) for the device and station components. |
 
 History accepts `limit` (default 100, range 1–500), inclusive `start` and `end`
 (ISO date-time with a timezone), `node`, `sensor` and `condition` (good, caution,
 poor, unavailable). Filters combine with AND. Sensor selects complete cycles
 containing that sensor, including failed readings. Condition selects the
 classification as originally evaluated. Unknown, empty, repeated and out-of-range
-parameters or reversed ranges return 400. The other routes accept no query
+parameters or reversed ranges return 400. Apart from history and analytics, routes accept no query
 parameters. The proposal's unversioned monitoring routes were never released;
 use these v1 routes for #11 and the later #15 OpenAPI specification. Calibration
 workbench endpoints run separately on their existing port.
@@ -134,6 +136,103 @@ curl -fsSG "$base/history" --data-urlencode node=naturepath-01 --data-urlencode 
 curl -fsSG "$base/history" --data-urlencode 'start=2026-01-01T00:00:00+00:00' --data-urlencode condition=good
 curl -si "$base/history?limit=501"
 ```
+
+## Recent analytics
+
+`GET /api/v1/analytics` accepts one optional ASCII integer `limit` from 1 to 100
+(default 100). The mode-bound history query selects the newest cycles before any
+quality checks. A successful response contains `mode`, `computed_at` (UTC),
+`window_size` (requested limit), `cycle_count`, `window_status` (`empty`,
+`partial`, `full`), `time_range` and a human-readable `stale_handling`.
+`time_range.start/end` are the earliest/latest acquisition times across **all**
+selected cycles. Its `duration_seconds` is zero for one instant. All three are
+null for an empty window. An initialized empty database returns 200. Invalid
+queries return 400 and database failures return 503 with the standard error body.
+
+`metrics` maps each key below to a numeric summary. `items` lists the same
+objects for table rendering. Each has `metric`, `label`, `sensor`, `field`,
+`unit`, `total_cycles`, `valid_count`, `excluded_count`, `available`, `status`
+and `mean/median/min/max` rounded to two decimals. Zero valid values yield four
+nulls, `available=false` and `no_valid_values`. Otherwise the status is `ok`.
+
+| Metric | Stored quantity | Unit |
+|---|---|---|
+| `ambient_temperature`, `ambient_humidity` | Local DHT observations (synthetic equivalents in simulation) | °C, %RH |
+| `soil_moisture_raw`, `water_level_raw` | ADC readings | count |
+| `soil_moisture_mv`, `water_level_mv` | ADC voltage | mV |
+| `station_tilt_deg` | Original accelerometer tilt | deg |
+| `calibrated_inclination` | Classifier's validated inclination factor | deg |
+
+Only finite, compatible observations within their maximum age **at acquisition**
+contribute. The recorded reading must be valid and fresh, with one per-field
+exception for a partial DHT pair: the surviving field can contribute at its
+original time. The weather endpoint's estimates never enter this window.
+
+`ltci.distribution` counts stored states (`good/caution/poor/unavailable`).
+`valid_count` counts classified cycles and `excluded_count` counts unavailable
+ones. `surface_water` reports `detected_count`, `valid_count`, `excluded_count`,
+`detected_percent` and `unit` (%). Its denominator counts valid raw water
+observations with a stored DETECTED or NOT_DETECTED factor, including cycles
+where another input prevented a complete LTCI. The percentage is null for a
+zero denominator. Both summaries use the same window and calibration decisions
+as the stored cycles.
+
+## System health
+
+`GET /api/v1/system/health` takes no parameters (invalid query: 400). Collection
+is on demand in each API process. HTTP 200 includes `mode`, `status`, `metrics`,
+`services`, `collected_at` (UTC), `cached`, `stale`, `age_seconds`,
+`interval_seconds` and `stale_after_seconds`. A monitoring failure can add
+`error` and leave timing fields null. Clients should render unavailable values
+explicitly. A cached snapshot describes conditions at its collection time.
+
+| Metric key | Values and semantics |
+|---|---|
+| `cpu_temperature` | SoC thermal-zone millidegrees converted to `celsius` (°C). |
+| `cpu_load` | `cpu_percent` is the busy fraction (0–100%) between two aggregate Linux CPU tick observations. Idle includes iowait. Guest ticks are already included in user/nice. First observation, counter reset, no elapsed ticks or failed read yields null. Independent `load_1m/5m/15m` are load averages in tasks. `cpu_count` counts logical CPUs. |
+| `memory` | `used_mb/total_mb/available_mb` in MiB and `used_percent`, from /proc/meminfo. |
+| `disk` | `used_gb/total_gb/free_gb` in GiB and `used_percent` on the database directory filesystem. |
+| `uptime` | `uptime_seconds` and `uptime_formatted` from /proc/uptime. |
+
+Metrics carry `collected_at`, `available` and `status` (ok/unavailable). Missing
+fields and nulls represent unavailable measurements. For `cpu_load`, availability
+refers to utilisation; load averages can still be present during warm-up.
+
+| Service key | Evidence at `checked_at` (UTC) |
+|---|---|
+| `api` | `running` identifies the responding process. A collected snapshot includes its PID. |
+| `collector` | `status` is running/stopped/unavailable from a configured, loaded systemd unit. `systemd_state` carries the observed unit state. Independently, `acquisition_status` is operational/stale/unavailable based on `last_cycle_at`, `age_seconds` and `node_id` from the newest usable persisted sample or matching heartbeat. |
+| `sqlite` | `readable` means a mode-checked history query succeeded (true even for an empty database, null if monitoring could not run). `last_persisted_at` is the acquisition time of the latest stored cycle. `persistence_status` is operational for a recent stored cycle, stale for an old cycle, unavailable without evidence or following a newer observed write failure. `status` also requires a successful read. No probe writes to SQLite. |
+| `mqtt` | `enabled` follows the publisher configuration (null if undetermined). `status` is disabled/reachable/unavailable. Reachable means a TCP connection to `broker` succeeded. `publisher_status` is disabled or unknown. Delivery requires independent subscriber evidence. |
+
+Overall `ok` requires all five resource measurements, a running collector unit,
+recent acquisition and persistence, and a disabled or reachable broker. Partial
+evidence yields `degraded`; no resource metrics or a failed snapshot yields
+`unavailable`. An expired cached snapshot reports `stale`.
+
+| Environment setting | Default and use |
+|---|---|
+| `NATUREPATH_HEALTH_INTERVAL_SECONDS` | 10 seconds between API refreshes, per process. |
+| `NATUREPATH_HEALTH_STALE_SECONDS` | Greater of 30 seconds or three refresh intervals. A cached snapshot older than this threshold is stale. |
+| `NATUREPATH_COLLECTOR_STALE_SECONDS` | 30 seconds, inclusive maximum age for recent acquisition and persistence. Allow for the configured acquisition interval. |
+| `NATUREPATH_COLLECTOR_UNIT` | Unset. NP-19 can supply the collector unit name to the API. Without it, process status is unavailable even during successful acquisition. |
+| `NATUREPATH_COLLECTOR_HEARTBEAT` | Defaults to `<resolved-db-path>.<mode>.heartbeat.json`. Both processes must see the same local path and mode. A separate writable location helps diagnose database-directory failures. |
+| MQTT endpoint | Use the [publisher settings](mqtt.md) in both processes. Only `NATUREPATH_MQTT_ENABLED=1` enables the probe. |
+
+Intervals and thresholds must be positive finite seconds. Invalid health settings
+log a warning and disable monitoring for that process. The collector uses the
+persisted cycle as its normal evidence. On failed writes it records a small
+atomic sidecar, throttled to the shorter of the health interval and half the
+collector threshold, and records recovery once. No broker or systemd probes run
+in acquisition. An unreadable sidecar can hide a write failure until stored
+evidence ages out. Identity includes resolved database path and mode. Earlier
+directory-wide heartbeat files are ignored.
+
+On the Pi, compare two successive uncached snapshots to CPU tick deltas over
+the same interval, thermal_zone0/temp, /proc/meminfo, filesystem usage and
+/proc/uptime. Check broker loss and a controlled failed SQLite write during
+acquisition and visitor feedback. NP-19 supplies service lifecycle and reboot
+evidence. Capture the dashboard with hardware mode and timestamps visible.
 
 ## Recorded trail API for NP-21
 

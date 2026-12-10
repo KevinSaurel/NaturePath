@@ -9,6 +9,9 @@ python -m pip install -e ".[mqtt,dht]"
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
+Run `node --test tests/monitoring_dashboard.cjs` for the dashboard rendering regression
+and `node --check src/naturepath/static/monitoring.js` for JavaScript syntax.
+
 The optional extras are needed only for the MQTT/DHT-specific paths. Most tests
 use fakes, temporary SQLite databases, Flask's test client or explicit simulation;
 the suite does not activate physical GPIO/I2C devices. The Mosquitto integration

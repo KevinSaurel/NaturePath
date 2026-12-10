@@ -39,6 +39,7 @@ supervision.
 
 - [LTCI scoring, profile constraints, freshness and limitations](trail-condition-index.md)
 - [Station REST and SQLite contracts](storage-api.md#json-contract)
+- [Recent analytics](storage-api.md#recent-analytics) and [system health](storage-api.md#system-health)
 - [Weather REST contract](weather.md#rest-contract-for-the-dashboard-analytics-and-openapi)
 - [MQTT payload and delivery behaviour](mqtt.md)
 - [Calibration export and profile format](calibration.md#records-profiles-and-exports)

@@ -717,3 +717,34 @@ public Project page remains HTTP 404. `git diff --check` passed.
 The Wiki is not published and the PR, three team reviews, independent teammate
 setup/run reproduction and PR review remain outstanding. Do not close #20 until
 the required publication and actual human evidence are attached.
+
+## 2026-12-10 UTC — Codex — NP-18 post-merge corrective patch
+
+Commit subject: `fix(monitoring): correct health and recent analytics contracts (Refs #18)`
+
+Reviewed PR #35 against its first parent and based the correction on remote
+main at `0921fcc`. GitHub shows #18 closed, P1 and Done in Sprint 3. Issues
+#19, #21 and #15 are open and In Progress. Their service, dashboard and
+OpenAPI requirements informed the contracts in docs/storage-api.md.
+
+Corrected CPU sampling, shared MQTT endpoint configuration and isolated health
+initialization in health.py, mqtt.py, collector.py and api.py. Health now
+distinguishes process evidence, acquisition, SQLite reads and recent writes.
+Normal persistence provides activity evidence without a second file write.
+analytics.py validates observations at acquisition time and uses the stored
+water and inclination factors. Dashboard JS and HTML restore environmental
+provenance, quality diagnostics, history gaps and expiry handling. Updated the
+documentation index, test guide and current handoff.
+
+Before commit, all 126 Python tests passed on Linux including local broker
+recovery. The Node dashboard rendering regression, JavaScript syntax and
+staged whitespace checks passed. Reviewed the staged paths and checked added
+text for credential patterns. Earlier Firefox simulation exercised the six
+dashboard endpoints and rendered a partial window with operational SQLite.
+New and updated tests cover analytics fixtures, startup and monitoring failure,
+health evidence and dashboard rendering.
+
+Personal review and Raspberry Pi validation remain pending. Compare health
+snapshots with Pi OS, exercise controlled broker and storage failures during
+visitor feedback, and capture the hardware dashboard. Publisher delivery still
+requires subscriber evidence. NP-19 owns service deployment and reboot tests.

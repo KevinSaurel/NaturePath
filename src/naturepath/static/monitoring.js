@@ -10,7 +10,6 @@
     history: null,
     health: null,
     analytics: null,
-    environment: null,
     noSamples: false,
     connection: 'loading',
     lastSuccessAt: null,
@@ -163,17 +162,24 @@
     }
   }
 
+  let expiryTimer;
   function renderClassification() {
+    window.clearTimeout(expiryTimer);
     const status = state.status;
-    const classification = status?.stale ? status.last_known : status?.current;
-    const classificationState = classification?.state || status?.state || 'unavailable';
-    const expired = Boolean(status?.stale && status?.last_known);
-    setBadge($('classification-state'), classificationState);
-    setText('classification-score', classification?.score ?? status?.score ?? '—');
+    const classification = status?.current || status?.last_known;
+    const deadline = Date.parse(classification?.valid_until);
+    const remaining = deadline - Date.now();
+    const expired = status?.stale || remaining <= 0;
+    if (!expired && Number.isFinite(remaining)) {
+      expiryTimer = window.setTimeout(renderClassification, remaining + 1);
+    }
+    const current = expired ? null : status?.current;
+    setBadge($('classification-state'), current?.state || 'unavailable');
+    setText('classification-score', current?.score ?? '—');
     setText(
       'classification-note',
       expired
-        ? 'Current data expired; showing the last known classification.'
+        ? `Current data expired; showing the last known classification. ${formatState(classification?.state)} · score ${classification?.score ?? '—'}`
         : classification
           ? 'Classification is based on the latest persisted acquisition cycle.'
           : state.noSamples
@@ -202,46 +208,32 @@
       setText('service-mqtt', 'Unavailable');
       setText('health-metrics', 'Unavailable');
     } else {
-      const badgeState = health.stale ? 'stale' : health.status;
+      const badgeState = health.stale && health.status !== 'unavailable' ? 'stale' : health.status;
       setBadge($('health-state'), badgeState);
 
       const cpuTemp = metrics.cpu_temperature;
-      setText(
-        'device-cpu-temp',
-        cpuTemp?.available ? `${cpuTemp.celsius.toFixed(1)} ${cpuTemp.unit || '°C'}` : 'Unavailable',
-      );
+      setText('device-cpu-temp', cpuTemp?.available && Number.isFinite(cpuTemp.celsius)
+        ? `${cpuTemp.celsius.toFixed(1)} ${cpuTemp.unit}` : 'Unavailable');
+      const load = metrics.cpu_load;
+      const utilisation = load?.available && Number.isFinite(load.cpu_percent)
+        ? `${load.cpu_percent.toFixed(1)}%` : 'Unavailable';
+      const averages = [load?.load_1m, load?.load_5m, load?.load_15m];
+      setText('device-cpu-load', averages.every(Number.isFinite)
+        ? `${utilisation} (load ${averages.join(' / ')})` : utilisation);
 
-      const cpuLoad = metrics.cpu_load;
-      setText(
-        'device-cpu-load',
-        cpuLoad?.available
-          ? `${cpuLoad.cpu_percent.toFixed(1)}% (load ${cpuLoad.load_1m} / ${cpuLoad.load_5m} / ${cpuLoad.load_15m})`
-          : 'Unavailable',
-      );
-
-      const memory = metrics.memory;
-      setText(
-        'device-memory',
-        memory?.available
-          ? `${memory.used_mb} / ${memory.total_mb} ${memory.unit || 'MB'} (${memory.used_percent}%)`
-          : 'Unavailable',
-      );
-
-      const disk = metrics.disk;
-      setText(
-        'device-disk',
-        disk?.available
-          ? `${disk.used_gb} / ${disk.total_gb} ${disk.unit || 'GB'} (${disk.used_percent}%)`
-          : 'Unavailable',
-      );
-
-      const uptime = metrics.uptime;
-      setText('device-uptime', uptime?.available ? uptime.uptime_formatted : 'Unavailable');
+      for (const [id, metric, used, total] of [
+        ['device-memory', metrics.memory, 'used_mb', 'total_mb'],
+        ['device-disk', metrics.disk, 'used_gb', 'total_gb'],
+      ]) {
+        setText(id, metric?.available && [metric[used], metric[total], metric.used_percent].every(Number.isFinite)
+          ? `${metric[used]} / ${metric[total]} ${metric.unit} (${metric.used_percent}%)` : 'Unavailable');
+      }
+      setText('device-uptime', metrics.uptime?.available && metrics.uptime.uptime_formatted || 'Unavailable');
 
       const collector = services.collector;
       if (collector) {
         const ageSuffix = typeof collector.age_seconds === 'number' ? ` (${formatAge(collector.age_seconds)})` : '';
-        setText('service-collector', `${formatState(collector.status)}${ageSuffix}`);
+        setText('service-collector', `${formatState(collector.status)} · acquisition ${formatState(collector.acquisition_status)}${ageSuffix}`);
       } else {
         setText('service-collector', 'Unavailable');
       }
@@ -252,16 +244,17 @@
       const mqttSvc = services.mqtt;
       if (!mqttSvc) {
         setText('service-mqtt', 'Unavailable');
-      } else if (!mqttSvc.enabled) {
+      } else if (mqttSvc.enabled === false) {
         setText('service-mqtt', 'DISABLED');
       } else {
-        setText('service-mqtt', `${formatState(mqttSvc.status)} (${mqttSvc.broker || ''})`);
+        setText('service-mqtt', `${formatState(mqttSvc.status)} · publisher ${formatState(mqttSvc.publisher_status)}`);
       }
 
       const staleTag = health.stale ? ' · STALE' : '';
       setText('health-metrics', `${formatTime(health.collected_at)}${staleTag}`);
     }
 
+    setText('service-sqlite', formatState(services.sqlite?.status));
     const latestSample = state.measurements;
     setText('node-id', latestSample?.node_id || services.collector?.node_id || 'Unavailable');
     setText('latest-acquisition', latestSample?.timestamp ? formatTime(latestSample.timestamp) : 'No persisted sample');
@@ -269,11 +262,10 @@
   }
 
   function readingQuality(reading) {
-    if (!reading) return {key: 'missing', label: 'Missing'};
-    if (reading.stale_now || reading.quality === 'stale') return {key: 'stale', label: 'Stale'};
-    if (reading.quality === 'missing' || reading.valid !== true) {
-      return {key: reading.quality === 'invalid' ? 'invalid' : 'missing', label: reading.quality || 'Missing'};
-    }
+    if (!reading || reading.quality === 'missing') return {key: 'missing', label: 'Missing'};
+    if (reading.quality === 'stale') return {key: 'stale', label: 'Stale'};
+    if (reading.valid !== true || reading.quality !== 'fresh') return {key: 'invalid', label: 'Invalid'};
+    if (reading.stale_now) return {key: 'stale', label: 'Stale'};
     return {key: 'fresh', label: 'Fresh'};
   }
 
@@ -309,6 +301,18 @@
       values.append(row);
     }
     card.append(values);
+    const measured = document.createElement('p');
+    measured.className = 'sensor-meta';
+    measured.textContent = reading?.measured_at
+      ? `${formatTime(reading.measured_at)} · ${formatAge(reading.age_s)}`
+      : 'No observation timestamp';
+    card.append(measured);
+    if (reading?.error) {
+      const error = document.createElement('p');
+      error.className = 'sensor-error';
+      error.textContent = reading.error;
+      card.append(error);
+    }
     return card;
   }
 
@@ -327,7 +331,7 @@
       grid.append(empty);
       return;
     }
-    setText('readings-timestamp', `Sampled ${formatTime(sample.timestamp)}`);
+    setText('readings-timestamp', `Sample ${sample.sample_id} · ${formatTime(sample.timestamp)}`);
     grid.replaceChildren();
     const sensors = sample.sensors || {};
     for (const name of Object.keys(sensorMeta)) {
@@ -335,115 +339,152 @@
     }
   }
 
-  function renderHistoryChart(cyclesList) {
-    const canvas = $('history-chart');
-    const emptyEl = $('history-empty');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    if (!cyclesList.length) {
-      if (emptyEl) emptyEl.hidden = false;
-      return;
-    }
-    if (emptyEl) emptyEl.hidden = true;
-
-    const ordered = [...cyclesList].reverse();
-    const pad = {top: 18, right: 20, bottom: 26, left: 48};
-    const w = canvas.width - pad.left - pad.right;
-    const h = canvas.height - pad.top - pad.bottom;
-
-    ctx.strokeStyle = '#d8e0d8';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i += 1) {
-      const y = pad.top + (h * i) / 4;
-      ctx.beginPath();
-      ctx.moveTo(pad.left, y);
-      ctx.lineTo(pad.left + w, y);
-      ctx.stroke();
-    }
-
-    const extractSeries = (sensorName) => ordered.map((cycle) => {
-      const r = cycle?.sample?.sensors?.[sensorName];
-      const ok = r && r.valid === true && r.quality !== 'missing' && r.quality !== 'invalid';
-      const val = ok ? r?.values?.raw : null;
-      return typeof val === 'number' && Number.isFinite(val) ? val : null;
-    });
-
-    const moisture = extractSeries('moisture');
-    const water = extractSeries('water');
-    const allNums = [...moisture, ...water].filter((v) => v !== null);
-    const minVal = allNums.length ? Math.min(0, ...allNums) : 0;
-    const maxVal = allNums.length ? Math.max(4095, ...allNums) : 4095;
-    const span = Math.max(1, maxVal - minVal);
-
-    const xFor = (idx) => pad.left + (ordered.length === 1 ? w / 2 : (idx / (ordered.length - 1)) * w);
-    const yFor = (val) => pad.top + h - ((val - minVal) / span) * h;
-
-    const drawSeries = (series, color) => {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      let penDown = false;
-      series.forEach((val, idx) => {
-        const x = xFor(idx);
-        if (val === null) {
-          penDown = false;
-          ctx.save();
-          ctx.strokeStyle = '#b42318';
-          ctx.lineWidth = 1.5;
-          const yMiss = pad.top + h - 8;
-          ctx.beginPath();
-          ctx.moveTo(x - 3, yMiss - 3);
-          ctx.lineTo(x + 3, yMiss + 3);
-          ctx.moveTo(x + 3, yMiss - 3);
-          ctx.lineTo(x - 3, yMiss + 3);
-          ctx.stroke();
-          ctx.restore();
-          return;
-        }
-        const y = yFor(val);
-        if (!penDown) {
-          ctx.moveTo(x, y);
-          penDown = true;
-        } else {
-          ctx.lineTo(x, y);
-        }
-      });
-      ctx.stroke();
-    };
-
-    drawSeries(moisture, '#2f6f4e');
-    drawSeries(water, '#1d5fa7');
-  }
-
-  function renderHistory() {
-    const cyclesList = Array.isArray(state.history?.cycles) ? state.history.cycles : [];
-    setText('history-count', `${cyclesList.length} / ${MAX_CYCLES} cycles`);
-    renderHistoryChart(cyclesList);
-
-    const qualityBox = $('history-quality');
-    if (qualityBox) {
-      const p = qualityBox.querySelector('p');
-      if (p) {
-        if (!cyclesList.length) {
-          p.textContent = 'No acquisition cycles persisted in this mode yet.';
-        } else {
-          let invalidSensors = 0;
-          for (const cycle of cyclesList) {
-            const sensors = cycle?.sample?.sensors || {};
-            for (const reading of Object.values(sensors)) {
-              if (!reading || reading.valid !== true || reading.quality === 'missing' || reading.quality === 'invalid') {
-                invalidSensors += 1;
-              }
-            }
-          }
-          p.textContent = invalidSensors === 0
-            ? `All ${cyclesList.length} recent cycles contain valid sensor readings.`
-            : `${invalidSensors} missing or invalid sensor readings detected across ${cyclesList.length} cycles.`;
+  function historyIssues(cycles) {
+    const issues = [];
+    for (const cycle of cycles) {
+      const sample = cycle?.sample || {};
+      for (const name of new Set([...Object.keys(sensorMeta), ...Object.keys(sample.sensors || {})])) {
+        const reading = sample.sensors?.[name];
+        if (!reading || reading.valid !== true || reading.quality !== 'fresh') {
+          issues.push({
+            timestamp: sample.timestamp,
+            sensor: sensorMeta[name]?.label || name,
+            quality: reading?.quality || 'missing',
+            error: reading?.error || 'No valid reading was stored',
+          });
         }
       }
     }
+    return issues;
+  }
+
+  function renderHistoryQuality(cycles) {
+    const summary = $('history-quality');
+    const list = $('history-issues');
+    const issues = historyIssues(cycles);
+    if (summary) {
+      const detail = summary.querySelector('p');
+      if (detail) {
+        detail.textContent = cycles.length
+          ? `${issues.length} missing, invalid or stale sensor readings across ${cycles.length} cycles.`
+          : 'No persisted cycles are available.';
+      }
+    }
+    if (!list) return;
+    list.replaceChildren();
+    const visible = issues.slice(0, 20);
+    for (const issue of visible) {
+      const item = document.createElement('li');
+      item.textContent = `${formatTime(issue.timestamp)} · ${issue.sensor}: ${issue.quality} — ${issue.error}`;
+      list.append(item);
+    }
+    if (issues.length > visible.length) {
+      const item = document.createElement('li');
+      item.textContent = `${issues.length - visible.length} more quality issues are present in the 100-cycle window.`;
+      list.append(item);
+    }
+    list.hidden = !issues.length;
+  }
+
+  function drawChart(cycles) {
+    const canvas = $('history-chart');
+    if (!canvas || !cycles.length) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const bounds = canvas.getBoundingClientRect();
+    const width = Math.max(320, Math.round(bounds.width || 700));
+    const height = 250;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+
+    const plot = {left: 42, right: width - 14, top: 14, bottom: height - 34};
+    const ordered = cycles.slice().reverse();
+    const times = ordered.map(cycle => Date.parse(cycle.sample.timestamp));
+    const duration = times[times.length - 1] - times[0];
+    const xAt = index => duration > 0
+      ? plot.left + (times[index] - times[0]) / duration * (plot.right - plot.left)
+      : (plot.left + plot.right) / 2;
+    const yAt = (value) => plot.bottom - value / 4095 * (plot.bottom - plot.top);
+
+    context.font = '12px system-ui';
+    context.lineWidth = 1;
+    context.textAlign = 'right';
+    context.fillStyle = '#5d7468';
+    context.strokeStyle = '#d7e4dc';
+    for (const value of [0, 2048, 4095]) {
+      const y = yAt(value);
+      context.beginPath();
+      context.moveTo(plot.left, y);
+      context.lineTo(plot.right, y);
+      context.stroke();
+      context.fillText(String(value), plot.left - 7, y + 4);
+    }
+
+    const series = [
+      {name: 'moisture', color: '#17644a'},
+      {name: 'water', color: '#287a9d'},
+    ];
+    for (const item of series) {
+      context.strokeStyle = item.color;
+      context.fillStyle = item.color;
+      context.lineWidth = 2;
+      context.beginPath();
+      let drawing = false;
+      for (let index = 0; index < ordered.length; index += 1) {
+        const reading = ordered[index]?.sample?.sensors?.[item.name];
+        const value = reading?.values?.raw;
+        const valid = reading?.valid === true && reading?.quality === 'fresh'
+          && reading.units?.raw === 'count' && Number.isFinite(value);
+        if (!valid) {
+          drawing = false;
+          continue;
+        }
+        const x = xAt(index);
+        const y = yAt(value);
+        context.fillRect(x - 1.5, y - 1.5, 3, 3);
+        if (drawing) context.lineTo(x, y); else context.moveTo(x, y);
+        drawing = true;
+      }
+      context.stroke();
+    }
+
+    context.fillStyle = '#a4382e';
+    context.font = 'bold 15px system-ui';
+    context.textAlign = 'center';
+    ordered.forEach((cycle, index) => {
+      const sensors = cycle?.sample?.sensors || {};
+      const hasBadReading = Object.keys(sensorMeta).some(name => (
+        sensors[name]?.valid !== true || sensors[name]?.quality !== 'fresh'
+      ));
+      if (hasBadReading) context.fillText('×', xAt(index), plot.bottom + 18);
+    });
+    context.fillStyle = '#5d7468';
+    context.font = '12px system-ui';
+    context.textAlign = 'left';
+    context.fillText(formatTime(ordered[0]?.sample?.timestamp), plot.left, height - 8);
+    context.textAlign = 'right';
+    context.fillText(formatTime(ordered[ordered.length - 1]?.sample?.timestamp), plot.right, height - 8);
+  }
+
+  function renderHistory() {
+    const cycles = Array.isArray(state.history?.cycles)
+      ? state.history.cycles.slice(0, MAX_CYCLES)
+      : [];
+    const canvas = $('history-chart');
+    const empty = $('history-empty');
+    setText('history-count', `${cycles.length} / ${MAX_CYCLES} cycles`);
+    if (canvas) canvas.hidden = !cycles.length;
+    if (empty) {
+      empty.hidden = Boolean(cycles.length);
+      empty.textContent = state.history
+        ? 'No persisted acquisition history is available.'
+        : 'Waiting for a successful history response…';
+    }
+    renderHistoryQuality(cycles);
+    drawChart(cycles);
   }
 
   function renderAnalytics() {
@@ -479,57 +520,54 @@
     const items = Array.isArray(analytics.items) ? analytics.items : [];
     const table = document.createElement('table');
     table.className = 'analytics-table';
-    table.innerHTML = `
-      <thead>
-        <tr>
-          <th>Measurement</th>
-          <th>Mean</th>
-          <th>Median</th>
-          <th>Unit</th>
-          <th>Valid samples</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    `;
-    const tbody = table.querySelector('tbody');
+    const header = table.createTHead().insertRow();
+    for (const label of ['Measurement', 'Mean', 'Median', 'Unit', 'Valid samples']) {
+      const cell = document.createElement('th');
+      cell.textContent = label;
+      header.append(cell);
+    }
+    const tbody = table.createTBody();
 
     for (const item of items) {
       const row = document.createElement('tr');
       const countText = `${item.valid_count} / ${item.total_cycles}`;
-      row.innerHTML = `
-        <td>${item.label}</td>
-        <td><strong>${item.available ? formatValue(item.mean) : 'No valid data'}</strong></td>
-        <td>${item.available ? formatValue(item.median) : '—'}</td>
-        <td>${item.unit || '—'}</td>
-        <td>${countText}</td>
-      `;
+      for (const value of [item.label, item.available ? formatValue(item.mean) : 'No valid data',
+        item.available ? formatValue(item.median) : '—', item.unit || '—', countText]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
       tbody.append(row);
     }
 
     container.replaceChildren(table);
   }
 
-  function renderEnvironment() {
-    const env = state.environment;
-    if (!env) {
-      setText('environment-status', state.noSamples ? 'Waiting for station samples…' : 'Ambient context unavailable.');
-      setText('environment-temperature', '');
-      setText('environment-humidity', '');
-      return;
+  function renderEnvironment(result) {
+    const data = result.status === 'fulfilled' ? result.value : null;
+    const messages = [];
+    if (!data) messages.push('Ambient conditions unavailable.');
+    else {
+      if (data.weather_status !== 'not_needed') {
+        messages.push(`Local DHT11 data incomplete or expired (${data.local_error || data.local_quality}).`);
+        if (Object.values(data.measurements || {}).some(field => field.fallback)) {
+          messages.push('Warning: estimated weather replaces missing local data.');
+        } else {
+          messages.push(`Weather fallback: ${formatState(data.weather_status)}.`);
+        }
+      } else messages.push('Local sensor readings are fresh.');
     }
-    setText('environment-status', `Source: ${env.source || 'station'}`);
-    setText(
-      'environment-temperature',
-      env.temperature_c !== null && env.temperature_c !== undefined
-        ? `Ambient temperature: ${formatValue(env.temperature_c)} °C`
-        : 'Ambient temperature: unavailable',
-    );
-    setText(
-      'environment-humidity',
-      env.humidity_pct !== null && env.humidity_pct !== undefined
-        ? `Ambient humidity: ${formatValue(env.humidity_pct)} %`
-        : 'Ambient humidity: unavailable',
-    );
+    setText('environment-status', messages.join(' '));
+    for (const [field, label, id] of [
+      ['temperature_c', 'Temperature', 'environment-temperature'],
+      ['humidity_pct', 'Humidity', 'environment-humidity'],
+    ]) {
+      const reading = data?.measurements?.[field];
+      const detail = reading?.fresh
+        ? `${formatValue(reading.value)} ${reading.unit} · ${reading.fallback ? 'Open-Meteo estimate' : 'Local DHT11'} · ${formatTime(reading.observed_at)}`
+        : 'Unavailable';
+      setText(id, `${label}: ${detail}`);
+    }
   }
 
   async function refresh() {
@@ -539,7 +577,7 @@
       const [statusRes, measurementsRes, historyRes, healthRes, analyticsRes, envRes] = await Promise.allSettled([
         getJson('/status'),
         getJson('/measurements'),
-        getJson(`/history?limit=${MAX_CYCLES}`),
+        getJson('/history?limit=100'),
         getJson('/system/health'),
         getJson(`/analytics?limit=${MAX_CYCLES}`),
         getJson('/environment'),
@@ -550,25 +588,21 @@
       state.history = historyRes.status === 'fulfilled' ? historyRes.value : null;
       state.health = healthRes.status === 'fulfilled' ? healthRes.value : null;
       state.analytics = analyticsRes.status === 'fulfilled' ? analyticsRes.value : null;
-      state.environment = envRes.status === 'fulfilled' ? envRes.value : null;
 
-      const anySuccess = [statusRes, measurementsRes, historyRes, healthRes, analyticsRes].some(
-        (res) => res.status === 'fulfilled',
-      );
+      const results = [statusRes, measurementsRes, historyRes, healthRes, analyticsRes, envRes];
+      const failures = results.filter(r => r.status === 'rejected' && !isNoSamples(r.reason));
+      const responded = results.some(r => r.status === 'fulfilled' || r.reason?.status);
       state.noSamples = statusRes.status === 'rejected' && isNoSamples(statusRes.reason);
-
-      if (anySuccess) {
+      if (results.some(r => r.status === 'fulfilled')) {
         state.lastSuccessAt = new Date().toISOString();
-        setConnection('online', 'API ONLINE');
         setText('last-refresh', formatTime(state.lastSuccessAt));
-        showMessage(
-          state.noSamples ? 'Station API is online. Waiting for the first persisted acquisition cycle.' : '',
-          state.noSamples ? 'info' : '',
-        );
+      }
+      if (!failures.length) {
+        setConnection('online', 'API ONLINE');
+        showMessage(state.noSamples ? 'Station API is online. Waiting for the first persisted cycle.' : '');
       } else {
-        setConnection('offline', 'API OFFLINE');
-        const firstErr = [healthRes, statusRes, measurementsRes].find((r) => r.status === 'rejected');
-        showMessage(firstErr?.reason?.message || 'Unable to reach the station API.', 'error');
+        setConnection(responded ? 'degraded' : 'offline', responded ? 'API DEGRADED' : 'API OFFLINE');
+        showMessage(failures[0].reason.message, responded ? 'warning' : 'error');
       }
 
       applyMode();
@@ -577,11 +611,13 @@
       renderMeasurements();
       renderHistory();
       renderAnalytics();
-      renderEnvironment();
+      renderEnvironment(envRes);
     } finally {
       refreshInFlight = false;
     }
   }
+
+  window.addEventListener('resize', () => drawChart(state.history?.cycles || []));
 
   document.addEventListener('DOMContentLoaded', () => {
     refresh();
