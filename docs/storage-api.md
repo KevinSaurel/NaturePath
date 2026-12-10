@@ -234,6 +234,9 @@ the same interval, thermal_zone0/temp, /proc/meminfo, filesystem usage and
 acquisition and visitor feedback. NP-19 supplies service lifecycle and reboot
 evidence. Capture the dashboard with hardware mode and timestamps visible.
 
+The [PR #37 Raspberry Pi validation record](evidence/np-18/README.md) lists
+the operator's observations and the two checks carried forward to NP-14.
+
 ## Recorded trail API for NP-21
 
 All four routes use the same mode and error envelope as monitoring and accept no

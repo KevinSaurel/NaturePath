@@ -748,3 +748,25 @@ Personal review and Raspberry Pi validation remain pending. Compare health
 snapshots with Pi OS, exercise controlled broker and storage failures during
 visitor feedback, and capture the hardware dashboard. Publisher delivery still
 requires subscriber evidence. NP-19 owns service deployment and reboot tests.
+
+## 2026-12-10 UTC — Codex — NP-18 Raspberry Pi hardware validation
+
+Commit subject: `docs(monitoring): record Raspberry Pi validation of PR #37 (Refs #18)`
+
+The station operator's PR #37 hardware run supersedes the pending Pi checks
+in the preceding entry. Recorded the run in docs/evidence/np-18/README.md,
+linked it from the documentation index and storage/API guide, and updated
+the handoff in docs/agent-context.md. The operator reported 126/126 Python
+tests passing in grove_env, physical acquisition and valid LTCI, device health
+consistent with Pi OS, acquisition continuing through SQLite write failure
+and subsequent persistence recovery, MQTT broker failure detection and
+automatic publication recovery, and a visual check of the hardware dashboard,
+environmental provenance and analytics.
+
+Codex checked local documentation link targets and staged whitespace. The test
+count and physical observations come from the operator. Codex did not rerun
+the application suite for this documentation change. GitHub and Project 2
+showed #18 closed/Done (P1) and #14 open/In Progress (P0), both in Sprint 3.
+NP-14 still needs a same-interval numerical CPU utilisation comparison and
+physical button-triggered LCD, LED bar and buzzer observations during the
+SQLite and broker failures. PR #37 remains open for review.

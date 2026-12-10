@@ -19,8 +19,14 @@ estimates per field.
 
 The local Python suite passed all 126 tests, including Mosquitto recovery.
 The Node rendering regression and syntax check passed. A Firefox simulation
-exercised the six dashboard reads. Personal code review and physical Pi
-comparisons, controlled failures and a hardware-mode screenshot are pending.
+exercised the six dashboard reads. The operator subsequently confirmed 126/126
+tests on the Pi in `grove_env`, physical acquisition and valid LTCI, health
+metrics consistent with Raspberry Pi OS, SQLite and MQTT failure detection
+and recovery, and a visual check of the hardware dashboard, environmental
+provenance and analytics. See the [Pi evidence](evidence/np-18/README.md).
+The hardware-mode screenshot has not been supplied. NP-14 retains the exact
+CPU utilisation comparison and physical actuator checks during both failures.
+PR #37 is open for review.
 
 ## Issue #20 documentation consolidation — 9 December 2026 (UTC)
 
