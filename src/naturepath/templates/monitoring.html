@@ -80,6 +80,7 @@
           <div><dt>System uptime</dt><dd id="device-uptime">Unavailable</dd></div>
           <div><dt>Collector service</dt><dd id="service-collector">Unavailable</dd></div>
           <div><dt>REST API service</dt><dd id="service-api">Unavailable</dd></div>
+          <div><dt>SQLite persistence</dt><dd id="service-sqlite">Unavailable</dd></div>
           <div><dt>MQTT broker</dt><dd id="service-mqtt">Unavailable</dd></div>
           <div><dt>Station node</dt><dd id="node-id">Unavailable</dd></div>
           <div><dt>Latest acquisition</dt><dd id="latest-acquisition">Unavailable</dd></div>
@@ -119,7 +120,7 @@
       <div class="chart-legend" aria-label="Chart legend">
         <span><i class="legend-line moisture-line"></i>Moisture</span>
         <span><i class="legend-line water-line"></i>Water</span>
-        <span><i class="legend-mark">×</i>Missing or invalid</span>
+        <span><i class="legend-mark">×</i>Missing, stale or invalid</span>
       </div>
       <div id="history-quality" class="quality-summary">
         <strong>Data quality</strong>

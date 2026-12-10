@@ -1,50 +1,61 @@
 """Recent environmental window analytics (up to the latest 100 acquisition cycles)."""
-import math
 import statistics
 from datetime import datetime, timezone
+from itertools import islice
+
+from .sample import UNITS, finite
 
 DEFAULT_WINDOW_SIZE = 100
 MAX_WINDOW_SIZE = 100
 
 METRIC_SPECS = (
     ('ambient_temperature', 'Ambient air temperature (DHT11)', 'environment', 'temperature_c', '°C'),
-    ('ambient_humidity', 'Ambient relative humidity (DHT11)', 'environment', 'humidity_pct', '%'),
-    ('soil_moisture_raw', 'Soil moisture (raw ADC)', 'moisture', 'raw', 'raw'),
+    ('ambient_humidity', 'Ambient relative humidity (DHT11)', 'environment', 'humidity_pct', '%RH'),
+    ('soil_moisture_raw', 'Soil moisture (raw ADC)', 'moisture', 'raw', 'count'),
     ('soil_moisture_mv', 'Soil moisture (voltage)', 'moisture', 'millivolts', 'mV'),
-    ('water_level_raw', 'Water level (raw ADC)', 'water', 'raw', 'raw'),
+    ('water_level_raw', 'Water level (raw ADC)', 'water', 'raw', 'count'),
     ('water_level_mv', 'Water level (voltage)', 'water', 'millivolts', 'mV'),
+    ('calibrated_inclination', 'Calibrated inclination', 'accelerometer', 'calibrated_tilt_deg', 'deg'),
     ('station_tilt_deg', 'Station tilt angle', 'accelerometer', 'tilt_deg', 'deg'),
 )
 
 
-def extract_valid_numeric(reading, field_name):
-    """Return (float_value, unit) if the reading and field are valid, else (None, None)."""
+def _value(cycle, sensor, field, unit):
+    sample = cycle['sample']
+    reading = sample.get('sensors', {}).get(sensor)
     if not isinstance(reading, dict):
-        return None, None
-    if reading.get('valid') is not True:
-        return None, None
-    if reading.get('quality') in ('missing', 'invalid', 'stale'):
-        return None, None
-
-    values = reading.get('values')
-    if not isinstance(values, dict) or field_name not in values:
-        return None, None
-
-    raw_value = values[field_name]
-    if isinstance(raw_value, bool) or not isinstance(raw_value, (int, float)):
-        return None, None
-    numeric = float(raw_value)
-    if not math.isfinite(numeric):
-        return None, None
-
-    units = reading.get('units')
-    unit = None
-    if isinstance(units, dict):
-        candidate = units.get(field_name)
-        if isinstance(candidate, str) and candidate.strip():
-            unit = candidate.strip()
-
-    return numeric, unit
+        return None
+    values, units = reading.get('values'), reading.get('units')
+    if not isinstance(values, dict) or not isinstance(units, dict):
+        return None
+    quality = reading.get('quality')
+    partial_dht = (sensor == 'environment' and quality == 'invalid'
+                   and any(values.get(key) is None for key in UNITS[sensor]))
+    if not partial_dht and (reading.get('valid') is not True or quality != 'fresh' or reading.get('error')):
+        return None
+    try:
+        acquired = datetime.fromisoformat(sample['timestamp'])
+        observed = datetime.fromisoformat(reading['measured_at'])
+        age = (acquired - observed).total_seconds()
+    except (KeyError, ValueError, TypeError):
+        return None
+    maximum = reading.get('max_age_s')
+    if not finite(maximum) or maximum <= 0 or not 0 <= age <= maximum:
+        return None
+    if field == 'calibrated_tilt_deg':
+        if any(units.get(axis) != 'g' or not finite(values.get(axis)) for axis in ('x_g', 'y_g', 'z_g')):
+            return None
+        factor = cycle.get('classification', {}).get('factors', {}).get('inclination') or {}
+        value = factor.get(field)
+    else:
+        if units.get(field) != unit:
+            return None
+        value = values.get(field)
+    if not finite(value):
+        return None
+    if sensor == 'environment' and not 0 <= value <= (50 if field == 'temperature_c' else 100):
+        return None
+    return value
 
 
 def _window_time_range(window):
@@ -82,11 +93,11 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
     if not isinstance(window_size, int) or isinstance(window_size, bool) or not 1 <= window_size <= MAX_WINDOW_SIZE:
         raise ValueError(f'window_size must be an integer between 1 and {MAX_WINDOW_SIZE}')
 
-    window = list(cycle_list)[:window_size]
+    window = list(islice(cycle_list, window_size))
     for cycle in window:
         sample = cycle.get('sample') if isinstance(cycle, dict) else None
         cycle_mode = sample.get('mode') if isinstance(sample, dict) else None
-        if cycle_mode is not None and cycle_mode != mode:
+        if cycle_mode != mode:
             raise ValueError(f'Mixed acquisition modes in analytics window: expected {mode}, got {cycle_mode}')
 
     cycle_count = len(window)
@@ -102,18 +113,8 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
     items = []
 
     for metric_key, label, sensor_name, field_name, default_unit in METRIC_SPECS:
-        valid_values = []
-        resolved_unit = default_unit
-
-        for cycle in window:
-            sample = cycle.get('sample') if isinstance(cycle, dict) else None
-            sensors = sample.get('sensors') if isinstance(sample, dict) else None
-            reading = sensors.get(sensor_name) if isinstance(sensors, dict) else None
-            value, unit = extract_valid_numeric(reading, field_name)
-            if value is not None:
-                valid_values.append(value)
-                if unit is not None:
-                    resolved_unit = unit
+        valid_values = [value for cycle in window
+                        if (value := _value(cycle, sensor_name, field_name, default_unit)) is not None]
 
         valid_count = len(valid_values)
         excluded_count = cycle_count - valid_count
@@ -124,7 +125,7 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
             'label': label,
             'sensor': sensor_name,
             'field': field_name,
-            'unit': resolved_unit,
+            'unit': default_unit,
             'valid_count': valid_count,
             'excluded_count': excluded_count,
             'total_cycles': cycle_count,
@@ -138,6 +139,18 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
         metrics[metric_key] = entry
         items.append(entry)
 
+    distribution = dict.fromkeys(('good', 'caution', 'poor', 'unavailable'), 0)
+    detected = water_count = 0
+    for cycle in window:
+        classification = cycle.get('classification', {})
+        state = classification.get('state')
+        distribution[state if state in distribution else 'unavailable'] += 1
+        factor = classification.get('factors', {}).get('surface_water') or {}
+        condition = factor.get('condition')
+        if condition in ('DETECTED', 'NOT_DETECTED') and _value(cycle, 'water', 'raw', 'count') is not None:
+            water_count += 1
+            detected += condition == 'DETECTED'
+
     return {
         'mode': mode,
         'window_size': window_size,
@@ -146,6 +159,11 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
         'time_range': _window_time_range(window),
         'computed_at': timestamp_iso,
         'stale_handling': 'Cycles with missing, invalid, or stale sensor readings are excluded per metric.',
+        'ltci': dict(distribution=distribution, valid_count=cycle_count - distribution['unavailable'],
+                     excluded_count=distribution['unavailable']),
+        'surface_water': dict(detected_count=detected, valid_count=water_count,
+                              excluded_count=cycle_count - water_count, unit='%',
+                              detected_percent=round(100 * detected / water_count, 2) if water_count else None),
         'metrics': metrics,
         'items': items,
     }

@@ -39,6 +39,7 @@ supervision.
 
 - [LTCI scoring, profile constraints, freshness and limitations](trail-condition-index.md)
 - [Station REST and SQLite contracts](storage-api.md#json-contract)
+- [Recent analytics](storage-api.md#recent-analytics) and [system health](storage-api.md#system-health)
 - [Weather REST contract](weather.md#rest-contract-for-the-dashboard-analytics-and-openapi)
 - [MQTT payload and delivery behaviour](mqtt.md)
 - [Calibration export and profile format](calibration.md#records-profiles-and-exports)
@@ -57,6 +58,7 @@ by [issue #15](https://github.com/KevinSaurel/NaturePath/issues/15).
 - [NP-12 feedback validation](evidence/np-12/validation.md)
 - [NP-16 environmental fallback validation](evidence/np-16/README.md)
 - [NP-17 MQTT validation](evidence/np-17/README.md)
+- [NP-18 Raspberry Pi health, analytics and failure recovery](evidence/np-18/README.md)
 - [NP-23 recorded trail and visitor feedback validation](evidence/np-23/README.md)
 
 Operator-confirmed results are identified as such in each report. Automated

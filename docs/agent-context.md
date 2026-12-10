@@ -1,6 +1,32 @@
 # Current agent handoff context
 
-Last updated: 9 December 2026 (UTC).
+Last updated: 10 December 2026 (UTC).
+
+## Issue #18 post-merge correction — 10 December 2026 (UTC)
+
+PR #35 merged at `0921fcc`. The corrective branch
+`fix/np-18-health-analytics` starts there. GitHub lists #18 closed and
+Project 2 lists it Done, P1, Sprint 3. Issues #19, #21 and #15 are open and
+In Progress in Sprint 3. The earlier #20 branch handoff below predates its
+merge via PR #36.
+
+NP-21 and NP-15 can use the [analytics](storage-api.md#recent-analytics)
+and [health](storage-api.md#system-health) contracts. NP-19 supplies the
+collector unit name and matching process environments. The API reports
+process state, acquisition activity and persistence independently. The
+dashboard distinguishes expired classifications and identifies weather
+estimates per field.
+
+The local Python suite passed all 126 tests, including Mosquitto recovery.
+The Node rendering regression and syntax check passed. A Firefox simulation
+exercised the six dashboard reads. The operator subsequently confirmed 126/126
+tests on the Pi in `grove_env`, physical acquisition and valid LTCI, health
+metrics consistent with Raspberry Pi OS, SQLite and MQTT failure detection
+and recovery, and a visual check of the hardware dashboard, environmental
+provenance and analytics. See the [Pi evidence](evidence/np-18/README.md).
+The hardware-mode screenshot has not been supplied. NP-14 retains the exact
+CPU utilisation comparison and physical actuator checks during both failures.
+PR #37 is open for review.
 
 ## Issue #20 documentation consolidation — 9 December 2026 (UTC)
 

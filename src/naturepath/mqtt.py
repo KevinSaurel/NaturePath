@@ -8,26 +8,35 @@ from threading import Event, Thread
 from .storage import encode
 
 
+def broker_from_env():
+    """Return the configured publisher endpoint, or None when disabled."""
+    enabled = os.getenv('NATUREPATH_MQTT_ENABLED', '0')
+    if enabled == '0':
+        return None
+    if enabled != '1':
+        raise ValueError('NATUREPATH_MQTT_ENABLED must be 0 or 1')
+    host = os.getenv('NATUREPATH_MQTT_HOST', '127.0.0.1').strip()
+    port = int(os.getenv('NATUREPATH_MQTT_PORT', '1883'))
+    if not host or not 1 <= port <= 65535:
+        raise ValueError('MQTT requires a host and a port from 1 to 65535')
+    return host, port
+
+
 @contextmanager
 def mqtt_output():
     """Yield a non-blocking cycle sink, or None when MQTT is disabled."""
-    enabled = os.getenv('NATUREPATH_MQTT_ENABLED', '0')
-    if enabled == '0':
+    broker = broker_from_env()
+    if broker is None:
         yield None
         return
-    if enabled != '1':
-        raise ValueError('NATUREPATH_MQTT_ENABLED must be 0 or 1')
+    host, port = broker
     try:
         from paho.mqtt import client as mqtt
     except ImportError as exc:
         raise ValueError('MQTT requires the NaturePath mqtt extra') from exc
 
-    host = os.getenv('NATUREPATH_MQTT_HOST', '127.0.0.1').strip()
-    port = int(os.getenv('NATUREPATH_MQTT_PORT', '1883'))
     topic = os.getenv('NATUREPATH_MQTT_TOPIC', 'naturepath/v1/cycles')
     qos = int(os.getenv('NATUREPATH_MQTT_QOS', '0'))
-    if not host or not 1 <= port <= 65535:
-        raise ValueError('MQTT requires a host and a port from 1 to 65535')
     if not topic.strip() or any(c in topic for c in ('+', '#', '\0')) or len(topic.encode()) > 65535:
         raise ValueError('MQTT requires a non-empty publish topic without wildcards')
     if qos not in (0, 1, 2):

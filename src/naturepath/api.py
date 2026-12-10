@@ -7,7 +7,7 @@ from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from .analytics import DEFAULT_WINDOW_SIZE, MAX_WINDOW_SIZE, recent_analytics
-from .health import HealthMonitor, safe_collect_health
+from .health import configured_monitor, safe_collect_health
 from .weather import WeatherCache, effective_environment
 from .storage import Database, cycles
 from .trail import CaptureError, capture_point, reset_trail, trail_points, trail_summary
@@ -66,7 +66,7 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
     db = database or Database.from_env()
 
     weather = weather or WeatherCache(clock)
-    monitor = health_monitor or HealthMonitor.from_env(db, clock=clock)
+    monitor = health_monitor if health_monitor is not None else configured_monitor(db, clock=clock)
 
     def error(code, message, status):
         return jsonify(error=dict(code=code, message=message), mode=db.mode), status
@@ -178,7 +178,7 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
 
     @app.get('/api/v1/system/health')
     def system_health():
-        return jsonify(safe_collect_health(monitor))
+        return jsonify(safe_collect_health(monitor, mode=db.mode))
 
     @app.get('/api/v1/trail/points')
     def points():
