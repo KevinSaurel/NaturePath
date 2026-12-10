@@ -1,0 +1,82 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/v1/measurements/water",
+    "status": 200,
+    "body": {
+      "calibrated_tilt_deg": 0.0,
+      "level_reference": {
+        "capture_id": "synthetic-level",
+        "error": null,
+        "reference_g": [
+          0,
+          0,
+          1
+        ],
+        "status": "applied"
+      },
+      "mode": "simulation",
+      "node_id": "demo",
+      "reading": {
+        "age_s": 0.0,
+        "cached": false,
+        "error": null,
+        "max_age_s": 10,
+        "measured_at": "2026-12-01T00:00:00+00:00",
+        "quality": "fresh",
+        "stale_now": false,
+        "units": {
+          "millivolts": "mV",
+          "raw": "count"
+        },
+        "valid": true,
+        "values": {
+          "millivolts": 2821,
+          "raw": 3500
+        }
+      },
+      "sample_id": "00000000000000000000000000000001",
+      "schema_version": 1,
+      "sensor": "water",
+      "timestamp": "2026-12-01T00:00:00+00:00"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trail/summary",
+    "status": 200,
+    "body": {
+      "context": "recorded_demo",
+      "distribution": {
+        "caution": 0,
+        "good": 0,
+        "poor": 0,
+        "unknown": 5
+      },
+      "first_caution": null,
+      "first_poor": null,
+      "first_unknown": {
+        "distance_m": 0,
+        "point_id": "entrance"
+      },
+      "mode": "simulation",
+      "recorded_count": 0,
+      "score": null,
+      "state": "unavailable",
+      "total_count": 5,
+      "worst_known_score": null
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/history?limit=501",
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "invalid_query",
+        "message": "limit must be an integer from 1 to 500"
+      },
+      "mode": "simulation"
+    }
+  }
+]

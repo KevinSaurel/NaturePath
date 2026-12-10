@@ -1,0 +1,4 @@
+# Development-only validation tools. Install alongside the station package in a development venv.
+openapi-spec-validator>=0.7.2,<0.8
+jsonschema[format]>=4.22,<5
+PyYAML>=6,<7

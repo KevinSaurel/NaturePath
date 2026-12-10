@@ -35,10 +35,9 @@ not the monitoring service.
 - `tests/`: hardware-independent unit and process integration tests.
 - `docs/evidence/`: preserved calibration, test and Raspberry Pi evidence.
 
-The monitoring API has a versioned REST contract. An OpenAPI document and the
-recorded-trail operator backoffice are tracked separately and are not claimed as
-implemented here. There is no committed `systemd` unit; the shell launchers manage
-the collector/API pair for development and demonstrations.
+The [OpenAPI 3.1.2 specification](openapi.yaml) documents the station REST API.
+The recorded-trail operator backoffice is tracked separately. There is no committed
+`systemd` unit; the shell launchers manage the collector/API pair for development and demonstrations.
 
 ## Project links
 

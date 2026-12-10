@@ -26,8 +26,7 @@ The five-point trail demo uses one station at five logical points in sequence.
 Its coordinates and distances are illustrative and do not imply continuous route
 coverage. The monitoring dashboard is implemented; the trail-map/capture
 backoffice is tracked separately in [issue #21](https://github.com/KevinSaurel/NaturePath/issues/21).
-There is no committed `systemd` unit, automatic boot setup or published OpenAPI
-specification; OpenAPI is tracked in [issue #15](https://github.com/KevinSaurel/NaturePath/issues/15).
+Automatic boot setup and a committed `systemd` unit are pending. The [station OpenAPI specification](https://github.com/KevinSaurel/NaturePath/blob/main/openapi.yaml) covers the REST interface.
 
 For module ownership and implementation boundaries, see the canonical
 [architecture reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture.md).

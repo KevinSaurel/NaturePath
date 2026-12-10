@@ -2,6 +2,17 @@
 
 Last updated: 10 December 2026 (UTC).
 
+## Issue #15 REST contract — 10 December 2026 (UTC)
+
+PR #37 merged at `0770994`. Branch `docs/np-15-openapi` documents the eleven
+released operations against that baseline. The [contract checks and HTTP
+evidence](evidence/np-15/README.md) use isolated simulation storage. Each route
+has a verified success example in the revised reference. GitHub
+shows #15 open with no comments, assigned to hugoArenaza-deusto. Project 2
+lists In Progress, P1 and Sprint 3, matching the milestone. Its listed
+dependencies #10 and #29 are closed. It blocks open issue #22. Local changes await authorization to commit
+and publish, followed by PR review. NP-19 and NP-21 are separate workstreams.
+
 ## Issue #18 post-merge correction — 10 December 2026 (UTC)
 
 PR #35 merged at `0921fcc`. The corrective branch

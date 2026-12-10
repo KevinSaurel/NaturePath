@@ -1,0 +1,667 @@
+openapi: 3.1.2
+info:
+  title: NaturePath station API
+  version: '1'
+  description: Read environmental measurements and experimental trail conditions on a trusted local network. The station
+    uses HTTP without authentication or TLS. Hardware and simulation datasets are separate. Compare sample IDs across
+    latest-data requests. The index does not guarantee safety or accessibility. The dashboard, static assets and calibration
+    workbench are outside this API.
+
+tags:
+  - name: Station
+    description: Latest local trail condition and sensor measurements from one station.
+  - name: Environment
+    description: Ambient temperature and humidity, with the source of each value.
+  - name: Analytics
+    description: Stored measurement cycles and statistics over recent observations.
+  - name: System
+    description: Device resource usage and status of station services.
+  - name: Trail
+    description: Recorded conditions at five demonstration points and the overall trail score.
+
+paths:
+
+  /api/v1/status:
+    get:
+      tags: [Station]
+      operationId: getStatus
+      summary: Get the current trail condition
+      description: The Local Trail Condition Index (LTCI) scores one station sample from 0 to 4. After expiry, score and
+        current are null and last_known holds the original result.
+      responses:
+        '200':
+          description: Current condition and freshness of the latest classification.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Status'}
+              example:
+                current:
+                  algorithm_version: ltci-v1.2
+                  ambient: {humidity_pct: 55, temperature_c: 22}
+                  base_severity: 1
+                  calibration_profile: {created_at: '2020-01-01T00:00:00+00:00', level_capture_id: synthetic-level, mode: simulation,
+                    sha256: 6cffc992e148a41d270ae52a660189ea84d42e11d118b3fdf33ac93280fae48b}
+                  classification_id: '00000000000000000000000000000001'
+                  config: {acquisition_interval_s: 5, adc_domains_source: configured, inclination_thresholds_deg: [4,
+                      7, 10], requested_adc_profile_sha256: 6cffc992e148a41d270ae52a660189ea84d42e11d118b3fdf33ac93280fae48b,
+                    soil_bands_raw: [[800, 1000], [1600, 2000], [2500, 3000]], soil_domain_raw: [800, 3000], water_bands_raw: [
+                      [250, 400], [3400, 3600]], water_domain_raw: [250, 3600], water_extrapolation_max_raw: null}
+                  data_quality: {inputs: {humidity_pct: null, inclination: null, soil_moisture: null, surface_water: null,
+                      temperature_c: null}, limitations: [EXPERIMENTAL_ADC_DOMAINS, EXPERIMENTAL_INCLINATION_THRESHOLDS,
+                      NO_SAFETY_OR_ACCESSIBILITY_GUARANTEE], mandatory_valid: true}
+                  evaluated_at: '2026-12-01T00:00:00+00:00'
+                  experimental: true
+                  factors: {inclination: {calibrated_tilt_deg: 0.0, condition: LOW, severity: 0}, soil_moisture: {calibration_support: observed_band,
+                      condition: DAMP, raw: 1600, severity: 1}, surface_water: {calibration_support: observed_band, condition: NOT_DETECTED,
+                      raw: 3500, severity: 0}}
+                  mode: simulation
+                  node_id: demo
+                  reason_codes: [SOIL_MOISTURE_DAMP, SURFACE_WATER_NOT_DETECTED, INCLINATION_LOW]
+                  sample_id: '00000000000000000000000000000001'
+                  sample_timestamp: '2026-12-01T00:00:00+00:00'
+                  schema_version: 1
+                  score: 1
+                  state: good
+                  triggered_rules: []
+                  valid_until: '2026-12-01T00:00:10+00:00'
+                last_known: null
+                mode: simulation
+                score: 1
+                stale: false
+                state: good
+        '400': {$ref: '#/components/responses/NoQuery'}
+        '404': {$ref: '#/components/responses/NoSamples'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/measurements:
+    get:
+      tags: [Station]
+      operationId: getMeasurements
+      summary: Get the latest sensor readings
+      description: Returns all five sensors in one sample. A fresh reading is within its allowed age. stale_now tells
+        you whether a reading is stale when requested.
+      responses:
+        '200':
+          description: Latest sample with request-time freshness for each sensor.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LiveSample'}
+              example:
+                calibrated_tilt_deg: 0.0
+                level_reference: &levelReference {capture_id: synthetic-level, error: null, reference_g: [0, 0, 1], status: applied}
+                mode: simulation
+                node_id: demo
+                sample_id: '00000000000000000000000000000001'
+                schema_version: 1
+                sensors:
+                  accelerometer: {age_s: 0.0, cached: false, error: null, max_age_s: 10, measured_at: '2026-12-01T00:00:00+00:00',
+                    quality: fresh, stale_now: false, units: {tilt_deg: deg, x_g: g, y_g: g, z_g: g}, valid: true, values: {
+                      tilt_deg: 0.0, x_g: 0.0, y_g: 0, z_g: 1.0}}
+                  button: {age_s: 0.0, cached: false, error: null, max_age_s: 10, measured_at: '2026-12-01T00:00:00+00:00',
+                    quality: fresh, stale_now: false, units: {pressed: boolean}, valid: true, values: {pressed: false}}
+                  environment: {age_s: 0.0, cached: false, error: null, max_age_s: 10, measured_at: '2026-12-01T00:00:00+00:00',
+                    quality: fresh, stale_now: false, units: {humidity_pct: '%RH', temperature_c: °C}, valid: true, values: {
+                      humidity_pct: 55, temperature_c: 22}}
+                  moisture: {age_s: 0.0, cached: false, error: null, max_age_s: 10, measured_at: '2026-12-01T00:00:00+00:00',
+                    quality: fresh, stale_now: false, units: {millivolts: mV, raw: count}, valid: true, values: {millivolts: 1289,
+                      raw: 1600}}
+                  water: &waterReading {age_s: 0.0, cached: false, error: null, max_age_s: 10, measured_at: '2026-12-01T00:00:00+00:00',
+                    quality: fresh, stale_now: false, units: {millivolts: mV, raw: count}, valid: true, values: {millivolts: 2821,
+                      raw: 3500}}
+                timestamp: '2026-12-01T00:00:00+00:00'
+        '400': {$ref: '#/components/responses/NoQuery'}
+        '404': {$ref: '#/components/responses/NoSamples'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/measurements/{sensor}:
+    get:
+      tags: [Station]
+      operationId: getSensorMeasurement
+      summary: Get one sensor reading
+      description: Looks up the sensor in the latest sample and includes its values, units and observation time.
+      parameters:
+        - {name: sensor, in: path, required: true, description: 'Exact stored key, normally moisture, water, environment,
+            accelerometer or button.', schema: {type: string}, example: water}
+      responses:
+        '200':
+          description: Named reading and the metadata of its sample.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SensorMeasurement'}
+              example:
+                calibrated_tilt_deg: 0.0
+                level_reference: *levelReference
+                mode: simulation
+                node_id: demo
+                reading: *waterReading
+                sample_id: '00000000000000000000000000000001'
+                schema_version: 1
+                sensor: water
+                timestamp: '2026-12-01T00:00:00+00:00'
+        '400': {$ref: '#/components/responses/NoQuery'}
+        '404': {$ref: '#/components/responses/UnknownSensor'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/environment:
+    get:
+      tags: [Environment]
+      operationId: getEnvironment
+      summary: Get air temperature and humidity
+      description: Each field uses a fresh local reading when available. Open-Meteo fallback values are outdoor estimates
+        and are excluded from history and trail scoring.
+      responses:
+        '200':
+          description: Temperature and humidity with individual timestamps and sources.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Environment'}
+              example:
+                local_error: 'Missing or out-of-range DHT11 field: humidity_pct'
+                local_quality: invalid
+                measurements: {humidity_pct: {fallback: true, fresh: true, observed_at: '2026-12-01T00:00:00+00:00', source: open_meteo,
+                    unit: '%RH', value: 80}, temperature_c: {fallback: false, fresh: true, observed_at: '2026-12-01T00:00:01+00:00',
+                    source: local, unit: °C, value: 22}}
+                mode: simulation
+                sample_id: '00000000000000000000000000000002'
+                weather_status: available
+        '400': {$ref: '#/components/responses/NoQuery'}
+        '404': {$ref: '#/components/responses/NoSamples'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/history:
+    get:
+      tags: [Analytics]
+      operationId: getHistory
+      summary: Search measurement history
+      description: Returns complete samples and their classifications, newest first. Filters apply together. Quality refers
+        to the time of collection. No matches return an empty list.
+      parameters:
+        - {name: limit, in: query, description: Maximum cycles. Use ASCII decimal digits., schema: {type: integer, minimum: 1,
+            maximum: 500, default: 100}}
+        - {name: start, in: query, description: Inclusive lower bound. Must precede or equal end. Use ISO 8601 with a
+            time zone. Encode + as %2B in query strings., schema: {type: string}, example: '2026-12-01T00:00:00Z'}
+        - {name: end, in: query, description: Inclusive upper bound. Use ISO 8601 with a time zone. Encode + as %2B in
+            query strings., schema: {type: string}, example: '2026-12-01T01:00:00Z'}
+        - {name: sensor, in: query, description: 'Exact sensor key, including failed readings. Unmatched keys yield no
+            cycles.', schema: {type: string, pattern: \S}, example: water}
+        - {name: node, in: query, description: Exact physical node identifier., schema: {type: string, pattern: \S}, example: demo}
+        - {name: condition, in: query, description: Original classification state., schema: {$ref: '#/components/schemas/Condition'},
+          example: good}
+      responses:
+        '200':
+          description: Matching cycles, or an empty list.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/History'}
+              example: {cycles: [], mode: simulation}
+        '400': {$ref: '#/components/responses/InvalidFilter'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/analytics:
+    get:
+      tags: [Analytics]
+      operationId: getAnalytics
+      summary: Get recent measurement statistics
+      description: Selects the latest 1–100 cycles before filtering individual observations. Each metric counts its own
+        usable readings.
+      parameters:
+        - {name: limit, in: query, description: Maximum cycles. Use ASCII decimal digits., schema: {type: integer, minimum: 1,
+            maximum: 100, default: 100}}
+      responses:
+        '200':
+          description: Window size, time range, per-metric statistics and trail condition counts.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Analytics'}
+              example:
+                computed_at: '2026-12-01T00:00:00+00:00'
+                cycle_count: 1
+                ltci: {distribution: {caution: 0, good: 1, poor: 0, unavailable: 0}, excluded_count: 0, valid_count: 1}
+                metrics: {ambient_humidity: &ambient_humidity {available: true, excluded_count: 0, field: humidity_pct,
+                    label: Ambient relative humidity (DHT11), max: 55, mean: 55, median: 55, metric: ambient_humidity,
+                    min: 55, sensor: environment, status: ok, total_cycles: 1, unit: '%RH', valid_count: 1}, ambient_temperature: &ambient_temperature {
+                    available: true, excluded_count: 0, field: temperature_c, label: Ambient air temperature (DHT11),
+                    max: 22, mean: 22, median: 22, metric: ambient_temperature, min: 22, sensor: environment, status: ok,
+                    total_cycles: 1, unit: °C, valid_count: 1}, calibrated_inclination: &calibrated_inclination {available: true,
+                    excluded_count: 0, field: calibrated_tilt_deg, label: Calibrated inclination, max: 0.0, mean: 0.0,
+                    median: 0.0, metric: calibrated_inclination, min: 0.0, sensor: accelerometer, status: ok, total_cycles: 1,
+                    unit: deg, valid_count: 1}, soil_moisture_mv: &soil_moisture_mv {available: true, excluded_count: 0,
+                    field: millivolts, label: Soil moisture (voltage), max: 1289, mean: 1289, median: 1289, metric: soil_moisture_mv,
+                    min: 1289, sensor: moisture, status: ok, total_cycles: 1, unit: mV, valid_count: 1}, soil_moisture_raw: &soil_moisture_raw {
+                    available: true, excluded_count: 0, field: raw, label: Soil moisture (raw ADC), max: 1600, mean: 1600,
+                    median: 1600, metric: soil_moisture_raw, min: 1600, sensor: moisture, status: ok, total_cycles: 1,
+                    unit: count, valid_count: 1}, station_tilt_deg: &station_tilt_deg {available: true, excluded_count: 0,
+                    field: tilt_deg, label: Station tilt angle, max: 0.0, mean: 0.0, median: 0.0, metric: station_tilt_deg,
+                    min: 0.0, sensor: accelerometer, status: ok, total_cycles: 1, unit: deg, valid_count: 1}, water_level_mv: &water_level_mv {
+                    available: true, excluded_count: 0, field: millivolts, label: Water level (voltage), max: 2821, mean: 2821,
+                    median: 2821, metric: water_level_mv, min: 2821, sensor: water, status: ok, total_cycles: 1, unit: mV,
+                    valid_count: 1}, water_level_raw: &water_level_raw {available: true, excluded_count: 0, field: raw,
+                    label: Water level (raw ADC), max: 3500, mean: 3500, median: 3500, metric: water_level_raw, min: 3500,
+                    sensor: water, status: ok, total_cycles: 1, unit: count, valid_count: 1}}
+                mode: simulation
+                stale_handling: Cycles with missing, invalid, or stale sensor readings are excluded per metric.
+                surface_water: {detected_count: 0, detected_percent: 0.0, excluded_count: 0, unit: '%', valid_count: 1}
+                time_range: {duration_seconds: 0.0, end: '2026-12-01T00:00:00+00:00', start: '2026-12-01T00:00:00+00:00'}
+                window_size: 100
+                window_status: partial
+                items: [*ambient_temperature, *ambient_humidity, *soil_moisture_raw, *soil_moisture_mv, *water_level_raw,
+                  *water_level_mv, *calibrated_inclination, *station_tilt_deg]
+        '400': {$ref: '#/components/responses/InvalidFilter'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/system/health:
+    get:
+      tags: [System]
+      operationId: getSystemHealth
+      summary: Check station health
+      description: Shows device metrics and services. CPU utilisation can be null during warm-up. Collector process, acquisition
+        and persistence are independent. MQTT reachability checks connectivity only. Probe failures still return HTTP
+        200.
+      responses:
+        '200':
+          description: Device metrics and service status, including unavailable observations.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+              example:
+                age_seconds: 0.0
+                cached: false
+                collected_at: '2026-12-01T00:00:00+00:00'
+                interval_seconds: 10.0
+                metrics: {cpu_load: {available: false, collected_at: '2026-12-01T00:00:00+00:00', cpu_count: 4, cpu_percent: null,
+                    load_15m: 0.1, load_1m: 0.2, load_5m: 0.1, stale: false, status: unavailable, unit: '%'}, cpu_temperature: {
+                    available: false, collected_at: '2026-12-01T00:00:00+00:00', error: 'ValueError: Invalid thermal reading',
+                    stale: false, status: unavailable}, disk: {available: true, collected_at: '2026-12-01T00:00:00+00:00',
+                    free_gb: 12.0, path: /, stale: false, status: ok, total_gb: 16.0, unit: GiB, used_gb: 4.0, used_percent: 25.0},
+                  memory: {available: true, available_mb: 512.0, collected_at: '2026-12-01T00:00:00+00:00', stale: false,
+                    status: ok, total_mb: 1024.0, unit: MiB, used_mb: 512.0, used_percent: 50.0}, uptime: {available: true,
+                    collected_at: '2026-12-01T00:00:00+00:00', stale: false, status: ok, uptime_formatted: 2m, uptime_seconds: 120.0}}
+                mode: simulation
+                services: {api: {available: true, checked_at: '2026-12-01T00:00:00+00:00', pid: 1001, status: running},
+                  collector: {acquisition_status: unavailable, age_seconds: null, available: false, checked_at: '2026-12-01T00:00:00+00:00',
+                    last_cycle_at: null, node_id: null, stale: false, status: unavailable, systemd_state: null}, mqtt: {
+                    checked_at: '2026-12-01T00:00:00+00:00', enabled: false, publisher_status: disabled, status: disabled},
+                  sqlite: {checked_at: '2026-12-01T00:00:00+00:00', last_persisted_at: null, persistence_status: unavailable,
+                    readable: true, status: unavailable}}
+                stale: false
+                stale_after_seconds: 30.0
+                status: degraded
+        '400': {$ref: '#/components/responses/NoQuery'}
+
+  /api/v1/trail/points:
+    get:
+      tags: [Trail]
+      operationId: getTrailPoints
+      summary: List trail points and saved samples
+      description: Lists five demonstration points in walking order from the entrance. A capture saves one sample and
+        its classification at a point and survives data retention and restarts.
+      responses:
+        '200':
+          description: Five demonstration points. An uncaptured point has a null capture.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TrailPoints'}
+              example: {mode: simulation, points: [{capture: null, distance_m: 0, label: Entrance, latitude: 43.27, longitude: -2.94,
+                    point_id: entrance}, {capture: null, distance_m: 150, label: Meadow, latitude: 43.271, longitude: -2.939,
+                    point_id: meadow}, {capture: null, distance_m: 310, label: Stream crossing, latitude: 43.272, longitude: -2.938,
+                    point_id: stream}, {capture: null, distance_m: 480, label: Ridge, latitude: 43.273, longitude: -2.937,
+                    point_id: ridge}, {capture: null, distance_m: 650, label: Lookout, latitude: 43.274, longitude: -2.936,
+                    point_id: lookout}]}
+        '400': {$ref: '#/components/responses/NoQuery'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/trail/summary:
+    get:
+      tags: [Trail]
+      operationId: getTrailSummary
+      summary: Get the overall recorded trail condition
+      description: The Global Trail Condition Index (GTCI) is the highest recorded score once all five points have captures.
+        Until then score is null. Distances are metres from the entrance.
+      responses:
+        '200':
+          description: Recorded score, coverage and distribution of conditions.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TrailSummary'}
+              example: &partialTrail {context: recorded_demo, distribution: {caution: 0, good: 1, poor: 0, unknown: 4},
+                first_caution: null, first_poor: null, first_unknown: {distance_m: 150, point_id: meadow}, mode: simulation,
+                recorded_count: 1, score: null, state: unavailable, total_count: 5, worst_known_score: 1}
+        '400': {$ref: '#/components/responses/NoQuery'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/trail/points/{point_id}/capture:
+    put:
+      tags: [Trail]
+      operationId: captureTrailPoint
+      summary: Save a sample at a trail point
+      description: Supply the ID of a fresh sample with a valid LTCI. The new capture replaces any previous one at this
+        point. Each sample can belong to only one point.
+      parameters:
+        - {name: point_id, in: path, required: true, description: Logical point to assign., schema: {$ref: '#/components/schemas/PointId'},
+          example: entrance}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [sample_id], properties: {sample_id: {type: string, pattern: \S}}, additionalProperties: false}
+            example: {sample_id: '00000000000000000000000000000001'}
+      responses:
+        '200':
+          description: Updated trail summary after saving the sample.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TrailSummary'}
+              example: *partialTrail
+        '400': {$ref: '#/components/responses/BadCapture'}
+        '404': {$ref: '#/components/responses/MissingPointOrSample'}
+        '409': {$ref: '#/components/responses/CaptureConflict'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+  /api/v1/trail/reset:
+    post:
+      tags: [Trail]
+      operationId: resetTrail
+      summary: Clear all saved trail points
+      description: Send an empty body (zero bytes). This clears the five captures and returns the empty trail summary.
+        Acquisition history remains available subject to normal retention.
+      responses:
+        '200':
+          description: Trail summary with all five points unknown.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TrailSummary'}
+              example: {context: recorded_demo, distribution: {caution: 0, good: 0, poor: 0, unknown: 5}, first_caution: null,
+                first_poor: null, first_unknown: {distance_m: 0, point_id: entrance}, mode: simulation, recorded_count: 0,
+                score: null, state: unavailable, total_count: 5, worst_known_score: null}
+        '400': {$ref: '#/components/responses/BadReset'}
+        '503': {$ref: '#/components/responses/DatabaseUnavailable'}
+
+components:
+  responses:
+    NoQuery:
+      description: invalid_query — this operation accepts no query parameters.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {mode: simulation, error: {code: invalid_query, message: Only history and analytics accept query parameters}}
+    InvalidFilter:
+      description: invalid_query — a filter is unknown, repeated, empty or outside its allowed range.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {mode: simulation, error: {code: invalid_query, message: 'Unknown query parameter: extra'}}
+    NoSamples:
+      description: no_samples — the database exists but has no samples.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {mode: simulation, error: {code: no_samples, message: No persisted samples}}
+    UnknownSensor:
+      description: sensor_not_found — this sensor is absent from the latest sample. An empty database returns no_samples.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {mode: simulation, error: {code: sensor_not_found, message: Sensor absent from latest sample}}
+    DatabaseUnavailable:
+      description: database_unavailable — the station database cannot be opened, read or updated.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {error: {code: database_unavailable, message: Station database is inaccessible or incompatible}, mode: simulation}
+    BadCapture:
+      description: invalid_request — send only a nonblank sample_id in a JSON object. Query parameters return invalid_query.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {mode: simulation, error: {code: invalid_request, message: Expected a JSON object with one non-empty
+                sample_id string}}
+    MissingPointOrSample:
+      description: point_not_found — unknown trail point. sample_not_found — unknown sample ID.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {mode: simulation, error: {code: sample_not_found, message: Sample does not exist}}
+    CaptureConflict:
+      description: sample_expired or sample_unavailable — there is no usable current score. invalid_sample — incompatible
+        classification. sample_already_assigned — another point holds this sample.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {error: {code: sample_already_assigned, message: Sample is already assigned to another point}, mode: simulation}
+    BadReset:
+      description: invalid_request — the body must be empty. Query parameters return invalid_query.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {error: {code: invalid_request, message: Reset expects an empty body}, mode: simulation}
+  schemas:
+    Mode: {enum: [simulation, hardware]}
+    Condition: {enum: [good, caution, poor, unavailable]}
+    Score: {type: [integer, 'null'], minimum: 0, maximum: 4}
+    UtcTime:
+      type: string
+      format: date-time
+      description: UTC timestamp.
+    OptionalTime:
+      type: [string, 'null']
+      format: date-time
+      description: UTC timestamp if known.
+    Error: {type: object, required: [mode, error], properties: {mode: {$ref: '#/components/schemas/Mode'}, error: {type: object,
+          required: [code, message], properties: {code: {type: string}, message: {type: string}}}}}
+    Reading:
+      type: object
+      required: [values, units, measured_at, age_s, max_age_s, cached, quality, valid, error]
+      properties: {values: {type: object, additionalProperties: {type: [number, boolean, 'null']}}, units: {type: object,
+          additionalProperties: {type: string}}, measured_at: {$ref: '#/components/schemas/OptionalTime'}, age_s: {type: [
+            number, 'null']}, max_age_s: {type: number}, cached: {type: boolean}, quality: {enum: [fresh, stale, invalid,
+            missing]}, valid: {type: boolean}, error: {type: [string, 'null']}}
+      description: Values and units share field names. Moisture and water report raw ADC counts and millivolts (mV). Environment
+        reports temperature_c (°C) and humidity_pct (%RH). Accelerometer reports x_g, y_g, z_g (g) and tilt_deg (degrees).
+        Button reports pressed (boolean). Missing values are null.
+    LiveReading: {$ref: '#/components/schemas/Reading', required: [stale_now], properties: {stale_now: {type: boolean}},
+      description: stale_now is evaluated at request time. Stored readings preserve quality at acquisition.}
+    SampleMetadata:
+      type: object
+      required: [schema_version, sample_id, node_id, mode, timestamp, calibrated_tilt_deg, level_reference]
+      properties:
+        schema_version: {const: 1}
+        sample_id: {type: string}
+        node_id: {type: string}
+        mode: {$ref: '#/components/schemas/Mode'}
+        timestamp: {$ref: '#/components/schemas/UtcTime'}
+        calibrated_tilt_deg: {type: [number, 'null']}
+        level_reference: {type: object, required: [status, capture_id, reference_g, error], properties: {status: {enum: [
+                applied, missing, invalid, incompatible]}, capture_id: {type: [string, 'null']}, reference_g: {type: [
+                array, 'null'], items: {type: number}}, error: {type: [string, 'null']}}}
+    StoredSample: {$ref: '#/components/schemas/SampleMetadata', required: [sensors], properties: {sensors: {type: object,
+          additionalProperties: {$ref: '#/components/schemas/Reading'}, required: [moisture, water, environment, accelerometer,
+            button]}}}
+    LiveSample: {$ref: '#/components/schemas/SampleMetadata', required: [sensors], properties: {sensors: {type: object,
+          additionalProperties: {$ref: '#/components/schemas/LiveReading'}, required: [moisture, water, environment, accelerometer,
+            button]}}}
+    SensorMeasurement: {$ref: '#/components/schemas/SampleMetadata', required: [sensor, reading], properties: {sensor: {
+          type: string}, reading: {$ref: '#/components/schemas/LiveReading'}}}
+    Classification:
+      type: object
+      required: [schema_version, algorithm_version, sample_id, classification_id, node_id, mode, sample_timestamp, evaluated_at,
+        valid_until, state, score, reason_codes, factors, base_severity, triggered_rules, ambient, experimental, data_quality,
+        calibration_profile, config]
+      properties:
+        schema_version: {type: integer}
+        algorithm_version: {type: string}
+        sample_id: {type: string}
+        classification_id:
+          type: string
+          description: Same key as sample_id.
+        node_id: {type: string}
+        mode: {$ref: '#/components/schemas/Mode'}
+        sample_timestamp: {$ref: '#/components/schemas/UtcTime'}
+        evaluated_at: {$ref: '#/components/schemas/OptionalTime'}
+        valid_until: {$ref: '#/components/schemas/OptionalTime'}
+        state: {$ref: '#/components/schemas/Condition'}
+        score: {$ref: '#/components/schemas/Score'}
+        reason_codes: {type: array, items: {type: string}}
+        factors: {type: object, required: [soil_moisture, surface_water, inclination], properties: {soil_moisture: {anyOf: [
+                {$ref: '#/components/schemas/Factor'}, {type: 'null'}]}, surface_water: {anyOf: [{$ref: '#/components/schemas/Factor'},
+                {type: 'null'}]}, inclination: {anyOf: [{$ref: '#/components/schemas/Factor'}, {type: 'null'}]}}}
+        base_severity: {type: [integer, 'null']}
+        triggered_rules: {type: array, items: {type: object, required: [rule, severity, reason_code], properties: {rule: {
+                type: string}, severity: {type: integer}, reason_code: {type: string}}}}
+        ambient: {type: object, required: [temperature_c, humidity_pct], properties: {temperature_c: {type: [number, 'null']},
+            humidity_pct: {type: [number, 'null']}}}
+        experimental: {type: boolean}
+        data_quality: {type: object, required: [mandatory_valid, inputs, limitations], properties: {mandatory_valid: {
+              type: boolean}, inputs: {type: object, additionalProperties: {type: [string, 'null']}}, limitations: {type: array,
+              items: {type: string}}}}
+        calibration_profile: {type: object, required: [created_at, sha256, mode, level_capture_id], properties: {created_at: {
+              $ref: '#/components/schemas/OptionalTime'}, sha256: {type: [string, 'null']}, mode: {enum: [hardware, simulation,
+                null]}, level_capture_id: {type: [string, 'null']}}}
+        config:
+          type: object
+          description: Calibration settings used for this result, including sampling interval in seconds and slope thresholds
+            in degrees.
+    Factor:
+      type: object
+      required: [condition, severity]
+      properties: {condition: {type: string}, severity: {type: integer}, raw: {type: number}, calibration_support: {type: string},
+        calibrated_tilt_deg: {type: number}}
+      description: Interpretation of one sensor. Soil and water include the ADC count and calibration support. Inclination
+        includes the calibrated angle in degrees.
+    Status:
+      type: object
+      required: [mode, state, score, stale, current, last_known]
+      properties:
+        mode: {$ref: '#/components/schemas/Mode'}
+        state: {$ref: '#/components/schemas/Condition'}
+        score: {$ref: '#/components/schemas/Score'}
+        stale: {type: boolean}
+        current: {anyOf: [{$ref: '#/components/schemas/Classification'}, {type: 'null'}]}
+        last_known: {anyOf: [{$ref: '#/components/schemas/Classification'}, {type: 'null'}]}
+    Cycle: {type: object, required: [sample, classification], properties: {sample: {$ref: '#/components/schemas/StoredSample'},
+        classification: {$ref: '#/components/schemas/Classification'}}}
+    History: {type: object, required: [mode, cycles], properties: {mode: {$ref: '#/components/schemas/Mode'}, cycles: {
+          type: array, items: {$ref: '#/components/schemas/Cycle'}}}}
+    EnvironmentalField: {type: object, required: [value, unit, source, observed_at, fresh, fallback], properties: {value: {
+          type: [number, 'null']}, unit: {enum: [°C, '%RH']}, source: {enum: [local, open_meteo, unavailable]}, observed_at: {
+          $ref: '#/components/schemas/OptionalTime'}, fresh: {type: boolean}, fallback: {type: boolean}}}
+    Environment:
+      type: object
+      required: [mode, sample_id, local_quality, local_error, weather_status, measurements]
+      properties: {mode: {$ref: '#/components/schemas/Mode'}, sample_id: {type: string}, local_quality: {enum: [fresh,
+            stale, invalid, missing]}, local_error: {type: [string, 'null']}, weather_status: {enum: [not_needed, unconfigured,
+            pending, available, failed]}, measurements: {type: object, required: [temperature_c, humidity_pct], properties: {
+            temperature_c: {$ref: '#/components/schemas/EnvironmentalField'}, humidity_pct: {$ref: '#/components/schemas/EnvironmentalField'}}}}
+    Statistic:
+      type: object
+      required: [metric, label, sensor, field, unit, total_cycles, valid_count, excluded_count, available, status, min,
+        max, mean, median]
+      properties: {metric: {type: string}, label: {type: string}, sensor: {type: string}, field: {type: string}, unit: {
+          enum: [°C, '%RH', count, mV, deg]}, total_cycles: {type: integer}, valid_count: {type: integer}, excluded_count: {
+          type: integer}, available: {type: boolean}, status: {enum: [ok, no_valid_values]}, min: {type: [number, 'null']},
+        max: {type: [number, 'null']}, mean: {type: [number, 'null']}, median: {type: [number, 'null']}}
+    Analytics:
+      type: object
+      required: [mode, computed_at, window_size, window_status, cycle_count, time_range, stale_handling, ltci, surface_water,
+        metrics, items]
+      properties:
+        mode: {$ref: '#/components/schemas/Mode'}
+        computed_at: {$ref: '#/components/schemas/UtcTime'}
+        window_size: {type: integer, minimum: 1, maximum: 100}
+        window_status: {enum: [empty, partial, full]}
+        cycle_count: {type: integer}
+        time_range: {type: object, required: [start, end, duration_seconds], properties: {start: {$ref: '#/components/schemas/OptionalTime'},
+            end: {$ref: '#/components/schemas/OptionalTime'}, duration_seconds: {type: [number, 'null']}}}
+        stale_handling: {type: string}
+        ltci: {type: object, required: [distribution, valid_count, excluded_count], properties: {distribution: {type: object,
+              additionalProperties: {type: integer}}, valid_count: {type: integer}, excluded_count: {type: integer}}}
+        surface_water: {type: object, required: [detected_count, valid_count, excluded_count, detected_percent, unit],
+          properties: {detected_count: {type: integer}, valid_count: {type: integer}, excluded_count: {type: integer},
+            detected_percent: {type: [number, 'null']}, unit: {const: '%'}}}
+        metrics: {type: object, additionalProperties: {$ref: '#/components/schemas/Statistic'}}
+        items: {type: array, items: {$ref: '#/components/schemas/Statistic'}}
+      description: metrics is keyed by metric name. items contains the same statistics in display order. With no valid
+        observations, the four statistics are null.
+    HealthMetric: {type: object, required: [available, status, collected_at], properties: {available: {type: boolean},
+        status: {enum: [ok, unavailable]}, collected_at: {$ref: '#/components/schemas/UtcTime'}, stale: {type: boolean},
+        error: {type: string}}, description: Failed probes can omit their measurement fields.}
+    Health:
+      type: object
+      required: [mode, status, cached, stale, collected_at, age_seconds, interval_seconds, stale_after_seconds, metrics,
+        services]
+      properties:
+        mode: {$ref: '#/components/schemas/Mode'}
+        status: {enum: [ok, degraded, unavailable, stale]}
+        cached: {type: boolean}
+        stale: {type: boolean}
+        collected_at: {$ref: '#/components/schemas/UtcTime'}
+        age_seconds: {type: [number, 'null']}
+        interval_seconds: {type: [number, 'null']}
+        stale_after_seconds: {type: [number, 'null']}
+        metrics:
+          type: object
+          required: [cpu_temperature, cpu_load, memory, disk, uptime]
+          properties:
+            cpu_temperature: {$ref: '#/components/schemas/HealthMetric', properties: {label: {type: string}, source: {
+                  type: string}, celsius: {type: number}, unit: {const: °C}}}
+            cpu_load: {$ref: '#/components/schemas/HealthMetric', properties: {cpu_percent: {type: [number, 'null']},
+                load_1m: {type: [number, 'null']}, load_5m: {type: [number, 'null']}, load_15m: {type: [number, 'null']},
+                cpu_count: {type: integer}, unit: {const: '%'}}}
+            memory: {$ref: '#/components/schemas/HealthMetric', properties: {total_mb: {type: number}, used_mb: {type: number},
+                available_mb: {type: number}, used_percent: {type: number}, unit: {const: MiB}}}
+            disk: {$ref: '#/components/schemas/HealthMetric', properties: {path: {type: string}, total_gb: {type: number},
+                used_gb: {type: number}, free_gb: {type: number}, used_percent: {type: number}, unit: {const: GiB}}}
+            uptime: {$ref: '#/components/schemas/HealthMetric', properties: {uptime_seconds: {type: number}, uptime_formatted: {
+                  type: string}}}
+        services: {$ref: '#/components/schemas/Services'}
+        error: {type: string}
+    Services:
+      type: object
+      properties:
+        collector:
+          type: object
+          properties: {status: {enum: [running, stopped, unavailable]}, available: {type: boolean}, acquisition_status: {
+              enum: [operational, stale, unavailable]}, systemd_state: {type: [string, 'null']}, node_id: {type: [string,
+                'null']}, last_cycle_at: {$ref: '#/components/schemas/OptionalTime'}, age_seconds: {type: [number, 'null'],
+              minimum: 0}, stale: {type: boolean}, checked_at: {$ref: '#/components/schemas/UtcTime'}}
+          required: [status, available, acquisition_status, systemd_state, node_id, last_cycle_at, age_seconds, stale,
+            checked_at]
+        api: {type: object, properties: {status: {const: running}, available: {const: true}, pid: {type: integer, minimum: 1},
+            checked_at: {$ref: '#/components/schemas/UtcTime'}}, required: [status, available, checked_at]}
+        sqlite:
+          type: object
+          properties: {status: {enum: [operational, stale, unavailable]}, readable: {type: [boolean, 'null']}, persistence_status: {
+              enum: [operational, stale, unavailable]}, last_persisted_at: {$ref: '#/components/schemas/OptionalTime'},
+            checked_at: {$ref: '#/components/schemas/UtcTime'}}
+          required: [status, readable, persistence_status, last_persisted_at, checked_at]
+        mqtt: {type: object, properties: {status: {enum: [disabled, reachable, unavailable]}, enabled: {type: [boolean,
+                'null']}, publisher_status: {enum: [unknown, disabled]}, checked_at: {$ref: '#/components/schemas/UtcTime'},
+            broker: {type: string}, error: {type: string}}, required: [status, enabled, publisher_status, checked_at]}
+      required: [collector, api, sqlite, mqtt]
+    PointId: {enum: [entrance, meadow, stream, ridge, lookout]}
+    Location: {type: object, required: [point_id, distance_m], properties: {point_id: {$ref: '#/components/schemas/PointId'},
+        distance_m: {type: integer}}}
+    Capture: {$ref: '#/components/schemas/Cycle', properties: {captured_at: {$ref: '#/components/schemas/OptionalTime'}},
+      required: [captured_at]}
+    TrailPoints:
+      type: object
+      required: [mode, points]
+      properties: {mode: {$ref: '#/components/schemas/Mode'}, points: {type: array, items: {$ref: '#/components/schemas/Location',
+            required: [label, latitude, longitude, capture], properties: {label: {type: string}, latitude: {type: number},
+              longitude: {type: number}, capture: {anyOf: [{$ref: '#/components/schemas/Capture'}, {type: 'null'}]}}}}}
+    TrailSummary:
+      type: object
+      required: [mode, context, score, state, worst_known_score, recorded_count, total_count, distribution, first_poor,
+        first_caution, first_unknown]
+      properties:
+        mode: {$ref: '#/components/schemas/Mode'}
+        context: {const: recorded_demo}
+        score: {$ref: '#/components/schemas/Score'}
+        state: {$ref: '#/components/schemas/Condition'}
+        worst_known_score: {$ref: '#/components/schemas/Score'}
+        recorded_count: {type: integer}
+        total_count: {const: 5}
+        distribution: {type: object, required: [good, caution, poor, unknown], properties: {good: {type: integer}, caution: {
+              type: integer}, poor: {type: integer}, unknown: {type: integer}}}
+        first_poor: {anyOf: [{$ref: '#/components/schemas/Location'}, {type: 'null'}]}
+        first_caution: {anyOf: [{$ref: '#/components/schemas/Location'}, {type: 'null'}]}
+        first_unknown: {anyOf: [{$ref: '#/components/schemas/Location'}, {type: 'null'}]}

@@ -37,16 +37,13 @@ supervision.
 
 ## Technical reference
 
+- [Station REST API specification (OpenAPI 3.1.2)](../openapi.yaml)
 - [LTCI scoring, profile constraints, freshness and limitations](trail-condition-index.md)
 - [Station REST and SQLite contracts](storage-api.md#json-contract)
 - [Recent analytics](storage-api.md#recent-analytics) and [system health](storage-api.md#system-health)
 - [Weather REST contract](weather.md#rest-contract-for-the-dashboard-analytics-and-openapi)
 - [MQTT payload and delivery behaviour](mqtt.md)
 - [Calibration export and profile format](calibration.md#records-profiles-and-exports)
-
-There is no published OpenAPI specification in this release. The versioned REST
-contract is documented in the station and weather guides; OpenAPI work is tracked
-by [issue #15](https://github.com/KevinSaurel/NaturePath/issues/15).
 
 ## Evidence and limitations
 
@@ -56,6 +53,7 @@ by [issue #15](https://github.com/KevinSaurel/NaturePath/issues/15).
 - [NP-09 classifier captures and versioned replays](evidence/np-09/README.md)
 - [NP-10 persistence and API physical validation](evidence/np-10/README.md)
 - [NP-12 feedback validation](evidence/np-12/validation.md)
+- [NP-15 REST contract validation and simulation responses](evidence/np-15/README.md)
 - [NP-16 environmental fallback validation](evidence/np-16/README.md)
 - [NP-17 MQTT validation](evidence/np-17/README.md)
 - [NP-18 Raspberry Pi health, analytics and failure recovery](evidence/np-18/README.md)

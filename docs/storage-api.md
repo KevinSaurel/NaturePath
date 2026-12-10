@@ -118,7 +118,7 @@ containing that sensor, including failed readings. Condition selects the
 classification as originally evaluated. Unknown, empty, repeated and out-of-range
 parameters or reversed ranges return 400. Apart from history and analytics, routes accept no query
 parameters. The proposal's unversioned monitoring routes were never released;
-use these v1 routes for #11 and the later #15 OpenAPI specification. Calibration
+the [OpenAPI specification](../openapi.yaml) describes the released v1 routes. Calibration
 workbench endpoints run separately on their existing port.
 
 Errors have `{mode,error:{code,message}}`. Codes include `invalid_query` (400),
