@@ -31,7 +31,12 @@ def route_path(rule):
 
 def check_routes(app, spec):
     actual = {(route_path(rule), method.lower()) for rule in app.url_map.iter_rules()
-              if (rule.endpoint, str(rule)) not in {('dashboard', '/'), ('static', '/static/<path:filename>')}
+              if (rule.endpoint, str(rule)) not in {
+                  ('dashboard', '/'),
+                  ('static', '/static/<path:filename>'),
+                  ('swagger_ui', '/docs'),
+                  ('openapi_spec', '/openapi.yaml')
+              }
               for method in rule.methods - {'HEAD', 'OPTIONS'}}
     declared = {(path, method) for path, operations in spec['paths'].items()
                 for method in operations if method in ('get', 'put', 'post', 'patch', 'delete', 'trace', 'head', 'options')}

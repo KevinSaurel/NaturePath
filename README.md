@@ -36,6 +36,10 @@ not the monitoring service.
 - `docs/evidence/`: preserved calibration, test and Raspberry Pi evidence.
 
 The [OpenAPI 3.1.2 specification](openapi.yaml) documents the station REST API.
+Swagger UI is available at `/docs` on the running Flask server
+(`http://localhost:5000/docs` when accessed locally).
+It supports interactive GET requests and requires browser Internet
+access to load the Swagger UI assets.
 The recorded-trail operator backoffice is tracked separately. There is no committed
 `systemd` unit; the shell launchers manage the collector/API pair for development and demonstrations.
 
