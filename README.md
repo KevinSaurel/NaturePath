@@ -1,57 +1,64 @@
 # NaturePath
 
-NaturePath is an experimental Raspberry Pi 5 station for monitoring trail
-conditions. It combines Grove sensor readings, an explainable local condition
-index, SQLite history, a Flask dashboard/API and button-activated visitor
-feedback. Optional MQTT publishes station cycles to a local broker.
+NaturePath is an experimental Raspberry Pi 5 station that helps visitors check
+environmental conditions at a trail entrance.
 
-The software and Raspberry Pi checks are implemented for the current release.
-Calibration remains experimental; the prototype does not certify trail safety,
-accessibility or sensor accuracy. Read the [known limitations](docs/index.md#evidence-and-limitations)
-before interpreting results.
+## Overview
 
-**Team:** Hugo Arenaza, Kevin Saurel and Ruben Alonso · University of Deusto,
-2026–2027.
+Visitors can press a button to check conditions before starting a walk. The
+station measures soil moisture, water contact, temperature, humidity and
+inclination. It combines soil, water and inclination in an experimental Local
+Trail Condition Index (LTCI) and presents the result through an LCD, LED bar and
+buzzer. Operators can review readings, history and device health in a web
+dashboard. A demonstration mode uses one station to record five illustrative
+trail points in sequence.
 
-## Run
+## Technologies
 
-On the prepared Raspberry Pi, `bash start-dev.sh` starts the local station and
-`bash start-demo.sh` starts the recorded five-point demonstration. Both launchers
-use the configured hardware profile and start the collector and API together.
-Review [hardware setup](docs/hardware.md) and the [station operation guide](docs/storage-api.md)
-before connecting or running hardware.
+| Technology | Purpose |
+| --- | --- |
+| Raspberry Pi 5 and Grove | Analogue, digital GPIO and I²C sensing and visitor feedback |
+| Python 3.11+ | Acquisition, classification, feedback and telemetry |
+| SQLite | Local sample history and recorded trail points |
+| Flask, HTML, CSS and JavaScript | Monitoring dashboard and JSON REST API |
+| OpenAPI and Swagger UI | API specification and interactive reference |
+| Open-Meteo and MQTT | Optional ambient estimates and station-cycle publishing |
 
-For software-only setup, simulation, configuration, REST examples, service
-ownership, restart checks and troubleshooting, follow the [documentation index](docs/index.md).
-The separate [calibration workbench](docs/calibration.md) is an operator tool,
-not the monitoring service.
+## Repository Structure
 
-## Implementation
+```text
+NaturePath/
+├── src/naturepath/          # Python package
+│   ├── collector.py         # Station acquisition and persistence entry point
+│   ├── acquisition.py       # Sampling loop and diagnostic CLI
+│   ├── hardware.py          # Grove sensors and actuators
+│   ├── classification.py    # Local condition index
+│   ├── feedback.py          # Button and visitor outputs
+│   ├── storage.py           # SQLite persistence
+│   ├── api.py               # Flask API and dashboard entry point
+│   ├── calibration.py       # Calibration workbench
+│   └── templates/, static/ # Web pages and assets
+├── scripts/                 # Diagnostics, calibration and API contract checks
+├── tests/                   # Automated verification
+├── docs/                    # Guides, references and validation evidence
+├── data/                    # Local runtime data directory
+├── start-dev.sh             # Raspberry Pi launcher for live feedback
+├── start-demo.sh            # Raspberry Pi launcher for recorded trail feedback
+├── pyproject.toml           # Python package and dependencies
+└── openapi.yaml             # Station REST API specification
+```
 
-- `src/naturepath/`: hardware and acquisition, classification, feedback,
-  persistence, API, weather and MQTT modules.
-- `src/naturepath/templates/` and `static/`: monitoring and calibration interfaces.
-- `scripts/`: calibration launcher and environment diagnostic.
-- `tests/`: hardware-independent unit and process integration tests.
-- `docs/evidence/`: preserved calibration, test and Raspberry Pi evidence.
+## Documentation
 
-The [OpenAPI 3.1.2 specification](openapi.yaml) documents the station REST API.
-Swagger UI is available at `/docs` on the running Flask server
-(`http://localhost:5000/docs` when accessed locally).
-It supports interactive GET requests and requires browser Internet
-access to load the Swagger UI assets.
-The recorded-trail operator backoffice is tracked separately. There is no committed
-`systemd` unit; the shell launchers manage the collector/API pair for development and demonstrations.
+- [Documentation Index][documentation] — Architecture, components, hardware and technical specifications.
+- [Development Guide][development] — Environment setup, configuration and execution.
 
-## Project links
+## Team
 
-- [Documentation index](docs/index.md)
-- [GitHub Wiki (publication pending)](https://github.com/KevinSaurel/NaturePath/wiki)
-- [Wiki source pages](docs/wiki/Home.md)
-- [GitHub Project](https://github.com/users/KevinSaurel/projects/2)
-- [Issues and release planning](https://github.com/KevinSaurel/NaturePath/issues)
+Hugo Arenaza, Kevin Saurel and Ruben Alonso. IoT Final Project 2026–27,
+University of Deusto. [GitHub Project][project] · [GitHub Wiki][wiki]
 
-The Wiki sources are versioned in `docs/wiki/`; the Wiki itself still needs its
-first published page. Once published, it will be a concise release guide, while
-the linked repository documents remain the canonical technical references and
-evidence. The Project board is the planning source of truth.
+[documentation]: docs/README.md
+[development]: docs/guides/development.md
+[project]: https://github.com/users/KevinSaurel/projects/2
+[wiki]: https://github.com/KevinSaurel/NaturePath/wiki

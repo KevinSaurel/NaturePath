@@ -23,7 +23,7 @@ demo mode are illustrative points measured sequentially, not a sensor network.
 ## Project links
 
 - [Repository README](https://github.com/KevinSaurel/NaturePath#readme)
-- [Repository documentation index](https://github.com/KevinSaurel/NaturePath/blob/main/docs/index.md)
+- [Repository documentation index](https://github.com/KevinSaurel/NaturePath/blob/main/docs/README.md)
 - [GitHub Project](https://github.com/users/KevinSaurel/projects/2)
 - [Issues and release planning](https://github.com/KevinSaurel/NaturePath/issues)
 

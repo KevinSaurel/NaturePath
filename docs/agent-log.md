@@ -811,3 +811,35 @@ Swagger UI assets require browser Internet access.
 The specification is served from the repository checkout.
 
 PR review and merge remain pending.
+
+## 2026-12-10 UTC — Codex — NP-22 academic delivery documentation
+
+Commit subject: `docs: streamline the academic delivery documentation (Refs #22)`
+
+Reworked the root README as a short overview with a commented tree and two
+documentation entry points. Added docs/README.md and docs/guides/development.md,
+with docs/index.md forwarding existing entry and evidence links. Expanded
+docs/architecture.md to cover all 16 Python modules and the launch commands.
+Moved station setup to the development guide and updated the Wiki source links.
+Used the requested Telemetry Connector structure and writing conventions from
+the delivery brief because the named reference project could not be identified.
+
+Based the branch on live main at `a6ccf87`, including merged OpenAPI and Swagger
+UI. GitHub and Project 2 were checked before the work and before committing.
+Issue #22 was open with all three team members assigned and no comments.
+Project 2 showed In Progress, P0 and Sprint 3, matching the milestone. Formal
+blockers #5, #15 and #20 were closed, while #14 was open. Project 2 reported
+private visibility. The public Wiki URL redirected to the repository and the
+Wiki SSH remote returned `Repository not found`. Wiki access remains unverified.
+
+Verified 102 local Markdown links and anchors, coverage of every Python package
+module, shell launcher syntax and staged whitespace. The Python suite ran 126
+tests with 125 passing and the Mosquitto integration test skipped because its
+executables were unavailable. The Node dashboard regression and syntax check
+passed. The documented collector and API started in simulation with a temporary
+database and loopback port. The dashboard, status, Swagger UI and OpenAPI YAML
+returned HTTP 200. No physical Pi validation was performed for this change.
+
+The work is a documentation contribution to #22. Team review, public Wiki and
+Project access, #14 validation, and final release and submission remain outside
+this commit.

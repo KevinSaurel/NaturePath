@@ -2,6 +2,23 @@
 
 Last updated: 10 December 2026 (UTC).
 
+## Issue #22 delivery documentation — 10 December 2026 (UTC)
+
+Branch `docs/np-22-final-delivery` starts at verified GitHub main
+`a6ccf87`, which includes merged PR #38 (OpenAPI) and PR #39 (Swagger UI).
+This supersedes the earlier NP-15 publication and review status below.
+GitHub shows #22 open with no comments and assigned to all three team members.
+Project 2 lists In Progress, P0 and Sprint 3, matching the official milestone.
+Formal blockers #5, #15 and #20 are closed. #14 remains open.
+
+The root README links to the [documentation index](README.md) and
+[development guide](guides/development.md). The old index URL still leads
+to both the canonical index and the evidence section. The architecture
+documents all Python modules and runtime entry points. GitHub lists #20 Done,
+but the unauthenticated Wiki URL redirects to the repository, so public Wiki
+availability remains unverified. Project 2 reports private visibility. Team
+review and release validation remain separate from this documentation change.
+
 ## Issue #15 REST contract — 10 December 2026 (UTC)
 
 PR #37 merged at `0770994`. Branch `docs/np-15-openapi` documents the eleven

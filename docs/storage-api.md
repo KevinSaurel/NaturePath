@@ -1,41 +1,12 @@
 # Local station storage and REST API
 
+For installation, configuration and launch commands, see the
+[Development Guide](guides/development.md).
+
 ## Start a simulated station
 
-Use a Linux development computer with Python 3.11+ and run from the repository root.
-Install the project once. The simulator uses no GPIO, Grove, DHT or I²C devices.
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-In terminal A run the station. In terminal B run the API from the same directory.
-
-```bash
-# A
-NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.collector
-```
-
-```bash
-# B
-NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.api --host 0.0.0.0 --port 5000
-```
-
-Use Ctrl-C in each terminal to stop that process. The API can start first and
-will recover when the collector creates its database. Bind to a local interface
-for a trusted LAN demonstration. Serve the dashboard on the same origin or proxy
-the API there. The development server has no authentication or TLS.
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `NATUREPATH_MODE` | `hardware` | Accepts `hardware` or `simulation` in both processes. |
-| `NATUREPATH_DB_PATH` | `data/naturepath.db` or `data/simulation.db` | Local SQLite path selected by mode. Set identically in both terminals when overriding. |
-| `NATUREPATH_MAX_AGE_SECONDS` | 86400 | Positive integer, maximum ordinary sample age at pruning time. |
-| `NATUREPATH_MAX_SAMPLES` | 10000 | Positive integer, maximum ordinary samples. |
-| Collector `--interval`, `--node-id` | 5 seconds, `naturepath-01` | Cadence and physical station label from #8. |
-| Collector `--profile` | `docs/evidence/np-07/profile.json` (hardware), `docs/examples/simulation-profile.json` (simulation) | Calibration identity and level vector. The simulator has synthetic ADC bands bound to its fixture hash. LTCI reports profile/domain incompatibility via its reasons. |
-| API `--host`, `--port` | `127.0.0.1`, 5000 | Use the Pi's LAN address or `0.0.0.0` for access from another device. |
+Follow [Run in simulation](guides/development.md#run-in-simulation) to start the
+collector and API with the simulation database and profile.
 
 ## Ownership and persistence
 

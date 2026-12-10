@@ -1,0 +1,96 @@
+# Development Guide
+
+Run commands from the repository root on Linux with Python 3.11 or newer. Use
+simulation for software development and a prepared Raspberry Pi 5 for physical
+sensing and visitor feedback.
+
+## Set up the environment
+
+For simulation, install the package in a virtual environment. Simulation uses
+synthetic readings and needs no GPIO or I²C devices.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+On the Pi, use the lab's Grove environment with a Pi 5-compatible GPIO backend
+and I²C access. Check the [wiring](../hardware.md#configured-connection-plan-19-november-2026)
+and [hardware ownership preflight](../acquisition.md#real-pi-check-and-three-minute-run).
+Install the package and DHT driver in that environment if needed.
+
+```bash
+~/grove_env/bin/python -m pip install -e '.[dht]'
+~/grove_env/bin/python scripts/check_environment.py
+```
+
+The diagnostic checks Python, discoverable modules and visible devices. Sensor
+readings and feedback require a physical run.
+
+## Run in simulation
+
+Start the collector in one terminal and the API in a second terminal.
+
+```bash
+NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.collector
+```
+
+```bash
+NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.api
+```
+
+Open the dashboard at <http://127.0.0.1:5000/> and Swagger UI at
+<http://127.0.0.1:5000/docs>. After the collector writes a cycle, check the
+station response and verify it reports `"mode": "simulation"`.
+
+```bash
+curl -fsS http://127.0.0.1:5000/api/v1/status
+```
+
+Use Ctrl-C in each terminal to stop that process. For a software rehearsal of
+recorded trail mode, add `--feedback demo` to the collector command and follow the
+[five-point procedure](../storage-api.md#five-point-raspberry-pi-reproduction-procedure).
+
+## Run on a Raspberry Pi
+
+Run one launcher at a time after the hardware preflight.
+
+| Command | Visitor feedback | SQLite file |
+| --- | --- | --- |
+| `bash start-dev.sh` | Latest local condition | `data/np10-pi-validation.db` |
+| `bash start-demo.sh` | Recorded five-point trail condition | `data/demo.db` |
+
+Both scripts run in hardware mode and default to `~/grove_env/bin/python`.
+Use `PYTHON_BIN` to select another prepared interpreter. The scripts bind the
+API to `0.0.0.0:5000` by default. From a trusted LAN, open the Pi's address on
+port 5000. For Pi-only access, set `API_HOST=127.0.0.1` when starting the launcher.
+The development server has no authentication or TLS.
+
+Press Ctrl-C to stop both processes. Each launcher also stops its remaining
+process if the other exits. This checkout provides foreground launchers.
+Systemd deployment and reboot validation are tracked in
+[issue #19](https://github.com/KevinSaurel/NaturePath/issues/19).
+
+## Configuration
+
+| Setting | Default and use |
+| --- | --- |
+| `NATUREPATH_MODE` | `hardware` for direct runs. Set to `simulation` in both terminals for a software-only run. |
+| `NATUREPATH_DB_PATH` | Direct runs use `data/naturepath.db` or `data/simulation.db`. Set the same path in both processes when overriding. The Pi launchers select the files listed above. |
+| Collector `--interval`, `--node-id` | Five seconds and `naturepath-01` for direct runs. Use `NATUREPATH_INTERVAL` and `NATUREPATH_NODE_ID` with the launchers, which default to `naturepath-pi5` for the node ID. |
+| Collector `--profile` | [Hardware profile](../evidence/np-07/profile.json) or [simulation profile](../examples/simulation-profile.json), selected by mode. Use `NATUREPATH_PROFILE` with the Pi launchers. |
+| API `--host`, `--port` | `127.0.0.1:5000` for direct runs. Use `API_HOST` and `API_PORT` with the launchers. |
+| `NATUREPATH_MAX_AGE_SECONDS`, `NATUREPATH_MAX_SAMPLES` | Keep up to 86,400 seconds and 10,000 ordinary samples, subject to [retention rules](../storage-api.md#ownership-and-persistence). |
+
+To enable optional integrations, follow the [Open-Meteo configuration](../weather.md)
+and [MQTT broker setup](../mqtt.md). The [calibration workbench](../calibration.md)
+runs separately and requires exclusive hardware access.
+
+## Verify the run
+
+- Check `/api/v1/status` and the dashboard for the expected mode and a recent sample.
+- If the API reports no samples or an inaccessible database, check the collector
+  logs, matching mode and database path, and access to the SQLite directory.
+- On the Pi, use the [physical acceptance procedure](../storage-api.md#raspberry-pi-acceptance-procedure)
+  to compare the current result with the LCD, LED bar and buzzer and check persistence across a restart.
+- For software changes, run the [automated tests](../../tests/README.md).
