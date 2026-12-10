@@ -8,6 +8,9 @@
     status: null,
     measurements: null,
     history: null,
+    health: null,
+    analytics: null,
+    environment: null,
     noSamples: false,
     connection: 'loading',
     lastSuccessAt: null,
@@ -17,7 +20,7 @@
   const sensorMeta = {
     moisture: {label: 'Soil moisture', fields: ['raw', 'millivolts']},
     water: {label: 'Water', fields: ['raw', 'millivolts']},
-    environment: {label: 'Ambient environment', fields: ['temperature_c', 'humidity_pct']},
+    environment: {label: 'Ambient environment (DHT11)', fields: ['temperature_c', 'humidity_pct']},
     accelerometer: {label: 'Accelerometer', fields: ['tilt_deg', 'x_g', 'y_g', 'z_g']},
     button: {label: 'Visitor button', fields: ['pressed']},
   };
@@ -125,14 +128,14 @@
     return error instanceof ApiError && error.code === 'no_samples';
   }
 
-  function failureMessage(errors) {
-    const first = errors.find((item) => item?.reason instanceof Error);
-    if (!first) return 'The station API did not return a response.';
-    return first.reason.message;
-  }
-
   function applyMode() {
-    setMode(state.status?.mode || state.measurements?.mode || state.history?.mode);
+    setMode(
+      state.status?.mode
+      || state.measurements?.mode
+      || state.history?.mode
+      || state.health?.mode
+      || state.analytics?.mode
+    );
   }
 
   function setBadge(element, value, label = formatState(value)) {
@@ -182,6 +185,89 @@
     renderReasons(classification);
   }
 
+  function renderHealth() {
+    const health = state.health;
+    const metrics = health?.metrics || {};
+    const services = health?.services || {};
+
+    if (!health) {
+      setBadge($('health-state'), 'unavailable');
+      setText('device-cpu-temp', 'Unavailable');
+      setText('device-cpu-load', 'Unavailable');
+      setText('device-memory', 'Unavailable');
+      setText('device-disk', 'Unavailable');
+      setText('device-uptime', 'Unavailable');
+      setText('service-collector', 'Unavailable');
+      setText('service-api', 'Unavailable');
+      setText('service-mqtt', 'Unavailable');
+      setText('health-metrics', 'Unavailable');
+    } else {
+      const badgeState = health.stale ? 'stale' : health.status;
+      setBadge($('health-state'), badgeState);
+
+      const cpuTemp = metrics.cpu_temperature;
+      setText(
+        'device-cpu-temp',
+        cpuTemp?.available ? `${cpuTemp.celsius.toFixed(1)} ${cpuTemp.unit || '°C'}` : 'Unavailable',
+      );
+
+      const cpuLoad = metrics.cpu_load;
+      setText(
+        'device-cpu-load',
+        cpuLoad?.available
+          ? `${cpuLoad.cpu_percent.toFixed(1)}% (load ${cpuLoad.load_1m} / ${cpuLoad.load_5m} / ${cpuLoad.load_15m})`
+          : 'Unavailable',
+      );
+
+      const memory = metrics.memory;
+      setText(
+        'device-memory',
+        memory?.available
+          ? `${memory.used_mb} / ${memory.total_mb} ${memory.unit || 'MB'} (${memory.used_percent}%)`
+          : 'Unavailable',
+      );
+
+      const disk = metrics.disk;
+      setText(
+        'device-disk',
+        disk?.available
+          ? `${disk.used_gb} / ${disk.total_gb} ${disk.unit || 'GB'} (${disk.used_percent}%)`
+          : 'Unavailable',
+      );
+
+      const uptime = metrics.uptime;
+      setText('device-uptime', uptime?.available ? uptime.uptime_formatted : 'Unavailable');
+
+      const collector = services.collector;
+      if (collector) {
+        const ageSuffix = typeof collector.age_seconds === 'number' ? ` (${formatAge(collector.age_seconds)})` : '';
+        setText('service-collector', `${formatState(collector.status)}${ageSuffix}`);
+      } else {
+        setText('service-collector', 'Unavailable');
+      }
+
+      const apiSvc = services.api;
+      setText('service-api', apiSvc ? formatState(apiSvc.status) : 'Unavailable');
+
+      const mqttSvc = services.mqtt;
+      if (!mqttSvc) {
+        setText('service-mqtt', 'Unavailable');
+      } else if (!mqttSvc.enabled) {
+        setText('service-mqtt', 'DISABLED');
+      } else {
+        setText('service-mqtt', `${formatState(mqttSvc.status)} (${mqttSvc.broker || ''})`);
+      }
+
+      const staleTag = health.stale ? ' · STALE' : '';
+      setText('health-metrics', `${formatTime(health.collected_at)}${staleTag}`);
+    }
+
+    const latestSample = state.measurements;
+    setText('node-id', latestSample?.node_id || services.collector?.node_id || 'Unavailable');
+    setText('latest-acquisition', latestSample?.timestamp ? formatTime(latestSample.timestamp) : 'No persisted sample');
+    setText('api-refresh', state.lastSuccessAt ? formatTime(state.lastSuccessAt) : 'Waiting…');
+  }
+
   function readingQuality(reading) {
     if (!reading) return {key: 'missing', label: 'Missing'};
     if (reading.stale_now || reading.quality === 'stale') return {key: 'stale', label: 'Stale'};
@@ -195,9 +281,17 @@
     const meta = sensorMeta[name];
     const card = document.createElement('article');
     card.className = 'sensor-card';
+
+    const header = document.createElement('div');
+    header.className = 'sensor-card-header';
     const title = document.createElement('h3');
     title.textContent = meta.label;
-    card.append(title);
+    const quality = readingQuality(reading);
+    const badge = document.createElement('span');
+    badge.className = `quality-pill ${quality.key}`;
+    badge.textContent = quality.label;
+    header.append(title, badge);
+    card.append(header);
 
     const values = document.createElement('div');
     values.className = 'sensor-values';
@@ -205,304 +299,292 @@
     const units = reading?.units || {};
     for (const field of meta.fields) {
       const row = document.createElement('div');
-      row.className = 'sensor-value';
-      const value = document.createElement('strong');
-      value.textContent = formatValue(sourceValues[field]);
-      const unit = document.createElement('span');
-      unit.textContent = units[field] || field.replaceAll('_', ' ');
-      row.append(value, unit);
+      row.className = 'sensor-row';
+      const label = document.createElement('span');
+      label.textContent = field.replaceAll('_', ' ');
+      const val = document.createElement('strong');
+      const unitText = units[field] ? ` ${units[field]}` : '';
+      val.textContent = `${formatValue(sourceValues[field])}${unitText}`;
+      row.append(label, val);
       values.append(row);
     }
     card.append(values);
-
-    const quality = readingQuality(reading);
-    const qualityBadge = document.createElement('span');
-    qualityBadge.className = `sensor-quality ${quality.key}`;
-    qualityBadge.textContent = quality.label;
-    card.append(qualityBadge);
-
-    const measured = document.createElement('p');
-    measured.className = 'sensor-meta';
-    measured.textContent = reading?.measured_at
-      ? `${formatTime(reading.measured_at)} · ${formatAge(reading.age_s)}`
-      : 'No observation timestamp';
-    card.append(measured);
-    if (reading?.error) {
-      const error = document.createElement('p');
-      error.className = 'sensor-error';
-      error.textContent = reading.error;
-      card.append(error);
-    }
     return card;
   }
 
   function renderMeasurements() {
     const grid = $('readings-grid');
-    const measurements = state.measurements;
     if (!grid) return;
-    if (!measurements) {
+    const sample = state.measurements;
+    if (!sample) {
+      setText('readings-timestamp', 'No persisted sample');
       grid.replaceChildren();
       const empty = document.createElement('p');
       empty.className = 'empty-state';
       empty.textContent = state.noSamples
-        ? 'No persisted sample is available yet.'
-        : 'Waiting for a successful measurements response…';
+        ? 'No persisted samples exist yet.'
+        : 'Sensor readings are currently unavailable.';
       grid.append(empty);
-      setText('readings-timestamp', 'No persisted sample');
       return;
     }
+    setText('readings-timestamp', `Sampled ${formatTime(sample.timestamp)}`);
     grid.replaceChildren();
+    const sensors = sample.sensors || {};
     for (const name of Object.keys(sensorMeta)) {
-      grid.append(renderSensorCard(name, measurements.sensors?.[name]));
+      grid.append(renderSensorCard(name, sensors[name]));
     }
-    setText('readings-timestamp', `Sample ${measurements.sample_id || 'unknown'} · ${formatTime(measurements.timestamp)}`);
   }
 
-  function renderHealth() {
-    const hasMeasurements = Boolean(state.measurements);
-    const healthBadge = $('health-state');
-    const healthClass = state.connection === 'online' && hasMeasurements
-      ? 'good'
-      : state.connection === 'degraded' ? 'caution' : 'unavailable';
-    const healthLabel = state.connection === 'online' && hasMeasurements
-      ? 'ONLINE'
-      : state.connection === 'degraded' ? 'DEGRADED' : 'UNAVAILABLE';
-    setBadge(healthBadge, healthClass, healthLabel);
-    setText('node-id', state.measurements?.node_id || 'Unavailable');
-    setText('latest-acquisition', formatTime(state.measurements?.timestamp));
-    setText('api-refresh', state.lastSuccessAt ? formatTime(new Date(state.lastSuccessAt).toISOString()) : 'Waiting…');
-    setText('health-metrics', 'Unavailable from the v1 API');
-  }
-
-  function historyIssues(cycles) {
-    const issues = [];
-    for (const cycle of cycles) {
-      const sample = cycle?.sample || {};
-      for (const [name, reading] of Object.entries(sample.sensors || {})) {
-        if (!reading || reading.valid !== true || reading.quality !== 'fresh') {
-          issues.push({
-            timestamp: sample.timestamp,
-            sensor: sensorMeta[name]?.label || name,
-            quality: reading?.quality || 'missing',
-            error: reading?.error || 'No valid reading was stored',
-          });
-        }
-      }
-    }
-    return issues;
-  }
-
-  function renderHistoryQuality(cycles) {
-    const summary = $('history-quality');
-    const list = $('history-issues');
-    const issues = historyIssues(cycles);
-    if (summary) {
-      const detail = summary.querySelector('p');
-      if (detail) {
-        detail.textContent = cycles.length
-          ? `${issues.length} missing, invalid or stale sensor readings across ${cycles.length} cycles.`
-          : 'No persisted cycles are available.';
-      }
-    }
-    if (!list) return;
-    list.replaceChildren();
-    const visible = issues.slice(0, 20);
-    for (const issue of visible) {
-      const item = document.createElement('li');
-      item.textContent = `${formatTime(issue.timestamp)} · ${issue.sensor}: ${issue.quality} — ${issue.error}`;
-      list.append(item);
-    }
-    if (issues.length > visible.length) {
-      const item = document.createElement('li');
-      item.textContent = `${issues.length - visible.length} more quality issues are present in the 100-cycle window.`;
-      list.append(item);
-    }
-    list.hidden = !issues.length;
-  }
-
-  function drawChart(cycles) {
+  function renderHistoryChart(cyclesList) {
     const canvas = $('history-chart');
-    if (!canvas || !cycles.length) return;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    const bounds = canvas.getBoundingClientRect();
-    const width = Math.max(320, Math.round(bounds.width || 700));
-    const height = 250;
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
+    const emptyEl = $('history-empty');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const plot = {left: 42, right: width - 14, top: 14, bottom: height - 34};
-    const ordered = cycles.slice().reverse();
-    const xAt = (index) => ordered.length === 1
-      ? (plot.left + plot.right) / 2
-      : plot.left + index / (ordered.length - 1) * (plot.right - plot.left);
-    const yAt = (value) => plot.bottom - value / 4095 * (plot.bottom - plot.top);
+    if (!cyclesList.length) {
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+    if (emptyEl) emptyEl.hidden = true;
 
-    context.font = '12px system-ui';
-    context.lineWidth = 1;
-    context.textAlign = 'right';
-    context.fillStyle = '#5d7468';
-    context.strokeStyle = '#d7e4dc';
-    for (const value of [0, 2048, 4095]) {
-      const y = yAt(value);
-      context.beginPath();
-      context.moveTo(plot.left, y);
-      context.lineTo(plot.right, y);
-      context.stroke();
-      context.fillText(String(value), plot.left - 7, y + 4);
+    const ordered = [...cyclesList].reverse();
+    const pad = {top: 18, right: 20, bottom: 26, left: 48};
+    const w = canvas.width - pad.left - pad.right;
+    const h = canvas.height - pad.top - pad.bottom;
+
+    ctx.strokeStyle = '#d8e0d8';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i += 1) {
+      const y = pad.top + (h * i) / 4;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(pad.left + w, y);
+      ctx.stroke();
     }
 
-    const series = [
-      {name: 'moisture', color: '#17644a'},
-      {name: 'water', color: '#287a9d'},
-    ];
-    for (const item of series) {
-      context.strokeStyle = item.color;
-      context.lineWidth = 2;
-      context.beginPath();
-      let drawing = false;
-      for (let index = 0; index < ordered.length; index += 1) {
-        const reading = ordered[index]?.sample?.sensors?.[item.name];
-        const value = reading?.values?.raw;
-        const valid = reading?.valid === true && reading?.quality === 'fresh'
-          && typeof value === 'number' && Number.isFinite(value);
-        if (!valid) {
-          drawing = false;
-          continue;
-        }
-        const x = xAt(index);
-        const y = yAt(value);
-        if (drawing) context.lineTo(x, y); else context.moveTo(x, y);
-        drawing = true;
-      }
-      context.stroke();
-    }
-
-    context.fillStyle = '#a4382e';
-    context.font = 'bold 15px system-ui';
-    context.textAlign = 'center';
-    ordered.forEach((cycle, index) => {
-      const sensors = cycle?.sample?.sensors || {};
-      const hasBadReading = Object.values(sensors).some((reading) => (
-        !reading || reading.valid !== true || reading.quality !== 'fresh'
-      ));
-      if (hasBadReading) context.fillText('×', xAt(index), plot.bottom + 18);
+    const extractSeries = (sensorName) => ordered.map((cycle) => {
+      const r = cycle?.sample?.sensors?.[sensorName];
+      const ok = r && r.valid === true && r.quality !== 'missing' && r.quality !== 'invalid';
+      const val = ok ? r?.values?.raw : null;
+      return typeof val === 'number' && Number.isFinite(val) ? val : null;
     });
-    context.fillStyle = '#5d7468';
-    context.font = '12px system-ui';
-    context.textAlign = 'left';
-    context.fillText(formatTime(ordered[0]?.sample?.timestamp), plot.left, height - 8);
-    context.textAlign = 'right';
-    context.fillText(formatTime(ordered[ordered.length - 1]?.sample?.timestamp), plot.right, height - 8);
+
+    const moisture = extractSeries('moisture');
+    const water = extractSeries('water');
+    const allNums = [...moisture, ...water].filter((v) => v !== null);
+    const minVal = allNums.length ? Math.min(0, ...allNums) : 0;
+    const maxVal = allNums.length ? Math.max(4095, ...allNums) : 4095;
+    const span = Math.max(1, maxVal - minVal);
+
+    const xFor = (idx) => pad.left + (ordered.length === 1 ? w / 2 : (idx / (ordered.length - 1)) * w);
+    const yFor = (val) => pad.top + h - ((val - minVal) / span) * h;
+
+    const drawSeries = (series, color) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let penDown = false;
+      series.forEach((val, idx) => {
+        const x = xFor(idx);
+        if (val === null) {
+          penDown = false;
+          ctx.save();
+          ctx.strokeStyle = '#b42318';
+          ctx.lineWidth = 1.5;
+          const yMiss = pad.top + h - 8;
+          ctx.beginPath();
+          ctx.moveTo(x - 3, yMiss - 3);
+          ctx.lineTo(x + 3, yMiss + 3);
+          ctx.moveTo(x + 3, yMiss - 3);
+          ctx.lineTo(x - 3, yMiss + 3);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+        const y = yFor(val);
+        if (!penDown) {
+          ctx.moveTo(x, y);
+          penDown = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.stroke();
+    };
+
+    drawSeries(moisture, '#2f6f4e');
+    drawSeries(water, '#1d5fa7');
   }
 
   function renderHistory() {
-    const cycles = Array.isArray(state.history?.cycles)
-      ? state.history.cycles.slice(0, MAX_CYCLES)
-      : [];
-    const canvas = $('history-chart');
-    const empty = $('history-empty');
-    setText('history-count', `${cycles.length} / ${MAX_CYCLES} cycles`);
-    if (canvas) canvas.hidden = !cycles.length;
-    if (empty) {
-      empty.hidden = Boolean(cycles.length);
-      empty.textContent = state.history
-        ? 'No persisted acquisition history is available.'
-        : 'Waiting for a successful history response…';
-    }
-    renderHistoryQuality(cycles);
-    drawChart(cycles);
-  }
+    const cyclesList = Array.isArray(state.history?.cycles) ? state.history.cycles : [];
+    setText('history-count', `${cyclesList.length} / ${MAX_CYCLES} cycles`);
+    renderHistoryChart(cyclesList);
 
-  function renderAll() {
-    applyMode();
-    renderClassification();
-    renderMeasurements();
-    renderHealth();
-    renderHistory();
-  }
-
-  function renderEnvironment(result) {
-    const data = result.status === 'fulfilled' ? result.value : null;
-    const messages = [];
-    if (!data) messages.push('Ambient conditions unavailable.');
-    else {
-      if (data.weather_status !== 'not_needed') {
-        messages.push(`Local DHT11 data incomplete or expired (${data.local_error || data.local_quality}).`);
-        if (Object.values(data.measurements).some(field => field.fallback)) {
-          messages.push('Warning: estimated weather replaces missing local data.');
+    const qualityBox = $('history-quality');
+    if (qualityBox) {
+      const p = qualityBox.querySelector('p');
+      if (p) {
+        if (!cyclesList.length) {
+          p.textContent = 'No acquisition cycles persisted in this mode yet.';
         } else {
-          messages.push(`Weather fallback: ${formatState(data.weather_status)}.`);
+          let invalidSensors = 0;
+          for (const cycle of cyclesList) {
+            const sensors = cycle?.sample?.sensors || {};
+            for (const reading of Object.values(sensors)) {
+              if (!reading || reading.valid !== true || reading.quality === 'missing' || reading.quality === 'invalid') {
+                invalidSensors += 1;
+              }
+            }
+          }
+          p.textContent = invalidSensors === 0
+            ? `All ${cyclesList.length} recent cycles contain valid sensor readings.`
+            : `${invalidSensors} missing or invalid sensor readings detected across ${cyclesList.length} cycles.`;
         }
-      } else messages.push('Local sensor readings are fresh.');
+      }
     }
-    setText('environment-status', messages.join(' '));
-    for (const [field, label, id] of [
-      ['temperature_c', 'Temperature', 'environment-temperature'],
-      ['humidity_pct', 'Humidity', 'environment-humidity'],
-    ]) {
-      const reading = data?.measurements[field];
-      const detail = reading?.fresh
-        ? `${formatValue(reading.value)} ${reading.unit} · ${reading.fallback ? 'Open-Meteo estimate' : 'Local sensor'} · ${formatTime(reading.observed_at)}`
-        : 'Unavailable';
-      setText(id, `${label}: ${detail}`);
+  }
+
+  function renderAnalytics() {
+    const analytics = state.analytics;
+    const container = $('analytics-content');
+    if (!container) return;
+
+    if (!analytics) {
+      setBadge($('analytics-state'), 'unavailable');
+      setText('analytics-window-range', 'Window range: unavailable');
+      container.replaceChildren();
+      const empty = document.createElement('p');
+      empty.className = 'empty-state';
+      empty.textContent = 'Recent statistics are currently unavailable.';
+      container.append(empty);
+      return;
     }
+
+    const statusLabel = `${analytics.window_status.toUpperCase()} · ${analytics.cycle_count}/${analytics.window_size}`;
+    const badgeVariant = analytics.window_status === 'empty' ? 'unavailable' : 'good';
+    setBadge($('analytics-state'), badgeVariant, statusLabel);
+
+    const range = analytics.time_range || {};
+    if (range.start && range.end) {
+      setText(
+        'analytics-window-range',
+        `Window (${analytics.mode}): ${formatTime(range.start)} → ${formatTime(range.end)}`,
+      );
+    } else {
+      setText('analytics-window-range', `Window (${analytics.mode}): no persisted cycles in window`);
+    }
+
+    const items = Array.isArray(analytics.items) ? analytics.items : [];
+    const table = document.createElement('table');
+    table.className = 'analytics-table';
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>Measurement</th>
+          <th>Mean</th>
+          <th>Median</th>
+          <th>Unit</th>
+          <th>Valid samples</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    `;
+    const tbody = table.querySelector('tbody');
+
+    for (const item of items) {
+      const row = document.createElement('tr');
+      const countText = `${item.valid_count} / ${item.total_cycles}`;
+      row.innerHTML = `
+        <td>${item.label}</td>
+        <td><strong>${item.available ? formatValue(item.mean) : 'No valid data'}</strong></td>
+        <td>${item.available ? formatValue(item.median) : '—'}</td>
+        <td>${item.unit || '—'}</td>
+        <td>${countText}</td>
+      `;
+      tbody.append(row);
+    }
+
+    container.replaceChildren(table);
+  }
+
+  function renderEnvironment() {
+    const env = state.environment;
+    if (!env) {
+      setText('environment-status', state.noSamples ? 'Waiting for station samples…' : 'Ambient context unavailable.');
+      setText('environment-temperature', '');
+      setText('environment-humidity', '');
+      return;
+    }
+    setText('environment-status', `Source: ${env.source || 'station'}`);
+    setText(
+      'environment-temperature',
+      env.temperature_c !== null && env.temperature_c !== undefined
+        ? `Ambient temperature: ${formatValue(env.temperature_c)} °C`
+        : 'Ambient temperature: unavailable',
+    );
+    setText(
+      'environment-humidity',
+      env.humidity_pct !== null && env.humidity_pct !== undefined
+        ? `Ambient humidity: ${formatValue(env.humidity_pct)} %`
+        : 'Ambient humidity: unavailable',
+    );
   }
 
   async function refresh() {
     if (refreshInFlight) return;
     refreshInFlight = true;
-    const results = await Promise.allSettled([
-      getJson('/status'),
-      getJson('/measurements'),
-      getJson('/history?limit=100'),
-      getJson('/environment'),
-    ]);
-    refreshInFlight = false;
+    try {
+      const [statusRes, measurementsRes, historyRes, healthRes, analyticsRes, envRes] = await Promise.allSettled([
+        getJson('/status'),
+        getJson('/measurements'),
+        getJson(`/history?limit=${MAX_CYCLES}`),
+        getJson('/system/health'),
+        getJson(`/analytics?limit=${MAX_CYCLES}`),
+        getJson('/environment'),
+      ]);
 
-    const errors = results.filter((result) => result.status === 'rejected');
-    const operationalErrors = errors.filter((result) => !isNoSamples(result.reason));
-    const successes = results.filter((result) => result.status === 'fulfilled');
-    const [statusResult, measurementsResult, historyResult, environmentResult] = results;
-    renderEnvironment(environmentResult);
-    state.noSamples = false;
+      state.status = statusRes.status === 'fulfilled' ? statusRes.value : null;
+      state.measurements = measurementsRes.status === 'fulfilled' ? measurementsRes.value : null;
+      state.history = historyRes.status === 'fulfilled' ? historyRes.value : null;
+      state.health = healthRes.status === 'fulfilled' ? healthRes.value : null;
+      state.analytics = analyticsRes.status === 'fulfilled' ? analyticsRes.value : null;
+      state.environment = envRes.status === 'fulfilled' ? envRes.value : null;
 
-    if (statusResult.status === 'fulfilled') state.status = statusResult.value;
-    else if (isNoSamples(statusResult.reason)) {
-      state.status = null;
-      state.noSamples = true;
-    }
-    if (measurementsResult.status === 'fulfilled') state.measurements = measurementsResult.value;
-    else if (isNoSamples(measurementsResult.reason)) {
-      state.measurements = null;
-      state.noSamples = true;
-    }
-    if (historyResult.status === 'fulfilled') state.history = historyResult.value;
+      const anySuccess = [statusRes, measurementsRes, historyRes, healthRes, analyticsRes].some(
+        (res) => res.status === 'fulfilled',
+      );
+      state.noSamples = statusRes.status === 'rejected' && isNoSamples(statusRes.reason);
 
-    if (successes.length) state.lastSuccessAt = Date.now();
-    if (!operationalErrors.length) {
-      setConnection('online', 'API ONLINE');
-      showMessage(state.noSamples ? 'The station API is online, but no acquisition sample has been persisted yet.' : '');
-    } else if (successes.length) {
-      setConnection('degraded', 'API DEGRADED');
-      showMessage(`${failureMessage(operationalErrors)} Showing the last successful data where available.`, 'warning');
-    } else {
-      setConnection('offline', 'API OFFLINE');
-      showMessage(`${failureMessage(operationalErrors)} No new data was received.`, 'error');
+      if (anySuccess) {
+        state.lastSuccessAt = new Date().toISOString();
+        setConnection('online', 'API ONLINE');
+        setText('last-refresh', formatTime(state.lastSuccessAt));
+        showMessage(
+          state.noSamples ? 'Station API is online. Waiting for the first persisted acquisition cycle.' : '',
+          state.noSamples ? 'info' : '',
+        );
+      } else {
+        setConnection('offline', 'API OFFLINE');
+        const firstErr = [healthRes, statusRes, measurementsRes].find((r) => r.status === 'rejected');
+        showMessage(firstErr?.reason?.message || 'Unable to reach the station API.', 'error');
+      }
+
+      applyMode();
+      renderClassification();
+      renderHealth();
+      renderMeasurements();
+      renderHistory();
+      renderAnalytics();
+      renderEnvironment();
+    } finally {
+      refreshInFlight = false;
     }
-    setText('last-refresh', state.lastSuccessAt ? `Last response ${formatTime(new Date(state.lastSuccessAt).toISOString())}` : 'No successful response');
-    renderAll();
   }
 
-  window.addEventListener('resize', () => {
-    const cycles = Array.isArray(state.history?.cycles) ? state.history.cycles.slice(0, MAX_CYCLES) : [];
-    drawChart(cycles);
+  document.addEventListener('DOMContentLoaded', () => {
+    refresh();
+    window.setInterval(refresh, POLL_INTERVAL_MS);
   });
-
-  renderAll();
-  refresh();
-  window.setInterval(refresh, POLL_INTERVAL_MS);
 })();

@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
+from .analytics import DEFAULT_WINDOW_SIZE, MAX_WINDOW_SIZE, recent_analytics
+from .health import HealthMonitor, safe_collect_health
 from .weather import WeatherCache, effective_environment
 from .storage import Database, cycles
 from .trail import CaptureError, capture_point, reset_trail, trail_points, trail_summary
@@ -44,11 +46,27 @@ def history_filters(args):
     return filters
 
 
-def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=None):
+def analytics_filters(args):
+    limit = DEFAULT_WINDOW_SIZE
+    for key in args:
+        value = args[key]
+        if len(args.getlist(key)) != 1 or not value.strip():
+            raise ValueError(f'Expected one non-empty {key}')
+        if key == 'limit':
+            if not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= MAX_WINDOW_SIZE:
+                raise ValueError(f'limit must be an integer from 1 to {MAX_WINDOW_SIZE}')
+            limit = int(value)
+        else:
+            raise ValueError(f'Unknown query parameter: {key}')
+    return limit
+
+
+def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=None, health_monitor=None):
     app = Flask(__name__)
     db = database or Database.from_env()
 
     weather = weather or WeatherCache(clock)
+    monitor = health_monitor or HealthMonitor.from_env(db, clock=clock)
 
     def error(code, message, status):
         return jsonify(error=dict(code=code, message=message), mode=db.mode), status
@@ -83,8 +101,8 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
     @app.before_request
     def validate_query():
         if request.endpoint in ('status', 'measurements', 'reading', 'points', 'summary',
-                                'capture', 'reset', 'environment') and request.args:
-            return error('invalid_query', 'Only history accepts query parameters', 400)
+                                'capture', 'reset', 'environment', 'system_health') and request.args:
+            return error('invalid_query', 'Only history and analytics accept query parameters', 400)
 
     @app.get('/api/v1/status')
     def status():
@@ -149,6 +167,18 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
         except ValueError as exc:
             return error('invalid_query', str(exc), 400)
         return jsonify(mode=db.mode, cycles=cycles(db, **filters))
+
+    @app.get('/api/v1/analytics')
+    def analytics():
+        try:
+            limit = analytics_filters(request.args)
+        except ValueError as exc:
+            return error('invalid_query', str(exc), 400)
+        return jsonify(recent_analytics(db, limit=limit, clock=clock))
+
+    @app.get('/api/v1/system/health')
+    def system_health():
+        return jsonify(safe_collect_health(monitor))
 
     @app.get('/api/v1/trail/points')
     def points():
