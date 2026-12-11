@@ -1,0 +1,18 @@
+[Unit]
+Description=NaturePath Sensor Collector
+After=network.target mosquitto.service
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@ROOT@
+Environment=PYTHONPATH=@ROOT@/src
+EnvironmentFile=@ROOT@/deploy/naturepath.env
+RuntimeDirectory=naturepath
+ExecStart=@PYTHON@ -m naturepath.collector --feedback demo --node-id naturepath-pi5 --interval ${NATUREPATH_INTERVAL} --profile docs/evidence/np-07/profile.json
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
