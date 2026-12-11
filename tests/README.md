@@ -28,6 +28,17 @@ NP-17 validation. See the [Pi report](../docs/evidence/np-17/README.md) for the
 scope and physical observations. That report is not an independent team
 reproduction or a blanket hardware certification.
 
+## API contract checks
+
+```bash
+python -m pip install -r requirements-contract.txt
+PYTHONPATH=src python scripts/validate_openapi.py
+```
+
+The validator compares Flask operations to OpenAPI, checks actual response schemas and reproduces documented operation/status examples. Swagger UI loads the same `/openapi.yaml`; it permits GET requests interactively by design.
+
+The final NP-21 branch was reported to pass all 129 Python tests after the LCD expectation fix. [NP-14](../docs/evidence/np-14/README.md) records the integrated hardware result. Run the suite again on the final release candidate rather than treating an earlier result as a new run.
+
 ## Evidence boundaries
 
 Automated simulation, source/static review and physical operator observations are

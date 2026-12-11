@@ -8,7 +8,7 @@ environmental guidance to help visitors decide whether to continue.
 Grove sensors measure local conditions and the station classifies them. Pressing
 the visitor button shows the result on an LCD and signals it through an LED bar
 and buzzer. Visitors can use the station without a smartphone. A web dashboard
-gives operators access to current readings, history and device health.
+gives operators access to current readings, history, device health and five-point trail captures. NaturePath can run manually or autonomously with systemd. MQTT telemetry and Open-Meteo fallback complement the local station.
 
 ## Explore the Wiki
 

@@ -1,6 +1,6 @@
 # API and integrations
 
-Flask serves the read-only dashboard at `/` and eleven JSON operations under
+Flask serves the interactive operator backoffice at `/` and eleven JSON operations under
 `/api/v1`. Sample and history reads use persisted data. Trail writes associate
 an existing sample with a demonstration point or clear the recorded trail.
 
@@ -21,7 +21,7 @@ an existing sample with a demonstration point or clear the recorded trail.
 ## Swagger UI
 
 With Flask running, open `http://localhost:5000/docs` to browse the contract and
-try GET requests. The browser needs Internet access to load Swagger UI assets.
+try GET requests (write operations are documented but intentionally not executable through Swagger UI). The browser needs Internet access to load Swagger UI assets.
 The YAML is served at `/openapi.yaml`. See the [OpenAPI specification](https://github.com/KevinSaurel/NaturePath/blob/main/openapi.yaml)
 for schemas, parameters, responses and examples, and the [station reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/storage-api.md#json-contract)
 for operational details.

@@ -197,7 +197,7 @@ evidence yields `degraded`; no resource metrics or a failed snapshot yields
 | `NATUREPATH_HEALTH_INTERVAL_SECONDS` | 10 seconds between API refreshes, per process. |
 | `NATUREPATH_HEALTH_STALE_SECONDS` | Greater of 30 seconds or three refresh intervals. A cached snapshot older than this threshold is stale. |
 | `NATUREPATH_COLLECTOR_STALE_SECONDS` | 30 seconds, inclusive maximum age for recent acquisition and persistence. Allow for the configured acquisition interval. |
-| `NATUREPATH_COLLECTOR_UNIT` | Unset. NP-19 can supply the collector unit name to the API. Without it, process status is unavailable even during successful acquisition. |
+| `NATUREPATH_COLLECTOR_UNIT` | Unset. The systemd deployment supplies `naturepath-collector.service` to the API. Without it, process status is unavailable even during successful acquisition. |
 | `NATUREPATH_COLLECTOR_HEARTBEAT` | Defaults to `<resolved-db-path>.<mode>.heartbeat.json`. Both processes must see the same local path and mode. A separate writable location helps diagnose database-directory failures. |
 | MQTT endpoint | Use the [publisher settings](../guides/mqtt.md) in both processes. Only `NATUREPATH_MQTT_ENABLED=1` enables the probe. |
 
@@ -305,8 +305,7 @@ station to represent one illustrative trail with five logical points.
 LTCI, and physically reproduce the selected point's conditions. Once readings
 stabilise, explicitly confirm a fresh valid capture. Repeat for the other points
 while preserving previous captures, then inspect the recorded GTCI. NP-23
-provides the API for this workflow. The NP-21 backoffice implementation is tracked
-separately, and the requests above support running the workflow directly.
+provides the API for this workflow; the NP-21 backoffice implements it in the Trail overview view. The requests above also support running the workflow directly.
 
 **Visitor.** Approach the idle station and press the physical button. Demo mode
 presents the recorded global trail condition and the relevant distance from the
@@ -323,7 +322,7 @@ results and limits of the 2026-12-06 run.
    software rehearsal use the simulation commands above, adding `--feedback demo`
    to the collector. Keep the API on the same mode and database.
 2. With the operator's agreement reset the demo and check the five null captures,
-   the empty summary and the button's `Demo: UNAVAIL` and `0/5 recorded`.
+   the empty summary and the button's `Trail: Unknown` and `No trail data`.
 3. Reproduce the conditions of Entrance, Meadow, Stream, Ridge and Lookout in
    turn at the single station. For each point, let the sensors stabilise, inspect
    matching live status and measurements, then explicitly PUT the selected ID.
@@ -335,7 +334,7 @@ results and limits of the 2026-12-06 run.
    the recorded state and distance, mapped LED, button acknowledgement and short
    buzzer. The demo reader polls between acquisitions (250 ms between reads)
    outside the hardware lock. The 20 ms button worker renders the latest snapshot.
-   During a consultation a failed read displays `Demo: UNAVAIL` / `Database error` until recovery.
+   During a consultation a failed read displays `Trail: Unknown` / `Database error` until recovery.
 5. Recapture the worst point with a fresh stable setup. Verify the replacement
    ID, recomputed summary and physical outputs. Restart both processes with the
    same database and check the saved IDs. Reset, press again and compare history

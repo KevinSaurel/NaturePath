@@ -10,7 +10,7 @@ station mode so simulation remains identifiable.
 Set `NATUREPATH_LATITUDE` and `NATUREPATH_LONGITUDE` in the **API process**
 environment before starting the API or either launcher. Use the actual monitored
 location in decimal degrees. Missing or invalid settings leave local service
-available with weather unconfigured. No provider key is needed.
+available with weather unconfigured. No provider key is needed. Under systemd, set these values in `deploy/naturepath.env` (or an operator-managed API environment override) and restart `naturepath-api`. The default deployment does not ship station coordinates. For manual execution, export them before starting the API or launcher.
 
 | Setting | Default | Supported values |
 | --- | --- | --- |
@@ -97,5 +97,4 @@ The network outage scenario in step 4 has automated coverage only.
    three phases. Keep the Grove modules connected.
 4. Repeat with Internet access unavailable to the API while loopback remains
    reachable. Restart the API to clear the cache for a cold failure. Record
-   unavailable fields, ongoing sample timestamps and physical feedback. Attach
-   actual evidence and arrange backoffice/PR review before closing #16.
+   unavailable fields, ongoing sample timestamps and physical feedback. Record actual evidence if repeating this optional scenario; NP-16 is closed.

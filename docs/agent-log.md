@@ -975,3 +975,14 @@ maps, capture, replacement, reset, GTCI, analytics and stale/offline states.
 The staged whitespace check passed before committing. Project 2 lists NP-21
 In Progress and NP-17 Done. Physical demonstration on the Pi and the mandatory
 teammate review on PR #41 remain pending.
+
+
+## 2026-12-11 UTC — ChatGPT — final documentation consolidation
+
+**Planned commit:** `docs: consolidate final NaturePath documentation (Refs #22)`
+
+**What:** Consolidated README, architecture/module guide, operational references, Wiki sources and academic traceability. Added operator-reported NP-14 integration summary; preserved original evidence. No application source or API schema changes.
+
+**Checks:** Documentation anchors for replacements, module inventory, Python syntax and selected local links checked; git diff --check passed. Python tests: exit 0. OpenAPI: exit 0. Dashboard regression: exit 0. Dashboard syntax: exit 0.
+
+**Remaining:** Review diff, reconcile any failed checks (especially OpenAPI), verify separately published Wiki and Project, obtain teammate review and release approval. No commit, push or release performed by this script.

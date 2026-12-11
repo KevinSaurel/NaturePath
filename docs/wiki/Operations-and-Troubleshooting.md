@@ -3,14 +3,18 @@
 ## Running the station
 
 The Pi launchers run in the foreground and stop both processes when either
-exits. Health monitoring can report the state of a configured, loaded systemd
-unit. This checkout has no systemd service units or automatic startup setup.
+exits. In autonomous mode, systemd supervises the independent collector and API services, and Mosquitto runs as its own service. Use:
 
-The read-only operator dashboard at `/` shows current conditions, history,
-recent analytics, device health and environmental data sources. Use the REST
-API to save, review or reset five-point captures. The interactive trail map
-and capture backoffice are pending. See the [five-point procedure](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/storage-api.md#five-point-raspberry-pi-reproduction-procedure)
-and [backoffice scope](https://github.com/KevinSaurel/NaturePath/issues/21).
+```bash
+systemctl status naturepath-collector naturepath-api mosquitto
+sudo systemctl restart naturepath-collector naturepath-api
+journalctl -u naturepath-collector -f
+journalctl -u naturepath-api -f
+journalctl -u mosquitto -f
+```
+
+Stop both application services before using a manual launcher or hardware calibration. The dashboard at `/` shows current conditions, history, recent analytics, device health and environmental data sources. Trail overview supports saving, replacing and resetting five-point captures; Station monitoring and System health show live data. See the [five-point procedure](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/storage-api.md#five-point-raspberry-pi-reproduction-procedure)
+and [development guide](https://github.com/KevinSaurel/NaturePath/blob/main/docs/guides/development.md).
 
 ## Common problems
 

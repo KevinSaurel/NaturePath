@@ -98,11 +98,18 @@ Both modes reuse the existing application. Do not run them simultaneously.
 
 ### Installation
 
+Stop the manual launcher and prepare the Python environment and Mosquitto first (see above). Ensure the broker is enabled, then run the installer as the normal Pi user, not with `sudo`:
+
 ```bash
+sudo systemctl enable --now mosquitto
 bash scripts/install-services.sh
 ```
 
-The script installs and enables both services. Mosquitto runs as an independent system service.
+The installer resolves the repository path, user and `grove_env` interpreter, verifies the unit templates, installs them into `/etc/systemd/system/`, reloads systemd and enables/starts both services. `deploy/naturepath.env` is shared by the services; it defaults to hardware, demo feedback, `data/demo.db`, MQTT on loopback and five-second acquisition. The feedback mode is set in the collector unit. Mosquitto is managed independently.
+
+For Open-Meteo under systemd, supply actual station coordinates in the deployment environment file and restart the API. For manual launchers export `NATUREPATH_LATITUDE` and `NATUREPATH_LONGITUDE` before starting. Do not commit deployment-specific secrets or private location data; coordinate settings are optional. See the [weather reference](../reference/weather.md).
+
+After pulling changes to unit templates, rerun the installer if needed; restart the services to load changed application code/configuration. Stop the station before any calibration workbench run.
 
 ### Service management
 

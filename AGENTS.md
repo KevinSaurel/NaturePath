@@ -35,7 +35,7 @@ and reviewed/merged work. Do not claim or backdate team review.
 ## Documentation conventions
 
 - Keep `README.md` concise and user-facing. Maintain the navigable source map in
-  `docs/index.md`; cross-link the README, published Wiki and GitHub Project.
+  `docs/README.md` (with `docs/index.md` as a compatibility link); cross-link the README, published Wiki and GitHub Project.
 - Keep one canonical repository page for each technical contract. Link to it from
   the README, index and Wiki instead of copying detailed schemas, procedures or
   evidence into multiple pages.

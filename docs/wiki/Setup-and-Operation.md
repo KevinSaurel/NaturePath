@@ -34,6 +34,17 @@ Flask together.
 Open the dashboard and check for the expected mode and a recent sample. Use
 Ctrl-C to stop the launchers or each simulation process.
 
+## Autonomous operation
+
+After preparing the Pi environment and installing Mosquitto, stop any manual launcher and run:
+
+```bash
+sudo systemctl enable --now mosquitto
+bash scripts/install-services.sh
+```
+
+The collector and API start on boot and restart on failure. They share `data/demo.db`; MQTT uses the existing Mosquitto service. To switch to manual mode, run `sudo systemctl disable --now naturepath-collector naturepath-api`, then `bash start-demo.sh`. Do not run both modes at once. See [service management and configuration](https://github.com/KevinSaurel/NaturePath/blob/main/docs/guides/development.md#run-with-systemd).
+
 ## Services
 
 | Service | Default port | Access |
