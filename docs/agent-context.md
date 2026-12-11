@@ -1,6 +1,41 @@
 # Current agent handoff context
 
-Last updated: 10 December 2026 (UTC).
+Last updated: 11 December 2026 (UTC).
+
+## Issue #21 multipoint backoffice implementation — 11 December 2026 (UTC)
+
+Branch `feat/np-21-multipoint-backoffice` is rebased onto `origin/main` at
+`03eab8d` (including Wiki final delivery revisions after PR #40). Issue #21 (`[NP-21] Implement trail map and multipoint demo
+backoffice`) requirements and visual references were supplied via user-provided
+screenshots (`Todo`, `P0`, Sprint 3, dependencies NP-11, NP-16, NP-18, NP-19,
+NP-23; mandatory reviewer `@hugoArenaza-deusto`). Live GitHub Project v2 custom
+fields and issue comments could not be read from this Windows session because
+`gh` is not installed and no GitHub plugin is connected.
+
+The backoffice in `src/naturepath/templates/monitoring.html`,
+`src/naturepath/static/monitoring.css` and `src/naturepath/static/monitoring.js`
+now provides three consistent views (`Trail overview`, `Station monitoring` and
+`System health`), consuming the existing Flask API without duplicating backend
+classification or aggregation logic. `Trail overview` integrates Leaflet +
+OpenStreetMap with an automatic/toggleable offline SVG schematic and textual
+point selector, side-by-side `Recorded capture` vs `Live preview` enforcing
+matching `sample_id`, `Save capture` / `Replace capture` (`PUT
+/api/v1/trail/points/{point_id}/capture`) and `Reset demo` confirmation (`POST
+/api/v1/trail/reset`), omitting unsupported mockup controls (`Clear point`) and
+never showing soil moisture as a percentage. `Station monitoring` presents live
+LTCI factors, environmental provenance and a single 100-cycle chart container
+with a 6-variable selector (`LTCI`, `Soil moisture`, `Surface water`,
+`Inclination`, `Temperature`, `Relative humidity`) backed by `/api/v1/history`
+and `/api/v1/analytics`. `System health` surfaces Raspberry Pi CPU/temp/RAM/disk
+and uptime alongside service and environmental source states.
+
+`node --check src/naturepath/static/monitoring.js`, all 2 tests in
+`tests/monitoring_dashboard.cjs`, and a DOM ID cross-check (90 IDs, 0 missing)
+passed on Windows (Node v24.11.0). The Python `unittest` suite (including
+`tests/test_monitoring_dashboard.py`) did not run here because Python is not
+installed in this Windows environment. Physical Raspberry Pi 5 demonstration,
+hardware/UI screenshots, `unittest` verification and mandatory PR review by
+`@hugoArenaza-deusto` remain pending; keep #21 open until completed.
 
 ## Issue #22 delivery documentation — 10 December 2026 (UTC)
 

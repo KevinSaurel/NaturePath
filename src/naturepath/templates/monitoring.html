@@ -5,165 +5,399 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>NaturePath · Station monitoring</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='monitoring.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script defer src="{{ url_for('static', filename='monitoring.js') }}"></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">NaturePath <span>MONITOR</span></a>
+    <div class="header-left">
+      <a class="brand" href="#trail">
+        <span class="brand-mark" aria-hidden="true">NP</span>
+        <span>NaturePath</span>
+      </a>
+      <nav class="view-nav" role="tablist" aria-label="Backoffice views">
+        <button id="tab-trail" class="nav-tab active" type="button" role="tab" aria-selected="true" aria-controls="view-trail" data-view="trail">Trail overview</button>
+        <button id="tab-monitoring" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="view-monitoring" data-view="monitoring">Station monitoring</button>
+        <button id="tab-health" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="view-health" data-view="health">System health</button>
+      </nav>
+    </div>
     <div class="header-status" aria-label="Station connection status">
       <span id="mode-indicator" class="mode-badge unknown">MODE UNKNOWN</span>
       <span id="connection-indicator" class="connection-badge loading">CONNECTING</span>
+      <span class="refresh-pill">Updated <strong id="last-refresh">Waiting…</strong></span>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div>
-        <p class="eyebrow">SHARED OPERATOR INTERFACE</p>
-        <h1>Station monitoring</h1>
-        <p class="lead">Live readings, trail condition classification, Raspberry Pi health, and recent 100-cycle statistics.</p>
-      </div>
-      <div class="refresh-info">
-        <span>Auto-refresh</span>
-        <strong id="last-refresh">Waiting for the station API…</strong>
-      </div>
-    </section>
-
     <p id="global-message" class="message" role="status" aria-live="polite" hidden></p>
 
-    <section class="overview-grid" aria-label="Station overview">
-      <article id="classification-panel" class="panel classification-panel">
+    <!-- View 1: Trail overview (default multipoint demo screen) -->
+    <section id="view-trail" class="view-section" role="tabpanel" aria-labelledby="tab-trail" data-view-panel="trail">
+      <div class="view-header">
+        <div>
+          <p class="eyebrow">MULTIPOINT RECORDED DEMONSTRATION</p>
+          <h1>Trail overview</h1>
+          <p class="lead">One physical Raspberry Pi capturing sequential conditions across five logical trail points.</p>
+        </div>
+        <span id="trail-demo-badge" class="context-pill">Recorded demonstration</span>
+      </div>
+
+      <section class="kpi-grid" aria-label="Global trail summary">
+        <article class="kpi-card">
+          <span class="detail-label">Global condition (GTCI)</span>
+          <div class="kpi-value-row">
+            <span id="trail-global-state" class="state-badge unavailable">UNAVAILABLE</span>
+            <strong id="trail-global-score">—</strong>
+          </div>
+          <p id="trail-global-note" class="kpi-sub">Waiting for recorded trail summary…</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">Recorded points</span>
+          <strong id="trail-recorded-count" class="kpi-main">0 / 5</strong>
+          <p id="trail-distribution" class="kpi-sub">0 good · 0 caution · 0 poor · 5 unknown</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label" id="trail-first-point-title">First affected point</span>
+          <strong id="trail-first-point-distance" class="kpi-main">—</strong>
+          <p id="trail-first-point-name" class="kpi-sub">No recorded points yet</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">Last update</span>
+          <strong id="trail-last-update" class="kpi-main">—</strong>
+          <p id="trail-demo-context" class="kpi-sub">Context: recorded_demo · single station</p>
+        </article>
+      </section>
+
+      <section class="trail-workspace" aria-label="Interactive trail map and selected point comparison">
+        <article class="panel map-panel">
+          <div class="section-heading">
+            <div>
+              <h2>Trail nodes</h2>
+              <p id="map-status-note" class="supporting-text">Loading interactive trail map…</p>
+            </div>
+            <button id="toggle-map-fallback" class="btn btn-ghost btn-sm" type="button">Offline view</button>
+          </div>
+
+          <div id="trail-map-container" class="map-frame">
+            <div id="trail-map" class="leaflet-host" aria-label="Interactive trail map with five logical points"></div>
+            <div id="trail-offline-fallback" class="offline-map" hidden>
+              <svg id="trail-schematic" class="trail-schematic" viewBox="0 0 520 310" role="img" aria-label="Offline trail schematic with five logical points"></svg>
+            </div>
+          </div>
+
+          <div class="point-selector-wrap">
+            <span class="detail-label">Trail point selector (available offline)</span>
+            <div id="trail-point-list" class="point-selector-list" role="listbox" aria-label="Select a logical trail point"></div>
+          </div>
+
+          <div class="map-legend" aria-label="Map condition legend">
+            <span><i class="legend-dot good"></i>Good (0–1)</span>
+            <span><i class="legend-dot caution"></i>Caution (2)</span>
+            <span><i class="legend-dot poor"></i>Poor (3–4)</span>
+            <span><i class="legend-dot unknown"></i>Unknown</span>
+          </div>
+          <p class="panel-note">Represents one physical Raspberry Pi taking sequential measurements at five logical points, not five connected devices.</p>
+        </article>
+
+        <article class="panel point-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">SELECTED POINT</p>
+              <h2 id="selected-point-title">01 · Entrance</h2>
+              <p id="selected-point-meta" class="supporting-text">0 m from entrance · Not recorded yet</p>
+            </div>
+            <span id="selected-point-badge" class="state-badge unavailable">UNKNOWN</span>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="comparison-card">
+              <div class="comparison-header">
+                <h3>Recorded capture</h3>
+                <span id="recorded-capture-time" class="micro-meta">None</span>
+              </div>
+              <dl class="comparison-list">
+                <div><dt>LTCI</dt><dd id="rec-ltci">—</dd></div>
+                <div><dt>Soil moisture</dt><dd id="rec-moisture">—</dd></div>
+                <div><dt>Surface water</dt><dd id="rec-water">—</dd></div>
+                <div><dt>Inclination</dt><dd id="rec-inclination">—</dd></div>
+                <div><dt>Temperature</dt><dd id="rec-temperature">—</dd></div>
+                <div><dt>Humidity</dt><dd id="rec-humidity">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="comparison-card live-card">
+              <div class="comparison-header">
+                <h3>Live preview</h3>
+                <span id="live-preview-status" class="micro-meta">Waiting…</span>
+              </div>
+              <dl class="comparison-list">
+                <div><dt>LTCI</dt><dd id="live-ltci">—</dd></div>
+                <div><dt>Soil moisture</dt><dd id="live-moisture">—</dd></div>
+                <div><dt>Surface water</dt><dd id="live-water">—</dd></div>
+                <div><dt>Inclination</dt><dd id="live-inclination">—</dd></div>
+                <div><dt>Temperature</dt><dd id="live-temperature">—</dd></div>
+                <div><dt>Humidity</dt><dd id="live-humidity">—</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <p id="live-preview-note" class="supporting-text">Observing current station state before confirming capture.</p>
+
+          <div class="operator-actions">
+            <button id="trail-capture-btn" class="btn btn-primary" type="button" disabled>Save capture</button>
+            <button id="trail-reset-btn" class="btn btn-secondary" type="button" disabled>Reset demo</button>
+          </div>
+
+          <div id="trail-reset-confirm" class="confirm-box" hidden>
+            <p>Clear all recorded trail point captures? Historical samples remain in SQLite until retention pruning.</p>
+            <div class="confirm-actions">
+              <button id="trail-reset-confirm-btn" class="btn btn-danger btn-sm" type="button">Confirm reset</button>
+              <button id="trail-reset-cancel-btn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <p id="trail-action-message" class="action-message" role="status" aria-live="polite" hidden></p>
+          <p class="panel-note">Visitor feedback is triggered with the physical button. Captures require a fresh, valid, matching sample.</p>
+        </article>
+      </section>
+    </section>
+
+    <!-- View 2: Station monitoring (live condition + 100-cycle variable analytics) -->
+    <section id="view-monitoring" class="view-section" role="tabpanel" aria-labelledby="tab-monitoring" data-view-panel="monitoring" hidden>
+      <div class="view-header">
+        <div>
+          <p class="eyebrow">LOCAL STATION OBSERVATION</p>
+          <h1>Station monitoring</h1>
+          <p class="lead">Live station condition, calibrated readings, environmental provenance, and 100-cycle analytics.</p>
+        </div>
+      </div>
+
+      <section class="kpi-grid" aria-label="Current station summary">
+        <article class="kpi-card">
+          <span class="detail-label">Current LTCI</span>
+          <div class="kpi-value-row">
+            <span id="classification-state" class="state-badge unavailable">UNAVAILABLE</span>
+            <strong id="classification-score">—</strong>
+          </div>
+          <p id="classification-note" class="kpi-sub">No current classification is available.</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">Acquisition freshness</span>
+          <strong id="monitoring-freshness" class="kpi-main">Unavailable</strong>
+          <p class="kpi-sub">Valid until: <span id="classification-valid-until">—</span></p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">Environmental source</span>
+          <strong id="monitoring-env-source" class="kpi-main">Unavailable</strong>
+          <p id="monitoring-env-note" class="kpi-sub">Checking DHT11 / Open-Meteo…</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">Current sample</span>
+          <strong id="classification-time" class="kpi-main">—</strong>
+          <p id="readings-timestamp" class="kpi-sub">No persisted sample</p>
+        </article>
+      </section>
+
+      <section class="overview-grid" aria-label="Live classification and current readings">
+        <article id="classification-panel" class="panel classification-panel">
+          <div class="section-heading">
+            <div>
+              <h2>Live classification</h2>
+              <p class="supporting-text">Server-computed LTCI v1.2 factors and reason codes.</p>
+            </div>
+            <span id="live-factor-badge" class="state-badge unavailable">UNAVAILABLE</span>
+          </div>
+          <dl class="factor-list">
+            <div><dt>Soil moisture</dt><dd id="factor-moisture">Unavailable</dd></div>
+            <div><dt>Surface water</dt><dd id="factor-water">Unavailable</dd></div>
+            <div><dt>Inclination</dt><dd id="factor-inclination">Unavailable</dd></div>
+          </dl>
+          <div class="reason-block">
+            <span class="detail-label">Reason codes</span>
+            <ul id="classification-reasons" class="tag-list">
+              <li class="muted-tag">Unavailable</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="panel readings-panel" data-panel="weather">
+          <div class="section-heading">
+            <div>
+              <h2>Current readings</h2>
+              <p id="environment-status" class="supporting-text" role="status">Waiting for station data…</p>
+            </div>
+          </div>
+          <div id="readings-grid" class="readings-list">
+            <p class="empty-state">Waiting for the first persisted sample…</p>
+          </div>
+          <div class="env-provenance-box">
+            <p id="environment-temperature" class="supporting-text"></p>
+            <p id="environment-humidity" class="supporting-text"></p>
+            <a class="attribution-link" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather estimates by Open-Meteo</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel history-panel" data-panel="analytics" aria-label="Recent activity and 100-cycle analytics">
+        <div class="section-heading history-heading">
+          <div>
+            <p class="eyebrow">RECENT ACTIVITY</p>
+            <h2>Latest 100 cycles</h2>
+            <p id="analytics-window-range" class="supporting-text">Window range: unavailable</p>
+          </div>
+          <div class="history-badges">
+            <span id="analytics-state" class="state-badge unavailable">UNAVAILABLE</span>
+            <span id="history-count" class="count-badge">0 / 100 cycles</span>
+          </div>
+        </div>
+
+        <div id="analytics-selector" class="variable-tabs" role="tablist" aria-label="Select chart variable">
+          <button class="var-tab active" type="button" role="tab" aria-selected="true" data-metric="ltci">LTCI</button>
+          <button class="var-tab" type="button" role="tab" aria-selected="false" data-metric="moisture">Soil moisture</button>
+          <button class="var-tab" type="button" role="tab" aria-selected="false" data-metric="water">Surface water</button>
+          <button class="var-tab" type="button" role="tab" aria-selected="false" data-metric="inclination">Inclination</button>
+          <button class="var-tab" type="button" role="tab" aria-selected="false" data-metric="temperature">Temperature</button>
+          <button class="var-tab" type="button" role="tab" aria-selected="false" data-metric="humidity">Relative humidity</button>
+        </div>
+
+        <div class="analytics-stage">
+          <div class="chart-area">
+            <div class="chart-wrap">
+              <canvas id="history-chart" width="840" height="260" aria-label="Recent 100 acquisition cycles chart"></canvas>
+              <p id="history-empty" class="empty-state">No acquisition history is available.</p>
+            </div>
+            <div id="chart-legend" class="chart-legend" aria-label="Chart legend"></div>
+          </div>
+
+          <aside id="analytics-content" class="analytics-summary-card" aria-label="Selected variable summary statistics">
+            <p class="empty-state">Waiting for recent acquisition cycles…</p>
+          </aside>
+        </div>
+
+        <details class="diagnostics-drawer">
+          <summary id="history-quality">Data quality &amp; cycle diagnostics — <span>No history loaded.</span></summary>
+          <p id="analytics-note" class="panel-note">Invalid, missing, or stale readings appear as gaps and are excluded per metric. Local history never mixes Open-Meteo estimates.</p>
+          <ul id="history-issues" class="issue-list" hidden></ul>
+        </details>
+      </section>
+    </section>
+
+    <!-- View 3: System health (technical monitoring) -->
+    <section id="view-health" class="view-section" role="tabpanel" aria-labelledby="tab-health" data-view-panel="health" hidden>
+      <div class="view-header">
+        <div>
+          <p class="eyebrow">MAINTENANCE &amp; VALIDATION</p>
+          <h1>System health</h1>
+          <p class="lead">Raspberry Pi resource metrics, service availability, and environmental data provenance.</p>
+        </div>
+        <span id="health-state" class="state-badge unavailable">UNAVAILABLE</span>
+      </div>
+
+      <section class="kpi-grid" aria-label="Service quick status">
+        <article class="kpi-card">
+          <span class="detail-label">Collector service</span>
+          <span id="health-top-collector" class="state-badge unavailable">UNAVAILABLE</span>
+          <p id="health-top-collector-sub" class="kpi-sub">Waiting for health probe…</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">API service</span>
+          <span id="health-top-api" class="state-badge unavailable">UNAVAILABLE</span>
+          <p id="health-top-api-sub" class="kpi-sub">Waiting for API metadata…</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">MQTT</span>
+          <span id="health-top-mqtt" class="state-badge unavailable">UNAVAILABLE</span>
+          <p id="health-top-mqtt-sub" class="kpi-sub">Waiting for broker status…</p>
+        </article>
+        <article class="kpi-card">
+          <span class="detail-label">Storage (SQLite)</span>
+          <span id="health-top-storage" class="state-badge unavailable">UNAVAILABLE</span>
+          <p id="health-top-storage-sub" class="kpi-sub">Waiting for database check…</p>
+        </article>
+      </section>
+
+      <section class="panel" aria-label="Raspberry Pi device resources">
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">CURRENT CONDITION</p>
-            <h2>Trail condition</h2>
-          </div>
-          <span id="classification-state" class="state-badge unavailable">UNAVAILABLE</span>
+          <h2>Raspberry Pi resources</h2>
+          <span id="health-metrics" class="timestamp">Waiting…</span>
         </div>
-        <div class="classification-value">
-          <strong id="classification-score">—</strong>
-          <span>score</span>
+        <div class="resources-grid">
+          <article class="resource-card">
+            <span class="detail-label">CPU usage</span>
+            <strong id="device-cpu-load" class="resource-value">Unavailable</strong>
+            <div class="meter-track"><div id="meter-cpu" class="meter-fill"></div></div>
+          </article>
+          <article class="resource-card">
+            <span class="detail-label">CPU temperature (SoC)</span>
+            <strong id="device-cpu-temp" class="resource-value">Unavailable</strong>
+            <p class="micro-meta">Distinct from ambient trail air temp</p>
+          </article>
+          <article class="resource-card">
+            <span class="detail-label">Memory usage</span>
+            <strong id="device-memory" class="resource-value">Unavailable</strong>
+            <div class="meter-track"><div id="meter-memory" class="meter-fill"></div></div>
+          </article>
+          <article class="resource-card">
+            <span class="detail-label">Disk usage</span>
+            <strong id="device-disk" class="resource-value">Unavailable</strong>
+            <div class="meter-track"><div id="meter-disk" class="meter-fill"></div></div>
+          </article>
+          <article class="resource-card">
+            <span class="detail-label">System uptime</span>
+            <strong id="device-uptime" class="resource-value">Unavailable</strong>
+            <p id="node-id-note" class="micro-meta">Node: <span id="node-id">Unavailable</span></p>
+          </article>
         </div>
-        <p id="classification-note" class="supporting-text">No current classification is available.</p>
-        <div class="classification-details">
-          <div>
-            <span class="detail-label">Evaluated</span>
-            <strong id="classification-time">—</strong>
-          </div>
-          <div>
-            <span class="detail-label">Valid until</span>
-            <strong id="classification-valid-until">—</strong>
-          </div>
-        </div>
-        <div class="reason-block">
-          <span class="detail-label">Classification reasons</span>
-          <ul id="classification-reasons" class="tag-list">
-            <li class="muted-tag">Unavailable</li>
-          </ul>
-        </div>
-      </article>
+      </section>
 
-      <article class="panel health-panel" aria-label="Raspberry Pi device health">
+      <section class="overview-grid" aria-label="Service status and environment source">
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Service status</h2>
+          </div>
+          <dl class="status-rows">
+            <div><dt>Collector</dt><dd id="service-collector">Unavailable</dd></div>
+            <div><dt>REST API</dt><dd id="service-api">Unavailable</dd></div>
+            <div><dt>SQLite</dt><dd id="service-sqlite">Unavailable</dd></div>
+            <div><dt>MQTT broker</dt><dd id="service-mqtt">Unavailable</dd></div>
+            <div><dt>Latest acquisition</dt><dd id="latest-acquisition">Unavailable</dd></div>
+            <div><dt>API refresh</dt><dd id="api-refresh">Waiting…</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Environment source</h2>
+          </div>
+          <div class="env-health-card">
+            <strong id="health-env-primary">Unavailable</strong>
+            <p id="health-env-fallback" class="supporting-text">Open-Meteo fallback: checking…</p>
+            <p id="health-env-updated" class="supporting-text">Last environmental update: —</p>
+          </div>
+          <p class="panel-note">If local ambient readings fail, Open-Meteo can provide estimated temperature and humidity without affecting LTCI or GTCI logic.</p>
+        </article>
+      </section>
+
+      <section class="panel" aria-label="Runtime verification notes">
         <div class="section-heading">
-          <div>
-            <p class="eyebrow">RASPBERRY PI DEVICE HEALTH</p>
-            <h2>System &amp; service telemetry</h2>
-          </div>
-          <span id="health-state" class="state-badge unavailable">UNAVAILABLE</span>
+          <h2>Operational summary</h2>
         </div>
-        <dl class="metadata-list">
-          <div><dt>Device CPU temp (SoC)</dt><dd id="device-cpu-temp">Unavailable</dd></div>
-          <div><dt>CPU utilisation / load</dt><dd id="device-cpu-load">Unavailable</dd></div>
-          <div><dt>RAM usage</dt><dd id="device-memory">Unavailable</dd></div>
-          <div><dt>Disk usage</dt><dd id="device-disk">Unavailable</dd></div>
-          <div><dt>System uptime</dt><dd id="device-uptime">Unavailable</dd></div>
-          <div><dt>Collector service</dt><dd id="service-collector">Unavailable</dd></div>
-          <div><dt>REST API service</dt><dd id="service-api">Unavailable</dd></div>
-          <div><dt>SQLite persistence</dt><dd id="service-sqlite">Unavailable</dd></div>
-          <div><dt>MQTT broker</dt><dd id="service-mqtt">Unavailable</dd></div>
-          <div><dt>Station node</dt><dd id="node-id">Unavailable</dd></div>
-          <div><dt>Latest acquisition</dt><dd id="latest-acquisition">Unavailable</dd></div>
-          <div><dt>Health checked</dt><dd id="health-metrics">Waiting…</dd></div>
-          <div><dt>API refresh</dt><dd id="api-refresh">Waiting…</dd></div>
-        </dl>
-        <p class="panel-note">Device CPU temperature is reported separately from ambient trail air temperature.</p>
-      </article>
+        <ul id="health-operational-notes" class="notes-list">
+          <li>Waiting for backend telemetry…</li>
+        </ul>
+        <p class="panel-note">System health is intended for maintenance and validation, not for visitor-facing operation.</p>
+      </section>
     </section>
 
-    <section class="panel readings-panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">LATEST READINGS</p>
-          <h2>Sensor measurements</h2>
-        </div>
-        <span id="readings-timestamp" class="timestamp">No persisted sample</span>
-      </div>
-      <div id="readings-grid" class="readings-grid">
-        <p class="empty-state">Waiting for the first persisted sample…</p>
-      </div>
-    </section>
+    <aside class="disclaimer-banner" aria-label="Experimental notice">
+      <strong>Experimental trail condition index:</strong> Reported LTCI and GTCI values are experimental indicators and do not guarantee trail safety or accessibility.
+    </aside>
 
-    <section class="panel history-panel">
-      <div class="section-heading history-heading">
-        <div>
-          <p class="eyebrow">RECENT ACQUISITIONS</p>
-          <h2>Latest 100 cycles</h2>
-          <p class="supporting-text">Moisture and water raw counts. Gaps and red markers identify missing or invalid readings.</p>
-        </div>
-        <span id="history-count" class="count-badge">0 / 100 cycles</span>
-      </div>
-      <div class="chart-wrap">
-        <canvas id="history-chart" width="900" height="250" aria-label="Latest moisture and water acquisition cycles"></canvas>
-        <p id="history-empty" class="empty-state">No acquisition history is available.</p>
-      </div>
-      <div class="chart-legend" aria-label="Chart legend">
-        <span><i class="legend-line moisture-line"></i>Moisture</span>
-        <span><i class="legend-line water-line"></i>Water</span>
-        <span><i class="legend-mark">×</i>Missing, stale or invalid</span>
-      </div>
-      <div id="history-quality" class="quality-summary">
-        <strong>Data quality</strong>
-        <p>No history loaded.</p>
-      </div>
-      <ul id="history-issues" class="issue-list" hidden></ul>
-    </section>
-
-    <section class="panel analytics-panel" data-panel="analytics" aria-label="Recent environmental statistics">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">RECENT ENVIRONMENTAL ANALYTICS</p>
-          <h2>Window summary (up to 100 cycles)</h2>
-          <p id="analytics-window-range" class="supporting-text">Window range: unavailable</p>
-        </div>
-        <span id="analytics-state" class="state-badge unavailable">UNAVAILABLE</span>
-      </div>
-      <div id="analytics-content" class="analytics-wrap">
-        <p class="empty-state">Waiting for recent acquisition cycles…</p>
-      </div>
-      <p id="analytics-note" class="panel-note">Invalid or missing readings are excluded per measurement. Hardware and simulation datasets remain isolated.</p>
-    </section>
-
-    <section class="extension-grid" aria-label="Station context">
-      <article class="panel extension-panel" data-panel="weather">
-        <p class="eyebrow">AMBIENT CONTEXT</p>
-        <h2>Ambient conditions</h2>
-        <p id="environment-status" role="status">Waiting for station data…</p>
-        <p id="environment-temperature"></p>
-        <p id="environment-humidity"></p>
-        <a href="https://open-meteo.com/">Weather estimates by Open-Meteo</a>
-      </article>
-      <article class="panel extension-panel" data-panel="multipoint">
-        <p class="eyebrow">MULTIPOINT DEMO</p>
-        <h2>Trail nodes</h2>
-        <span class="state-badge unavailable">UNAVAILABLE</span>
-        <p>Additional station nodes can use this interface when multipoint data is available.</p>
-      </article>
-    </section>
-
-    <p class="calibration-note">The calibration workbench remains a separate interface and process. This page only reads the versioned station API.</p>
+    <p class="calibration-note">The calibration workbench remains a separate application and process. This backoffice only uses the versioned station API.</p>
   </main>
 
-  <footer>NaturePath · Read-only station monitoring · Local data stays on the station</footer>
+  <footer>NaturePath · Operator backoffice · Local station data stays on the Raspberry Pi</footer>
 </body>
 </html>

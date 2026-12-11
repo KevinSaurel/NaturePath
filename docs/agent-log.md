@@ -915,3 +915,42 @@ published Wiki. Rechecked issue #22, its dependencies and Project 2 before
 committing. The whitespace check passed. The commit only changes the agent
 log. Application tests were not run. This log commit is local, and the Wiki
 revision still awaits publication.
+
+## 2026-12-11 UTC — Antigravity — NP-21 three-view trail map and backoffice UI
+
+Commit subject: `feat(backoffice): implement three-view trail map and multipoint demo UI (Refs #21)`
+
+Replaced the single-page NP-11/NP-18 dashboard with the three-view NP-21
+operator backoffice (`Trail overview`, `Station monitoring`, `System health`) in
+`src/naturepath/templates/monitoring.html`,
+`src/naturepath/static/monitoring.css` and
+`src/naturepath/static/monitoring.js`, and extended
+`tests/monitoring_dashboard.cjs` and `tests/test_monitoring_dashboard.py`.
+Reused the existing Flask REST routes without adding backend logic or mixing the
+separate calibration app. Kept backend rules authoritative over mockups: omitted
+the unsupported `Clear point` control, avoided displaying soil moisture as a
+percentage, enforced matching `sample_id` between `/api/v1/status` and
+`/api/v1/measurements` before enabling capture, added an offline SVG schematic
+and textual point selector fallback when Leaflet or OSM tiles are unavailable,
+implemented the 6-variable 100-cycle analytics chart selector without averaging
+LTCI, included Raspberry Pi uptime in `System health`, and kept the experimental
+safety disclaimer visible.
+
+Issue #21 requirements (`P0`, Sprint 3, mandatory reviewer `@hugoArenaza-deusto`)
+were inspected from screenshots supplied by the user; live GitHub Project v2
+custom fields and issue comments could not be verified directly because `gh` is
+not installed and no GitHub plugin is connected. Branch
+`feat/np-21-multipoint-backoffice` is rebased onto `origin/main` at `03eab8d`.
+
+Checks run: `node --check src/naturepath/static/monitoring.js` passed;
+`node --test tests/monitoring_dashboard.cjs` passed 2/2 tests (Node v24.11.0);
+a Node cross-check confirmed all 90 DOM element IDs referenced by
+`monitoring.js` exist in `monitoring.html`. Python is not installed on this
+Windows environment, so `tests/test_monitoring_dashboard.py`, the Python test
+suite, live Flask rendering, browser Leaflet rendering and physical Raspberry Pi
+5 demonstration were not run.
+
+Next steps: run the Python test suite (`unittest`) on the Pi or a Python 3.11+
+environment, complete the physical Raspberry Pi multipoint demo and capture
+screenshots, and submit the PR for mandatory review by `@hugoArenaza-deusto`
+before merging or closing #21.
