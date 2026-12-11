@@ -1,0 +1,17 @@
+[Unit]
+Description=NaturePath REST API and Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@ROOT@
+Environment=PYTHONPATH=@ROOT@/src
+EnvironmentFile=@ROOT@/deploy/naturepath.env
+ExecStart=@PYTHON@ -m naturepath.api --host 0.0.0.0 --port 5000
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -85,9 +85,61 @@ The development server has no authentication or TLS.
 Press Ctrl-C to stop the collector, API and any broker started by the launcher.
 A pre-existing broker continues running. A collector or API exit ends the launcher.
 After a broker outage the station continues collecting and the publisher retries
-when the broker returns. This checkout provides foreground launchers.
-Systemd deployment and reboot validation are tracked in
-[issue #19](https://github.com/KevinSaurel/NaturePath/issues/19).
+when the broker returns. 
+
+## Run with systemd
+
+NaturePath supports two execution modes:
+
+- **Automatic:** systemd starts the collector and REST API on boot and restarts them on failure.
+- **Manual:** `bash start-demo.sh` or `bash start-dev.sh` runs the application in the foreground.
+
+Both modes reuse the existing application. Do not run them simultaneously.
+
+### Installation
+
+```bash
+bash scripts/install-services.sh
+```
+
+The script installs and enables both services. Mosquitto runs as an independent system service.
+
+### Service management
+
+```bash
+sudo systemctl start naturepath-collector naturepath-api
+sudo systemctl stop naturepath-collector naturepath-api
+sudo systemctl restart naturepath-collector naturepath-api
+systemctl status naturepath-collector naturepath-api
+```
+
+Enable or disable automatic startup:
+
+```bash
+sudo systemctl enable --now naturepath-collector naturepath-api
+sudo systemctl disable --now naturepath-collector naturepath-api
+```
+
+### Logs
+
+```bash
+journalctl -u naturepath-collector -f
+journalctl -u naturepath-api -f
+journalctl -u mosquitto -f
+```
+
+Use `-n 50` to display the latest 50 entries or `-b` to filter logs from the current boot.
+
+### Switch to manual mode
+
+```bash
+sudo systemctl stop naturepath-collector naturepath-api
+bash start-demo.sh
+```
+
+Stop the manual launcher with Ctrl-C before restarting the systemd services.
+
+Both systemd and the demo launcher use `data/demo.db`.
 
 ## Services
 
