@@ -48,7 +48,7 @@ repeatability evidence remain separate acceptance criteria. Update tracking only
 to the extent supported by completed work and evidence. Never invent a review.
 
 Every work commit still needs its immediate agent-log entry and log-only amendment
-under [AGENTS.md](../AGENTS.md). Before publishing, check live remote history and
+under [AGENTS.md](../../AGENTS.md). Before publishing, check live remote history and
 preserve others' work. Do not amend earlier published commits to add issue links;
 use a follow-up commit/PR description to document the relationship instead.
 

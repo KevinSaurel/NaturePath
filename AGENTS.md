@@ -3,7 +3,7 @@
 ## Read before working
 
 Read [current context](docs/agent-context.md), the latest entries in
-[the agent log](docs/agent-log.md), and [the MVP roadmap](docs/roadmap.md).
+[the agent log](docs/agent-log.md), and [the MVP roadmap](docs/project/roadmap.md).
 Check the working tree and recent commits; preserve other contributors' changes.
 
 ## GitHub issues and Project alignment
@@ -13,7 +13,7 @@ GitHub issue(s) and linked Project for `KevinSaurel/NaturePath`. Read the object
 acceptance criteria, comments, state, Project status, priority, dependencies,
 assignees and milestone/sprint. Use the connected GitHub tools where supported;
 use `gh` for Project fields and other unsupported reads. See
-[GitHub workflow](docs/git-setup.md#current-issue-and-project-workflow).
+[GitHub workflow](docs/guides/git-setup.md#current-issue-and-project-workflow).
 
 Work on a feature/documentation/fix branch and reference the applicable issue in
 commit messages and PR descriptions (`Refs #7` for partial calibration work, for

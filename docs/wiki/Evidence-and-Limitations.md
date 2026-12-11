@@ -5,7 +5,7 @@ responses verify software behavior. Raspberry Pi measurements and physical
 observations in the reports were confirmed by the operator. They are not
 independent team reproductions unless a report explicitly says so.
 
-- [NP-07 calibration captures, profile, analysis and operator clarifications](https://github.com/KevinSaurel/NaturePath/blob/main/docs/calibration-results-2026-11-29.md)
+- [NP-07 calibration captures, profile, analysis and operator clarifications](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-07/calibration-results-2026-11-29.md)
 - [NP-08 acquisition run on the Pi](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-08/pi-run.jsonl)
 - [NP-09 classifier capture and versioned replay](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-09/README.md)
 - [NP-10 persistence and REST validation](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-10/README.md)

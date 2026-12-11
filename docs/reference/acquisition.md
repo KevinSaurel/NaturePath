@@ -20,7 +20,7 @@ A missing driver or busy lock never switches the selected mode.
 
 ## Real Pi check and three-minute run
 
-Check the wiring against [the hardware map](hardware.md). Run the following in
+Check the wiring against [the hardware map](../architecture/hardware.md). Run the following in
 Bash on the Pi. The preflight checks other users' open device handles, including
 non-NaturePath programs. If any are listed, identify the owner and coordinate
 shutdown before proceeding. Keep calibration and other Grove tools stopped
@@ -77,11 +77,11 @@ cleanup and I2C close before releasing either lease, even on errors.
 
 ## JSON v1
 
-[Five complete examples](examples/acquisition-v1.json) cover a real snapshot,
+[Five complete examples](../examples/acquisition-v1.json) cover a real snapshot,
 simulation, invalid/missing sensors, a stale cached reading and an actual DHT
 failure from the first hardware run. The example
 file wraps them in a descriptive map. Each value has the exact CLI wire shape.
-The simulation examples are fixtures. [Real Pi JSON Lines](evidence/np-08/pi-run.jsonl)
+The simulation examples are fixtures. [Real Pi JSON Lines](../evidence/np-08/pi-run.jsonl)
 contains the original line-oriented output from the corrected 180-second run
 on 29 November 2026, 22:24:27–22:27:22 UTC. All 36 snapshots used the #7
 profile. Every channel was fresh in all snapshots except the DHT, with 34
@@ -191,4 +191,4 @@ expiry without waiting for the next sample. The button polling worker uses the
 same reentrant I/O lock, and is stopped before the device/lease is released.
 JSON output remains acquisition v1. `--simulate` is explicit and the real
 calibration profile is not a simulation profile; do not treat simulated readings
-as valid real LTCI. Physical feedback was verified on the Raspberry Pi. See [NP-12 evidence](evidence/np-12/validation.md).
+as valid real LTCI. Physical feedback was verified on the Raspberry Pi. See [NP-12 evidence](../evidence/np-12/validation.md).

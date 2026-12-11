@@ -19,6 +19,6 @@ results are preserved.
 | #7 profile | `ba08a016481fe9d01aaf4ee81a00397b999297239e89a65afecb149b8ebd38a7` |
 | v1.2 classifications | `2d631795d05502bc737b69870674891e702a86585149c2031cb90c7b7b2fb6a8` |
 
-Use the [replay command](../../trail-condition-index.md#verification-and-historical-evidence)
+Use the [replay command](../../reference/trail-condition-index.md#verification-and-historical-evidence)
 with `samples=docs/evidence/np-09/samples.jsonl` and a fresh output path.
 The original evaluation timestamps equal the original sample timestamps.

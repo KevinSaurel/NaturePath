@@ -13,16 +13,16 @@ Eleven hardware-labelled captures contain 320 observations from 29 November:
 30 per batch except the ambient batch (20). This is saved experimental evidence;
 the analyst did not witness the physical procedure or activate hardware.
 
-- [Raw capture export](evidence/np-07/captures.json): complete original records,
+- [Raw capture export](captures.json): complete original records,
   including notes, wiring, timestamps and samples. Summaries were recomputed and
   verified against the originals (tolerance 1e-12).
-- [CSV readings](evidence/np-07/readings.csv): 320 rows, unchanged sample values;
+- [CSV readings](readings.csv): 320 rows, unchanged sample values;
   blank sensor-specific columns mean not applicable, not zero.
-- [Profile snapshot](evidence/np-07/profile.json): original profile content,
+- [Profile snapshot](profile.json): original profile content,
   saved at `2026-11-29T21:27:23.045876+00:00`, with original capture references.
-- [Analysis and SHA-256 manifest](evidence/np-07/analysis.json): per-batch statistics,
+- [Analysis and SHA-256 manifest](analysis.json): per-batch statistics,
   source-file hashes, separately recomputed angles and explicit limitations.
-- [Operator clarifications](evidence/np-07/operator-clarifications.json): subsequent
+- [Operator clarifications](operator-clarifications.json): subsequent
   operator statements, linked to capture IDs and the exact original-file hashes.
   These statements supplement the records; they do not edit or replace raw notes.
 
@@ -172,7 +172,7 @@ precision. No environmental cutoffs or correction factors are derived.
 ## Profile handoff for issue #9
 
 This prepares data and a consumption contract only; #9 has not been started.
-Use `evidence/np-07/profile.json` together with this report and `analysis.json`.
+Use [the saved profile](profile.json) and [the analysis manifest](analysis.json) with this report.
 Identify this profile by its original UTC creation timestamp plus the SHA-256 in
 the manifest; `analysis.json` has schema version 2. Preserve capture IDs and
 profile identity with any later results. `pending: []` means that the builder found

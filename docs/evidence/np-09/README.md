@@ -29,5 +29,5 @@ LTCI score remains unverified.
 - [Offline classification JSONL](classifications.jsonl) SHA-256
   `be78cf93f2dfc36bbaeb6b4280e32f7ea9aceb493691045dd74734c6719c9955`
 
-To reproduce, use the [LTCI replay command](../../trail-condition-index.md#verification-and-historical-evidence)
+To reproduce, use the [LTCI replay command](../../reference/trail-condition-index.md#verification-and-historical-evidence)
 with `samples=docs/evidence/np-09/samples.jsonl` and a fresh output path.

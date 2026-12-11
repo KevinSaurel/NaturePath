@@ -10,20 +10,20 @@ are not represented as an independent reproduction by the documentation author.
 
 | ID | Proposal requirement | Current implementation and evidence |
 | --- | --- | --- |
-| R1 | Read soil moisture with Raspberry Pi 5 and Grove | Real soil captures are archived in [NP-07](calibration-results-2026-11-29.md); raw ADC values are preserved. Calibration remains experimental. |
-| R2 | Calculate an experimental `good`, `caution`, `poor` index | LTCI v1.2 is implemented with explicit `unavailable`, reasons, quality and freshness. See the [classifier contract](trail-condition-index.md). It is not a safety or accessibility guarantee. |
-| R3 | LCD, LED and buzzer communicate the condition | Physical visitor feedback was operator-confirmed on the Pi. See [NP-23](evidence/np-23/README.md), including the LCD backlight limitation. |
-| R4 | Button requests information | Debounced button consultation and bounded outputs were operator-confirmed in [NP-23](evidence/np-23/README.md). |
-| R5 | HTTP/REST returns measurements as JSON | Versioned Flask routes and SQLite persistence were exercised on the Pi; see [NP-10](evidence/np-10/README.md) and the [REST contract](storage-api.md#json-contract). See the [OpenAPI specification](../openapi.yaml). |
+| R1 | Read soil moisture with Raspberry Pi 5 and Grove | Real soil captures are archived in [NP-07](../evidence/np-07/calibration-results-2026-11-29.md); raw ADC values are preserved. Calibration remains experimental. |
+| R2 | Calculate an experimental `good`, `caution`, `poor` index | LTCI v1.2 is implemented with explicit `unavailable`, reasons, quality and freshness. See the [classifier contract](../reference/trail-condition-index.md). It is not a safety or accessibility guarantee. |
+| R3 | LCD, LED and buzzer communicate the condition | Physical visitor feedback was operator-confirmed on the Pi. See [NP-23](../evidence/np-23/README.md), including the LCD backlight limitation. |
+| R4 | Button requests information | Debounced button consultation and bounded outputs were operator-confirmed in [NP-23](../evidence/np-23/README.md). |
+| R5 | HTTP/REST returns measurements as JSON | Versioned Flask routes and SQLite persistence were exercised on the Pi; see [NP-10](../evidence/np-10/README.md) and the [REST contract](../reference/storage-api.md#json-contract). See the [OpenAPI specification](../../openapi.yaml). |
 | R6 | Dashboard shows measurements and current condition | The read-only monitoring dashboard is implemented and has automated/browser checks. Independent physical sensor-to-browser reproduction is not recorded here. |
-| R7 | Handle invalid or absent data | Quality, freshness, explicit unavailable states and failure recovery are implemented and covered by tests. The classifier rejects the observed soil zero with the probe in air; see [LTCI limits](trail-condition-index.md#data-quality-and-interpretation-limits). |
+| R7 | Handle invalid or absent data | Quality, freshness, explicit unavailable states and failure recovery are implemented and covered by tests. The classifier rejects the observed soil zero with the probe in air; see [LTCI limits](../reference/trail-condition-index.md#data-quality-and-interpretation-limits). |
 | R8 | Demonstrate sensing, calculation, indicators and API/dashboard | Operator-confirmed Pi evidence exists for acquisition, API, visitor feedback, weather recovery and MQTT in separate reports. Do not treat those reports as a new independent full-release reproduction. |
-| R9 | Persist and query SQLite history across restart | Persistence, API restart and history checks were operator-confirmed in [NP-10](evidence/np-10/README.md); the recorded trail evidence also covers capture persistence/reset in [NP-23](evidence/np-23/README.md). |
+| R9 | Persist and query SQLite history across restart | Persistence, API restart and history checks were operator-confirmed in [NP-10](../evidence/np-10/README.md); the recorded trail evidence also covers capture persistence/reset in [NP-23](../evidence/np-23/README.md). |
 
 The project preserves raw values and units. ADC counts are not volumetric soil
 water percentages. Thresholds remain experimental and specific to the captured
 setup; the complete provenance and uncertainty discussion is in the
-[calibration report](calibration-results-2026-11-29.md).
+[calibration report](../evidence/np-07/calibration-results-2026-11-29.md).
 
 ## Extensions and current boundaries
 

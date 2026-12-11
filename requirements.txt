@@ -1,4 +1,4 @@
 # Install runtime dependencies and the local package from pyproject.toml.
 -e .
 # Optional ambient-sensor driver: python -m pip install -e '.[dht]'
-# The Pi 5 GPIO backend comes from the system lab setup; see docs/calibration.md.
+# The Pi 5 GPIO backend comes from the system lab setup; see docs/guides/calibration.md.

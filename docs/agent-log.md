@@ -811,3 +811,61 @@ Swagger UI assets require browser Internet access.
 The specification is served from the repository checkout.
 
 PR review and merge remain pending.
+
+## 2026-12-10 UTC — Codex — NP-22 academic delivery documentation
+
+Commit subject: `docs: streamline the academic delivery documentation (Refs #22)`
+
+Reworked the root README as a short overview with a commented tree and two
+documentation entry points. Added docs/README.md and docs/guides/development.md,
+with docs/index.md forwarding existing entry and evidence links. Expanded
+docs/architecture.md to cover all 16 Python modules and the launch commands.
+Moved station setup to the development guide and updated the Wiki source links.
+Used the requested Telemetry Connector structure and writing conventions from
+the delivery brief because the named reference project could not be identified.
+
+Based the branch on live main at `a6ccf87`, including merged OpenAPI and Swagger
+UI. GitHub and Project 2 were checked before the work and before committing.
+Issue #22 was open with all three team members assigned and no comments.
+Project 2 showed In Progress, P0 and Sprint 3, matching the milestone. Formal
+blockers #5, #15 and #20 were closed, while #14 was open. Project 2 reported
+private visibility. The public Wiki URL redirected to the repository and the
+Wiki SSH remote returned `Repository not found`. Wiki access remains unverified.
+
+Verified 102 local Markdown links and anchors, coverage of every Python package
+module, shell launcher syntax and staged whitespace. The Python suite ran 126
+tests with 125 passing and the Mosquitto integration test skipped because its
+executables were unavailable. The Node dashboard regression and syntax check
+passed. The documented collector and API started in simulation with a temporary
+database and loopback port. The dashboard, status, Swagger UI and OpenAPI YAML
+returned HTTP 200. No physical Pi validation was performed for this change.
+
+The work is a documentation contribution to #22. Team review, public Wiki and
+Project access, #14 validation, and final release and submission remain outside
+this commit.
+
+## 2026-12-10 UTC — Codex — NP-22 documentation folders
+
+Commit subject: `docs: group delivery documents by topic (Refs #22)`
+
+Grouped the documentation by subject under docs/architecture, docs/guides,
+docs/reference and docs/project. Moved the calibration analysis beside the
+original NP-07 evidence. The central index and required handoff and log paths
+stay at docs/ level. Updated references in the indexes, guides, Wiki source
+pages, evidence and historical notes, AGENTS.md, and the calibration launcher
+and dependency file. The change addresses the user's request to reduce loose
+documents at the top level and keeps the existing topics recognizable.
+
+GitHub and Project 2 were checked before the work and before committing. Issue
+#22 remained open with no comments and the three team members assigned. Project
+2 showed In Progress, P0 and Sprint 3. Formal blockers #5, #15 and #20 were
+closed and #14 remained open. Live main was still at `a6ccf87`.
+
+Verified 264 Markdown link destinations and anchors, including main-branch
+repository targets in the Wiki sources. The moved proposal PDF kept its
+original SHA-256. Shell syntax and staged whitespace checks passed. This
+change updates paths and the calibration setup message. The application suite
+and physical station checks were not repeated.
+
+Bookmarks outside the repository to moved flat paths may need updating. The
+central index remains the entry point. Publication and team review are pending.

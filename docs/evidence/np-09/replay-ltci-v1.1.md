@@ -24,7 +24,7 @@ remains an experimental extrapolation.
 | #7 profile | `ba08a016481fe9d01aaf4ee81a00397b999297239e89a65afecb149b8ebd38a7` |
 | Derived classifications | `9c85aff164114de1bea6944358cc24b385ec0480d4d575fdd2eeaa4f05143ce2` |
 
-The [replay command](../../trail-condition-index.md#verification-and-historical-evidence)
+The [replay command](../../reference/trail-condition-index.md#verification-and-historical-evidence)
 reproduces these results with `samples=docs/evidence/np-09/samples.jsonl` and a
 fresh output path. The six original evaluation timestamps equal their sample
 publication timestamps.

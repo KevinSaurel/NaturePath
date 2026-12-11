@@ -1,41 +1,12 @@
 # Local station storage and REST API
 
+For installation, configuration and launch commands, see the
+[Development Guide](../guides/development.md).
+
 ## Start a simulated station
 
-Use a Linux development computer with Python 3.11+ and run from the repository root.
-Install the project once. The simulator uses no GPIO, Grove, DHT or I²C devices.
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-In terminal A run the station. In terminal B run the API from the same directory.
-
-```bash
-# A
-NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.collector
-```
-
-```bash
-# B
-NATUREPATH_MODE=simulation .venv/bin/python -m naturepath.api --host 0.0.0.0 --port 5000
-```
-
-Use Ctrl-C in each terminal to stop that process. The API can start first and
-will recover when the collector creates its database. Bind to a local interface
-for a trusted LAN demonstration. Serve the dashboard on the same origin or proxy
-the API there. The development server has no authentication or TLS.
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `NATUREPATH_MODE` | `hardware` | Accepts `hardware` or `simulation` in both processes. |
-| `NATUREPATH_DB_PATH` | `data/naturepath.db` or `data/simulation.db` | Local SQLite path selected by mode. Set identically in both terminals when overriding. |
-| `NATUREPATH_MAX_AGE_SECONDS` | 86400 | Positive integer, maximum ordinary sample age at pruning time. |
-| `NATUREPATH_MAX_SAMPLES` | 10000 | Positive integer, maximum ordinary samples. |
-| Collector `--interval`, `--node-id` | 5 seconds, `naturepath-01` | Cadence and physical station label from #8. |
-| Collector `--profile` | `docs/evidence/np-07/profile.json` (hardware), `docs/examples/simulation-profile.json` (simulation) | Calibration identity and level vector. The simulator has synthetic ADC bands bound to its fixture hash. LTCI reports profile/domain incompatibility via its reasons. |
-| API `--host`, `--port` | `127.0.0.1`, 5000 | Use the Pi's LAN address or `0.0.0.0` for access from another device. |
+Follow [Run in simulation](../guides/development.md#run-in-simulation) to start the
+collector and API with the simulation database and profile.
 
 ## Ownership and persistence
 
@@ -46,7 +17,7 @@ classification. Recorded feedback uses the trail summary described below.
 The acquisition JSONL CLI and calibration workbench keep their own entry points.
 Run one station collector. The hardware lease excludes a second GPIO owner.
 
-When [MQTT publishing](mqtt.md) is enabled, the collector assigns the cycle UUID
+When [MQTT publishing](../guides/mqtt.md) is enabled, the collector assigns the cycle UUID
 before handing the cycle to the publisher and writing it to SQLite. A subscriber
 can therefore receive a cycle even when a write fails.
 
@@ -118,7 +89,7 @@ containing that sensor, including failed readings. Condition selects the
 classification as originally evaluated. Unknown, empty, repeated and out-of-range
 parameters or reversed ranges return 400. Apart from history and analytics, routes accept no query
 parameters. The proposal's unversioned monitoring routes were never released;
-the [OpenAPI specification](../openapi.yaml) describes the released v1 routes. Calibration
+the [OpenAPI specification](../../openapi.yaml) describes the released v1 routes. Calibration
 workbench endpoints run separately on their existing port.
 
 Errors have `{mode,error:{code,message}}`. Codes include `invalid_query` (400),
@@ -217,7 +188,7 @@ evidence yields `degraded`; no resource metrics or a failed snapshot yields
 | `NATUREPATH_COLLECTOR_STALE_SECONDS` | 30 seconds, inclusive maximum age for recent acquisition and persistence. Allow for the configured acquisition interval. |
 | `NATUREPATH_COLLECTOR_UNIT` | Unset. NP-19 can supply the collector unit name to the API. Without it, process status is unavailable even during successful acquisition. |
 | `NATUREPATH_COLLECTOR_HEARTBEAT` | Defaults to `<resolved-db-path>.<mode>.heartbeat.json`. Both processes must see the same local path and mode. A separate writable location helps diagnose database-directory failures. |
-| MQTT endpoint | Use the [publisher settings](mqtt.md) in both processes. Only `NATUREPATH_MQTT_ENABLED=1` enables the probe. |
+| MQTT endpoint | Use the [publisher settings](../guides/mqtt.md) in both processes. Only `NATUREPATH_MQTT_ENABLED=1` enables the probe. |
 
 Intervals and thresholds must be positive finite seconds. Invalid health settings
 log a warning and disable monitoring for that process. The collector uses the
@@ -234,7 +205,7 @@ the same interval, thermal_zone0/temp, /proc/meminfo, filesystem usage and
 acquisition and visitor feedback. NP-19 supplies service lifecycle and reboot
 evidence. Capture the dashboard with hardware mode and timestamps visible.
 
-The [PR #37 Raspberry Pi validation record](evidence/np-18/README.md) lists
+The [PR #37 Raspberry Pi validation record](../evidence/np-18/README.md) lists
 the operator's observations and the two checks carried forward to NP-14.
 
 ## Recorded trail API for NP-21
@@ -333,7 +304,7 @@ return to idle after five seconds by default.
 
 ### Five-point Raspberry Pi reproduction procedure
 
-See the [physical validation report](evidence/np-23/README.md) for the observed
+See the [physical validation report](../evidence/np-23/README.md) for the observed
 results and limits of the 2026-12-06 run.
 
 1. On the Pi run `bash start-demo.sh` (hardware, `data/demo.db`, collector
@@ -373,7 +344,7 @@ loopback port, temporary SQLite files and the simulation profile.
 
 The operator completed physical validation on 2026-12-02 at `36b706d`. All four
 routes were queried on the Pi and a separate LAN computer retrieved status.
-The [physical validation record](evidence/np-10/README.md) includes the observed
+The [physical validation record](../evidence/np-10/README.md) includes the observed
 sensor values, original IDs and timestamps, restart results and actuator checks.
 Use the following steps to reproduce the checks.
 

@@ -126,4 +126,4 @@ commit this evidence, reference #10 and link the report in the PR, confirm the
 issue checklist against it, and obtain PR review and merge before closing #10.
 The issue remains open. See the [storage and API tests](../../../tests/test_storage_api.py),
 [process tests](../../../tests/test_station_processes.py) and
-[station guide with curl examples and reproduction steps](../../storage-api.md).
+[station guide with curl examples and reproduction steps](../../reference/storage-api.md).

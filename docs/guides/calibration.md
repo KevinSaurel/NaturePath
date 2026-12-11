@@ -11,7 +11,7 @@ Power off and disconnect Pi power before attaching or moving Grove cables.
 These are the printed **Grove port labels**, not physical header pin numbers.
 The plan is software-configured. The archived captures use this map and the
 operator later reported Raspberry Pi validation; no independent wiring audit or
-component-revision inspection is claimed. See the [hardware evidence summary](hardware.md).
+component-revision inspection is claimed. See the [hardware evidence summary](../architecture/hardware.md).
 
 | Module | Grove port | Signal assignment |
 | --- | --- | --- |
@@ -210,10 +210,10 @@ Browser checks use explicitly simulated data. These software checks are separate
 from operator-confirmed physical evidence.
 
 Initial hardware calibration was captured on 29 November and archived in the
-[calibration report](calibration-results-2026-11-29.md) and [NP-07 evidence](evidence/np-07/analysis.json).
+[calibration report](../evidence/np-07/calibration-results-2026-11-29.md) and [NP-07 evidence](../evidence/np-07/analysis.json).
 The moisture/water references and angle batches are experimental and specific to
 the recorded setup. They do not prove independent repeatability, sensor accuracy
 or safe trail conditions. Real acquisition, LTCI, API, weather, MQTT and visitor
 feedback are implemented; their physical test scope is described in the linked
-[Pi validation reports](index.md#evidence-and-limitations). The recorded-trail
+[Pi validation reports](../index.md#evidence-and-limitations). The recorded-trail
 map backoffice is tracked in #21.

@@ -47,7 +47,7 @@ both fields. The raw measurements and history routes retain sensor provenance.
 Recent analytics (#18) can use history for measured data; estimates exist only
 in the current effective response. LTCI, recorded points, GTCI and visitor feedback
 consume the original local contracts. Use this endpoint and its
-[fixture API responses](evidence/np-16/simulated-api.json) for #15 OpenAPI.
+[fixture API responses](../evidence/np-16/simulated-api.json) for #15 OpenAPI.
 
 The response examples came from the Flask test client with a temporary SQLite
 database, a fixed simulation clock and a fixture weather provider. Reproduce
@@ -58,7 +58,7 @@ The dashboard labels estimates with an explicit warning and credits the
 ## Raspberry Pi validation
 
 On 9 December 2026 the operator confirmed fallback and recovery during a controlled
-DHT11 failure. The [Pi validation report](evidence/np-16/README.md) records both
+DHT11 failure. The [Pi validation report](../evidence/np-16/README.md) records both
 sources and their values, continuity of visitor feedback, and the 113-test result.
 The network outage scenario in step 4 has automated coverage only.
 

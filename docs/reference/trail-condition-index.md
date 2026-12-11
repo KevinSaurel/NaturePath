@@ -20,10 +20,10 @@ across later live readings and restarts. See the [operator and API contract](sto
 
 ## Factors and scoring
 
-Load the [real #7 profile](evidence/np-07/profile.json). It was created at
+Load the [real #7 profile](../evidence/np-07/profile.json). It was created at
 `2026-11-29T21:27:23.045876+00:00` and is identified by SHA-256
 `ba08a016481fe9d01aaf4ee81a00397b999297239e89a65afecb149b8ebd38a7`.
-See the [calibration report](calibration-results-2026-11-29.md) for capture
+See the [calibration report](../evidence/np-07/calibration-results-2026-11-29.md) for capture
 provenance and how the boundaries were derived. Runtime soil and water
 thresholds come from the selected profile. The values below describe this
 particular profile.
@@ -166,7 +166,7 @@ Pass the same profile and configuration when reproducing a decision.
 ### Variability in the calibration data
 
 Recalculating each angle against the final saved level vector from the original
-[#7 axes](evidence/np-07/readings.csv) gives 28 LOW and 2 MODERATE readings in
+[#7 axes](../evidence/np-07/readings.csv) gives 28 LOW and 2 MODERATE readings in
 the 30-observation level batch. The nominal 10° batch gives 9 MODERATE,
 18 HIGH and 3 VERY_HIGH readings. A regression independently verifies these
 counts with the cross product and dot product. The level batch supplied the
@@ -235,7 +235,7 @@ With a ten-second limit and a water observation already nine seconds old,
 the deadline is one second after evaluation. A controlled-clock test preserves
 the state at that instant and yields `unavailable` after two seconds without a
 new sample. It exercises the result contract and a reference check in software.
-The controller is integrated. See [NP-12 evidence](evidence/np-12/validation.md).
+The controller is integrated. See [NP-12 evidence](../evidence/np-12/validation.md).
 
 ## Verification and historical evidence
 
@@ -247,7 +247,7 @@ git diff --check
 ```
 
 Reproduce the historical replay by evaluating each untouched
-[#8 hardware sample](evidence/np-08/pi-run.jsonl) at its publication time.
+[#8 hardware sample](../evidence/np-08/pi-run.jsonl) at its publication time.
 The command writes one full classification per input line. Set `samples` and
 `results` to new paths when inspecting a fresh physical validation session.
 
@@ -288,14 +288,14 @@ explicit synthetic samples and a simulation profile.
 
 ### Short Pi run and representative scenarios
 
-The [30-second #9 hardware run](evidence/np-09/README.md) recorded six frames
+The [30-second #9 hardware run](../evidence/np-09/README.md) recorded six frames
 with the actual #7 profile. Soil was DAMP and inclination was LOW throughout.
 Surface water ADC was 3239–3256, above the calibrated maximum of 3156.
 The original classifier returned `unavailable` for all six. The v1.1 replay
 introduced dry-water extrapolation and yielded score 1 (`caution`) for each
 frame. The v1.2 replay at the same evaluation timestamps gives score 1
 (`good`) in all six. Each version's results are preserved.
-See the [version 1.2 replay record](evidence/np-09/replay-ltci-v1.2.md).
+See the [version 1.2 replay record](../evidence/np-09/replay-ltci-v1.2.md).
 
 Use the #7 wiring, substrate, insertion depth and fixed sensor mounting.
 Keep electronics dry and power off before any wiring changes. Use a stable
@@ -305,7 +305,7 @@ the same physical conditions.
 Where practical, repeat each setup in a separate run with a fresh probe
 reinsertion. Record the setup and reinsertion ID, nominal angle and reference
 method. Several observations during one insertion are consecutive readings.
-See the [#7 setup](calibration-results-2026-11-29.md#setup-and-repeatability-evidence).
+See the [#7 setup](../evidence/np-07/calibration-results-2026-11-29.md#setup-and-repeatability-evidence).
 
 | Run label | Physical setup and expected measured categories | Expected result when categories match |
 | --- | --- | --- |
