@@ -2,6 +2,10 @@
 
 Last updated: 11 December 2026 (UTC).
 
+## Final documentation consolidation — 11 December 2026
+
+As of reviewed `main` revision `98a8411`, PRs #41 and #42 are merged and only #22 remains open. NP-14's physical integration checklist was confirmed by the operator. The current README, architecture, development guide and Wiki source pages supersede the earlier pending-feature descriptions below. Final release checks, Wiki publication and ALUD submission are separate actions under #22. Historical entries below retain their original context.
+
 ## Final demonstration launcher — 11 December 2026 (UTC)
 
 The local demo launcher now defaults to MQTT, reuses an existing MQTT broker

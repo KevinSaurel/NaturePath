@@ -19,7 +19,7 @@ sudo apt install mosquitto mosquitto-clients
 ```
 
 For the complete Pi demonstration, run `bash start-demo.sh` from the repository root.
-The [development guide](development.md#run-on-a-raspberry-pi) covers automatic broker startup and shutdown.
+The [development guide](development.md#run-on-a-raspberry-pi) covers launcher-managed broker startup/shutdown. In [systemd mode](development.md#run-with-systemd), Mosquitto is an independent OS service; the collector publishes without Flask. Stopping the collector leaves the broker running but without new NaturePath cycles. Stopping the API does not stop MQTT. Stopping the broker does not stop acquisition or persistence; publisher retries resume when the broker returns.
 
 For a standalone recovery test, run a separate Mosquitto process in a terminal
 on an unused port. Mosquitto 2.x started this way listens on loopback. Keep the

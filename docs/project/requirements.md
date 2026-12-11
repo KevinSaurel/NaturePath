@@ -15,9 +15,9 @@ are not represented as an independent reproduction by the documentation author.
 | R3 | LCD, LED and buzzer communicate the condition | Physical visitor feedback was operator-confirmed on the Pi. See [NP-23](../evidence/np-23/README.md), including the LCD backlight limitation. |
 | R4 | Button requests information | Debounced button consultation and bounded outputs were operator-confirmed in [NP-23](../evidence/np-23/README.md). |
 | R5 | HTTP/REST returns measurements as JSON | Versioned Flask routes and SQLite persistence were exercised on the Pi; see [NP-10](../evidence/np-10/README.md) and the [REST contract](../reference/storage-api.md#json-contract). See the [OpenAPI specification](../../openapi.yaml). |
-| R6 | Dashboard shows measurements and current condition | The read-only monitoring dashboard is implemented and has automated/browser checks. Independent physical sensor-to-browser reproduction is not recorded here. |
+| R6 | Dashboard shows measurements and current condition | The three-view backoffice is implemented, including point capture/reset. See [NP-21](../evidence/np-21/README.md) and operator-confirmed [NP-14](../evidence/np-14/README.md). |
 | R7 | Handle invalid or absent data | Quality, freshness, explicit unavailable states and failure recovery are implemented and covered by tests. The classifier rejects the observed soil zero with the probe in air; see [LTCI limits](../reference/trail-condition-index.md#data-quality-and-interpretation-limits). |
-| R8 | Demonstrate sensing, calculation, indicators and API/dashboard | Operator-confirmed Pi evidence exists for acquisition, API, visitor feedback, weather recovery and MQTT in separate reports. Do not treat those reports as a new independent full-release reproduction. |
+| R8 | Demonstrate sensing, calculation, indicators and API/dashboard | The operator confirmed the integrated MVP in [NP-14](../evidence/np-14/README.md); individual reports preserve their original evidence and dates. |
 | R9 | Persist and query SQLite history across restart | Persistence, API restart and history checks were operator-confirmed in [NP-10](../evidence/np-10/README.md); the recorded trail evidence also covers capture persistence/reset in [NP-23](../evidence/np-23/README.md). |
 
 The project preserves raw values and units. ADC counts are not volumetric soil
@@ -35,9 +35,23 @@ anomaly detection are outside the current implementation.
 
 The five-point trail is a sequential single-station demonstration with
 illustrative coordinates, not continuous route monitoring. Its map/capture
-backoffice is tracked separately in [issue #21](https://github.com/KevinSaurel/NaturePath/issues/21).
-No `systemd` service unit is committed. The documentation index records these
-operational and API gaps.
+backoffice is implemented ([NP-21](../evidence/np-21/README.md)). The collector and API have independent systemd services, with an existing Mosquitto service ([NP-19](../evidence/np-19/README.md)). The default manual and autonomous demo modes share the recorded trail database.
+
+## Final-project assessment traceability
+
+| Section | Implemented scope / evidence |
+| --- | --- |
+| 2.1 Scope | Single-station MVP and sequential five-point demonstration; distributed deployment is future work. |
+| 2.2 Sensors, actuators, analytics | [Hardware](../architecture/hardware.md), [indices](../reference/trail-condition-index.md), recent analytics and physical feedback. |
+| 2.3 Storage and visualisation | SQLite history and three-view backoffice, JSON REST. |
+| 2.4 Additional tools | Flask, Pi-compatible Grove setup, calibration workbench and local map UI. |
+| 2.5 Communication | HTTP/REST and [MQTT with Mosquitto](../guides/mqtt.md). |
+| 2.6 Documentation | README, repository references, OpenAPI, Swagger and separately published Wiki (publication to verify for submission). |
+| 2.7 OS and resources | systemd, health metrics, threads, events, journal logs and shell scripts; [NP-19](../evidence/np-19/README.md). |
+| 2.8 External data | [Open-Meteo](../reference/weather.md) and optional OpenStreetMap with illustrative offline map. |
+| 2.9 Differentiation | Experimental LTCI/GTCI, calibrated sensing, point capture and on-demand inclusive feedback. |
+
+See [NP-14](../evidence/np-14/README.md) for the integrated validation and [NP-22](https://github.com/KevinSaurel/NaturePath/issues/22) for release and submission. Optional future functionality is not claimed as implemented.
 
 ## Privacy and evaluation
 

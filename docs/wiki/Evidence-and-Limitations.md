@@ -16,6 +16,9 @@ controlled inputs.
 | [NP-17 · MQTT](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-17/README.md) | Subscriber capture and operator-reported broker recovery |
 | [NP-18 · System health and analytics](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-18/README.md) | Operator-reported Pi dashboard checks and SQLite and MQTT failure recovery |
 | [NP-23 · Recorded trail](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-23/README.md) | Five-point captures, reset and operator-reported physical feedback |
+| [NP-19 · systemd](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-19/README.md) | Operator-reported boot and process recovery |
+| [NP-21 · Backoffice](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-21/README.md) | Three-view simulation/browser evidence |
+| [NP-14 · Final integration](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-14/README.md) | Operator-confirmed end-to-end Raspberry Pi checks |
 
 ## What remains unverified
 
@@ -27,8 +30,7 @@ controlled inputs.
   leave the route between points unassessed. The index offers environmental
   guidance without certifying safety or accessibility. The proposed visitor
   comprehension and usefulness study has no archived results.
-- **End-to-end operation.** Independent reproduction of the complete system and
-  boot-time service recovery are unverified. NP-18 records a qualitative
+- **End-to-end operation.** The operator confirmed the complete integration and boot-time service recovery; an independent reproduction is not claimed. NP-18 records a qualitative
   comparison of Pi health readings. A numerical CPU utilisation comparison
   over the same sampling interval and physical feedback checks during its
   controlled failures remain unrecorded.

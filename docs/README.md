@@ -7,7 +7,7 @@
 
 ## Guides
 
-- [Development](guides/development.md) — Install, configure and run the station in simulation or on a prepared Raspberry Pi.
+- [Development](guides/development.md) — Install, configure and run the station manually, under systemd or in simulation.
 - [Calibration workbench](guides/calibration.md) — Capture labelled readings, export observations and build a profile.
 - [Five-point demonstration](reference/storage-api.md#demonstration-workflow) — Record illustrative trail points and check visitor feedback.
 - [MQTT telemetry](guides/mqtt.md) — Configure a local broker and inspect published cycles.
@@ -34,6 +34,9 @@
 
 ## Validation and Evidence
 
+- [Final MVP integration (NP-14)](evidence/np-14/README.md) — Operator-confirmed integrated hardware validation.
+- [Autonomous deployment (NP-19)](evidence/np-19/README.md) — systemd startup, logs, restart and reboot evidence.
+
 - [Automated tests](../tests/README.md) — Test commands, prerequisites and coverage.
 - [Calibration analysis](evidence/np-07/calibration-results-2026-11-29.md) — Experimental thresholds, original [captures and profile](evidence/np-07/analysis.json), and measurement limits.
 - [Acquisition capture](evidence/np-08/pi-run.jsonl) and [classifier replay](evidence/np-09/README.md) — Raspberry Pi readings and offline evaluation.
@@ -49,5 +52,5 @@ guidance. See the [interpretation limits](reference/trail-condition-index.md#dat
 ## Repository Maintenance
 
 - [GitHub workflow](guides/git-setup.md#current-issue-and-project-workflow) — Issue, Project and branch coordination.
-- [Wiki source pages](wiki/Home.md) — Versioned copies of the release guides. Wiki publication could not be verified.
+- [Wiki source pages](wiki/Home.md) — Versioned source pages for the separately published GitHub Wiki.
 - [Agent context](agent-context.md), [log](agent-log.md) and [historical sessions](sessions/) — Internal handoff and decision records.

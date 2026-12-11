@@ -19,7 +19,7 @@ point of use.
 The project grew beyond the moisture-first MVP to include surface water, ambient
 temperature and humidity, and inclination. It also adds Open-Meteo as a fallback
 for ambient context, optional local MQTT telemetry, an OpenAPI contract, system
-health monitoring and a recorded five-point demonstration on one station.
+health monitoring, a recorded five-point demonstration with an interactive backoffice and autonomous systemd deployment on one station. See the [final assessment traceability](https://github.com/KevinSaurel/NaturePath/blob/main/docs/project/requirements.md#final-project-assessment-traceability).
 
 ## Future work
 

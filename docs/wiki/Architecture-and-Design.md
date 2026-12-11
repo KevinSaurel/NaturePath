@@ -10,10 +10,14 @@ flowchart LR
     DB -->|Recorded points · GTCI in demo mode| Feedback
     Button["Visitor button"] --> Feedback
     Feedback --> Outputs["LCD · LED bar · buzzer"]
-    Collector -->|Optional cycle telemetry| MQTT["MQTT broker"]
+    Collector -->|Optional cycle telemetry| MQTT["Mosquitto broker"]
     DB <-->|Reads and trail capture writes| API["Flask REST API"]
     Weather["Open-Meteo"] -->|Ambient estimates when needed| API
-    API --> Dashboard["Read-only operator dashboard"]
+    API <--> Dashboard["Operator backoffice"]
+    MQTT --> Subscriber["MQTT subscribers"]
+    Systemd["systemd (automatic mode)"] -. supervises .-> Collector
+    Systemd -. supervises .-> API
+    Systemd -. supervises .-> MQTT
 ```
 
 The collector owns the hardware and passes each sample to the classifier. It
@@ -22,7 +26,7 @@ the visitor outputs. Flask reads persisted data and handles trail captures
 independently of acquisition.
 Open-Meteo supplies display context through the API. Local classification and
 visitor feedback work independently of the weather provider and MQTT broker.
-For module responsibilities, see the [repository architecture](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture/architecture.md).
+The collector and API run independently; the broker is not part of either Python process. For the acquisition flow, concurrency, frontend and all Python module responsibilities, see the [repository architecture](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture/architecture.md).
 
 ## Local Trail Condition Index (LTCI)
 
