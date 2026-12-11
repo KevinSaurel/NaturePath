@@ -869,3 +869,49 @@ and physical station checks were not repeated.
 
 Bookmarks outside the repository to moved flat paths may need updating. The
 central index remains the entry point. Publication and team review are pending.
+
+## 2026-12-11 UTC — Codex — NP-22 final delivery Wiki revision
+
+Commit subject: `docs: improve final project wiki (Refs #22)`
+
+Hugo Arenaza committed the revision as `7cdd285` on
+`docs/np-22-wiki-final-delivery`, based on GitHub main at `7316d3d`.
+
+Revised the eight pages in [docs/wiki/](wiki/) for readers new to NaturePath.
+Kept the sidebar and wiring assignments, the locally added API operations and
+Swagger UI notes, and the NP-15 and NP-18 evidence links. Added a Mermaid
+architecture diagram, explained the LTCI score and incomplete GTCI coverage,
+and documented launch commands, service ports and troubleshooting. The current
+dashboard is read-only, five-point captures use REST, and no systemd service
+units are committed.
+
+Verified 46 Markdown links, all eight sidebar entries, repository file anchors,
+and HTTP 200 responses for 33 public Wiki and repository URLs. Compared the
+eleven documented REST operations against Flask and OpenAPI and checked that
+all eight original wiring rows were retained. Whitespace checks passed.
+Mermaid was reviewed statically. Application tests and physical checks were
+outside this documentation pass.
+
+The [published Wiki](https://github.com/KevinSaurel/NaturePath/wiki) and its
+Git remote were verified at the time of the revision, superseding the
+10 December access limitation. The source branch is now on GitHub at
+`7cdd285`. The branch had no pull request when checked. The separate Wiki
+repository still points to `e213c72`, so publishing the revision remains
+pending. Issue #22 remains open with all three team members assigned and no
+comments. The private Project 2 lists it as In Progress, P0 and Sprint 3.
+Formal blockers #5, #15 and #20 are closed, and #14 remains open.
+
+Next action after authorization is to publish the reviewed draft and check the
+rendered Mermaid diagram in the Wiki. End-to-end release validation remains
+tracked separately in #14.
+
+## 2026-12-11 UTC — Codex — NP-22 agent record
+
+Commit subject: `docs: record final Wiki revision (Refs #22)`
+
+Committed the handoff above in `docs/agent-log.md` at the user's request to
+preserve the checked distinction between the pushed source revision and the
+published Wiki. Rechecked issue #22, its dependencies and Project 2 before
+committing. The whitespace check passed. The commit only changes the agent
+log. Application tests were not run. This log commit is local, and the Wiki
+revision still awaits publication.
