@@ -13,6 +13,10 @@ buzzer. Operators can review readings, history and device health in a web
 dashboard. A demonstration mode uses one station to record five illustrative
 trail points in sequence.
 
+On a prepared Raspberry Pi, run `bash start-demo.sh` to start the dashboard,
+collector and local MQTT telemetry with persistent recorded points. See the
+[setup and startup guide](docs/guides/development.md#run-on-a-raspberry-pi).
+
 ## Technologies
 
 | Technology | Purpose |

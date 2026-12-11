@@ -20,7 +20,7 @@ and [hardware ownership preflight](../reference/acquisition.md#real-pi-check-and
 Install the package and DHT driver in that environment if needed.
 
 ```bash
-~/grove_env/bin/python -m pip install -e '.[dht]'
+~/grove_env/bin/python -m pip install -e '.[dht,mqtt]'
 ~/grove_env/bin/python scripts/check_environment.py
 ```
 
@@ -60,14 +60,32 @@ Run one launcher at a time after the hardware preflight.
 | `bash start-dev.sh` | Latest local condition | `data/np10-pi-validation.db` |
 | `bash start-demo.sh` | Recorded five-point trail condition | `data/demo.db` |
 
-Both scripts run in hardware mode and default to `~/grove_env/bin/python`.
+Install Mosquitto 2.x and its clients once with `sudo apt install mosquitto mosquitto-clients`.
+Then run `bash start-demo.sh` for the whole demonstration. The launcher checks
+Python dependencies and the profile, enables MQTT and probes the configured
+endpoint with an MQTT connection handshake. It reuses an operational broker or starts
+Mosquitto on loopback. A remote endpoint must already be running. The API and
+collector inherit the same MQTT settings. To watch a real cycle in another terminal, run
+`mosquitto_sub -h 127.0.0.1 -t naturepath/v1/cycles -C 1 -W 20`.
+See the [MQTT guide](mqtt.md) for alternate ports, topics and QoS.
+
+Development keeps MQTT disabled by default. Setting `NATUREPATH_MQTT_ENABLED=1`
+in development connects to an operator-managed broker. For a software rehearsal,
+`bash start-demo.sh --simulate` selects `.venv/bin/python`, the simulation
+profile and `data/demo-simulation.db`. Install the MQTT extra in that environment with
+`.venv/bin/python -m pip install -e ".[mqtt]"`. The development equivalent uses
+`data/dev-simulation.db`. Set `NATUREPATH_DB_PATH` to override simulation storage.
+
+Both scripts default to hardware mode and to `~/grove_env/bin/python`.
 Use `PYTHON_BIN` to select another prepared interpreter. The scripts bind the
 API to `0.0.0.0:5000` by default. From a trusted LAN, open the Pi's address on
 port 5000. For Pi-only access, set `API_HOST=127.0.0.1` when starting the launcher.
 The development server has no authentication or TLS.
 
-Press Ctrl-C to stop both processes. Each launcher also stops its remaining
-process if the other exits. This checkout provides foreground launchers.
+Press Ctrl-C to stop the collector, API and any broker started by the launcher.
+A pre-existing broker continues running. A collector or API exit ends the launcher.
+After a broker outage the station continues collecting and the publisher retries
+when the broker returns. This checkout provides foreground launchers.
 Systemd deployment and reboot validation are tracked in
 [issue #19](https://github.com/KevinSaurel/NaturePath/issues/19).
 
@@ -80,7 +98,7 @@ Systemd deployment and reboot validation are tracked in
 | Swagger UI | `http://localhost:5000/docs` | API running |
 | OpenAPI | `http://localhost:5000/openapi.yaml` | API running |
 | Calibration workbench | `http://localhost:5050/` | Separate launcher |
-| MQTT broker | `localhost:1883` | Optional |
+| MQTT broker | `localhost:1883` | Enabled by default for the demo, optional in development |
 | SQLite | Local database file | No network port |
 
 For remote access, replace `localhost` with the Raspberry Pi IP address and ensure the service listens on the appropriate network interface.

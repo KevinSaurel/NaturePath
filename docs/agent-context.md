@@ -2,6 +2,34 @@
 
 Last updated: 11 December 2026 (UTC).
 
+## Final demonstration launcher — 11 December 2026 (UTC)
+
+The local demo launcher now defaults to MQTT, reuses an existing MQTT broker
+or starts Mosquitto on loopback, and shares publisher status with the API.
+The [startup guide](guides/development.md#run-on-a-raspberry-pi) includes the
+single-command Pi demonstration and isolated simulation rehearsal. NP-17 is
+closed and Done in Sprint 3. NP-21 remains open and In Progress. The Linux
+simulation launcher test covers real subscriber delivery, broker loss and
+recovery, persistent history, and SIGINT with owned and reused brokers.
+The physical launch on this revision and PR review remain pending.
+
+## Issue #21 presentation and consistency follow-up — 11 December 2026 (UTC)
+
+GitHub confirms issue #21 and PR #41 are open and have no comments recorded.
+Project 2 lists NP-21 as In Progress, P0, Sprint 3, with all three team members
+assigned. The issue lists NP-11, NP-16, NP-18, NP-19 and NP-23 as dependencies.
+Project 2 returned NP-11, NP-16 and NP-18 as Done and NP-19 as In Progress.
+NP-23 was absent from the returned Project items.
+
+The three redesigned views, default local illustrated map, isolated OSM mode
+and coherent REST snapshots are implemented on
+`feat/np-21-multipoint-backoffice`. Paired station readings, trail coverage and
+analytics use the updated [REST contract](reference/storage-api.md).
+The [simulation report](evidence/np-21/README.md) records the Firefox captures,
+workflow verification and automated checks. The user subsequently authorized committing and publishing the dashboard and
+launcher updates to the existing PR branch. The physical Raspberry Pi demonstration
+and mandatory teammate approval remain pending.
+
 ## Issue #21 multipoint backoffice implementation — 11 December 2026 (UTC)
 
 Branch `feat/np-21-multipoint-backoffice` is rebased onto `origin/main` at

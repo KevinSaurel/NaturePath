@@ -111,10 +111,13 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
     timestamp_iso = computed_at or datetime.now(timezone.utc).isoformat()
     metrics = {}
     items = []
+    series = [dict(timestamp=cycle['sample']['timestamp']) for cycle in window]
 
     for metric_key, label, sensor_name, field_name, default_unit in METRIC_SPECS:
-        valid_values = [value for cycle in window
-                        if (value := _value(cycle, sensor_name, field_name, default_unit)) is not None]
+        observations = [_value(cycle, sensor_name, field_name, default_unit) for cycle in window]
+        valid_values = [value for value in observations if value is not None]
+        for point, value in zip(series, observations):
+            point[metric_key] = value
 
         valid_count = len(valid_values)
         excluded_count = cycle_count - valid_count
@@ -141,16 +144,23 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
 
     distribution = dict.fromkeys(('good', 'caution', 'poor', 'unavailable'), 0)
     detected = water_count = 0
-    for cycle in window:
+    for cycle, point in zip(window, series):
         classification = cycle.get('classification', {})
         state = classification.get('state')
-        distribution[state if state in distribution else 'unavailable'] += 1
+        score = classification.get('score')
+        if state not in ('good', 'caution', 'poor') or type(score) is not int or not 0 <= score <= 4:
+            state, score = 'unavailable', None
+        point['ltci'] = score
+        distribution[state] += 1
         factor = classification.get('factors', {}).get('surface_water') or {}
         condition = factor.get('condition')
-        if condition in ('DETECTED', 'NOT_DETECTED') and _value(cycle, 'water', 'raw', 'count') is not None:
+        point['surface_water'] = None
+        if condition in ('DETECTED', 'NOT_DETECTED') and point['water_level_raw'] is not None:
+            point['surface_water'] = int(condition == 'DETECTED')
             water_count += 1
             detected += condition == 'DETECTED'
 
+    config = window[0].get('classification', {}).get('config', {}) if window else {}
     return {
         'mode': mode,
         'window_size': window_size,
@@ -166,6 +176,8 @@ def compute_window_analytics(cycle_list, *, mode, window_size=DEFAULT_WINDOW_SIZ
                               detected_percent=round(100 * detected / water_count, 2) if water_count else None),
         'metrics': metrics,
         'items': items,
+        'series': series,
+        'thresholds': {key: config.get(key) for key in ('soil_thresholds_raw', 'inclination_thresholds_deg')},
     }
 
 

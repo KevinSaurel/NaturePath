@@ -74,6 +74,10 @@ class AnalyticsTests(unittest.TestCase):
         self.assertTrue(all(soil[key] is None for key in ('mean', 'median', 'min', 'max')))
         self.assertEqual(result['metrics']['ambient_temperature']['valid_count'], 6)
         self.assertEqual(result['metrics']['ambient_humidity']['valid_count'], 6)
+        self.assertTrue(all(point['soil_moisture_raw'] is None for point in result['series']))
+        self.assertEqual(result['series'][0]['ambient_temperature'], 22)
+        self.assertIsNone(result['series'][0]['ambient_humidity'])
+        self.assertIsNone(result['series'][1]['ambient_temperature'])
         window[-1]['sample']['mode'] = 'hardware'
         with self.assertRaises(ValueError):
             compute_window_analytics(window, mode='simulation')
@@ -104,6 +108,12 @@ class AnalyticsTests(unittest.TestCase):
                     full = client.get(url).json
                     self.assertEqual((full['window_status'], full['cycle_count']), ('full', 100))
             result = client.get(url).json
+            series = result['series']
+            self.assertEqual(len(series), result['cycle_count'])
+            self.assertIsNone(series[0]['soil_moisture_raw'])
+            self.assertEqual(series[1]['soil_moisture_raw'], 99)
+            self.assertEqual(series[-1]['timestamp'], result['time_range']['start'])
+            self.assertEqual(series[0]['timestamp'], result['time_range']['end'])
             self.assertEqual(result['metrics']['soil_moisture_raw']['mean'], 50)
             self.assertEqual(result['metrics']['soil_moisture_raw']['valid_count'], 99)
             self.assertEqual(result['time_range'], dict(start=(self.base + timedelta(seconds=1)).isoformat(),

@@ -954,3 +954,24 @@ Next steps: run the Python test suite (`unittest`) on the Pi or a Python 3.11+
 environment, complete the physical Raspberry Pi multipoint demo and capture
 screenshots, and submit the PR for mandatory review by `@hugoArenaza-deusto`
 before merging or closing #21.
+
+## 2026-12-11 UTC — Codex — Operator dashboard and demo launcher
+
+Commit subject: `feat(demo): integrate multipoint dashboard and MQTT launcher (Refs #21, #17)`
+
+Rebuilt the three monitoring views and added local trail artwork and favicon.
+The Flask API now supplies paired live readings, recorded point summaries and
+analytics series from consistent snapshots. OpenAPI, regression tests and the
+[Firefox simulation evidence](evidence/np-21/README.md) cover these contracts.
+The shared station launcher starts or reuses Mosquitto for the demo, preserves
+the demo database and exposes publisher observations to System health. The
+development launcher keeps its separate database and opt-in MQTT behavior.
+
+During implementation the full Python suite passed 129 tests, including actual
+Mosquitto subscriber delivery, broker loss, restart and SIGINT. Four Node
+dashboard regressions passed. The OpenAPI validator checked 73 responses on 11
+routes and reproduced all 38 operation/status examples. Firefox exercised both
+maps, capture, replacement, reset, GTCI, analytics and stale/offline states.
+The staged whitespace check passed before committing. Project 2 lists NP-21
+In Progress and NP-17 Done. Physical demonstration on the Pi and the mandatory
+teammate review on PR #41 remain pending.
