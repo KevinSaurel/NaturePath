@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .mqtt import broker_from_env
+from .mqtt import broker_from_env, probe_broker
 from .storage import cycles
 
 DEFAULT_HEALTH_INTERVAL_S = 10.0
@@ -379,6 +379,23 @@ class HealthMonitor:
                          age_seconds=age_seconds, stale=acquisition == 'stale', checked_at=checked_at)
         return collector, sqlite
 
+    def _publisher_status(self):
+        path = os.getenv('NATUREPATH_PUBLISHER_STATUS_FILE')
+        if not path:
+            return 'unknown'
+        try:
+            report = json.loads(Path(path).read_text(encoding='utf-8'))
+            state = report['state']
+            age = self.clock().timestamp() - report['timestamp']
+            limit = max(15, 3 * float(os.getenv('NATUREPATH_INTERVAL', '5')))
+            if not 0 <= age <= limit:
+                return 'stale'
+            if state in ('connected', 'publishing', 'failed', 'disconnected'):
+                return state
+        except (OSError, KeyError, TypeError, ValueError):
+            pass
+        return 'unknown'
+
     def _check_mqtt(self, now_iso):
         cfg = self.mqtt_config or {'enabled': False}
         if cfg.get('enabled') is None:
@@ -394,22 +411,25 @@ class HealthMonitor:
         host = cfg.get('host', '127.0.0.1')
         port = int(cfg.get('port', 1883))
         try:
-            with socket.create_connection((host, port), timeout=0.4):
-                pass
+            if os.getenv('NATUREPATH_PUBLISHER_STATUS_FILE'):
+                probe_broker(host, port)
+            else:
+                with socket.create_connection((host, port), timeout=0.4):
+                    pass
             return {
                 'enabled': True,
                 'status': 'reachable',
-                'publisher_status': 'unknown',
+                'publisher_status': self._publisher_status(),
                 'broker': f'{host}:{port}',
                 'checked_at': now_iso,
             }
-        except OSError as exc:
+        except (OSError, ImportError, ValueError) as exc:
             logging.warning('MQTT broker unreachable: %s', exc)
             return {
                 'enabled': True,
                 'status': 'unavailable',
                 'broker': f'{host}:{port}',
-                'publisher_status': 'unknown',
+                'publisher_status': self._publisher_status(),
                 'error': f'{type(exc).__name__}: {exc}',
                 'checked_at': now_iso,
             }
@@ -486,7 +506,10 @@ class HealthMonitor:
             available_os = sum(1 for item in os_metrics if item.get('available'))
             collector_ok = (collector['status'] == 'running' and collector['acquisition_status'] == 'operational'
                             and sqlite['status'] == 'operational')
-            mqtt_ok = services['mqtt']['status'] in ('disabled', 'reachable')
+            mqtt_service = services['mqtt']
+            mqtt_ok = mqtt_service['status'] == 'disabled' or (
+                mqtt_service['status'] == 'reachable' and mqtt_service['publisher_status']
+                not in ('failed', 'disconnected', 'stale'))
 
             if available_os == 0:
                 overall = 'unavailable'

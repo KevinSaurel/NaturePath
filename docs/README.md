@@ -39,6 +39,7 @@
 - [Acquisition capture](evidence/np-08/pi-run.jsonl) and [classifier replay](evidence/np-09/README.md) — Raspberry Pi readings and offline evaluation.
 - [Persistence and API](evidence/np-10/README.md) and [REST contract](evidence/np-15/README.md) — Operator-reported Pi observations and simulation-based HTTP checks, respectively.
 - [Visitor feedback](evidence/np-12/validation.md) and [recorded trail](evidence/np-23/README.md) — Button, actuator and five-point workflow checks.
+- [NP-21 backoffice](evidence/np-21/README.md) — Firefox screenshots and simulation validation of the three views.
 - [Weather fallback](evidence/np-16/README.md), [MQTT](evidence/np-17/README.md) and [health and analytics](evidence/np-18/README.md) — Integration and recovery observations.
 
 The reports identify software checks, operator observations and outstanding

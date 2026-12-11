@@ -75,7 +75,7 @@ the database mode. Historical quality fields describe acquisition time.
 | Route under `/api/v1` | Successful response |
 |---|---|
 | `/status` | `{mode,state,score,stale,current,last_known}`. A valid LTCI result is current through its inclusive `valid_until` deadline. An unavailable result has null score and `valid_until`. Its reasons remain in `current` with `stale=false` through two acquisition intervals after `sample_timestamp`, using the interval stored in that result. Once the applicable limit passes, state is `unavailable`, score and current are null, stale is true and last_known contains the full original result, including its IDs, timestamps and original `valid_until`. |
-| `/measurements` | Latest acquisition v1 sample plus `sample_id`. Every sensor has its stored record and `stale_now`, evaluated at request time. Inspect `valid`, `quality` and `stale_now` together. Missing/invalid readings preserve their fields, nulls and errors. |
+| `/measurements` | Latest acquisition v1 sample plus `sample_id`. Every sensor has its stored record and `stale_now`, evaluated at request time. With `include=snapshot`, the response also includes `classification_status` and `environment` using the status and environment envelopes, both evaluated for this sample at the server's `snapshot_at` timestamp. Missing/invalid readings preserve their fields, nulls and errors. |
 | `/environment` | Effective temperature and humidity with per-field source, age status, fallback flag and UTC observation time. See the [NP-16 contract](weather.md). |
 | `/measurements/{sensor}` | Same sample metadata, with `sensor` and `reading` in place of `sensors`. Names include moisture, water, environment, accelerometer and button. Lookup uses only the newest sample. |
 | `/history` | `{mode,cycles:[{sample,classification},…]}`. Original records ordered by sample time descending, then ID descending. No live freshness decoration. An empty selection returns 200 with an empty list. |
@@ -87,8 +87,8 @@ History accepts `limit` (default 100, range 1–500), inclusive `start` and `end
 poor, unavailable). Filters combine with AND. Sensor selects complete cycles
 containing that sensor, including failed readings. Condition selects the
 classification as originally evaluated. Unknown, empty, repeated and out-of-range
-parameters or reversed ranges return 400. Apart from history and analytics, routes accept no query
-parameters. The proposal's unversioned monitoring routes were never released;
+parameters or reversed ranges return 400. Only history, analytics and the
+measurements snapshot accept query parameters. The proposal's unversioned monitoring routes were never released;
 the [OpenAPI specification](../../openapi.yaml) describes the released v1 routes. Calibration
 workbench endpoints run separately on their existing port.
 
@@ -102,6 +102,7 @@ An expired or intrinsically unavailable persisted classification returns 200.
 base=http://127.0.0.1:5000/api/v1
 curl -fsS "$base/status"
 curl -fsS "$base/measurements"
+curl -fsS "$base/measurements?include=snapshot"
 curl -fsS "$base/measurements/moisture"
 curl -fsSG "$base/history" --data-urlencode node=naturepath-01 --data-urlencode sensor=water --data-urlencode limit=3
 curl -fsSG "$base/history" --data-urlencode 'start=2026-01-01T00:00:00+00:00' --data-urlencode condition=good
@@ -148,6 +149,16 @@ where another input prevented a complete LTCI. The percentage is null for a
 zero denominator. Both summaries use the same window and calibration decisions
 as the stored cycles.
 
+`series` provides one row per selected cycle in newest-first order, with the
+acquisition `timestamp`, an observation for each metric key, the integer
+`ltci` and binary `surface_water` (0 or 1). Unusable observations are null so
+clients can plot gaps. Statistics and series are computed from the same
+observations. The latest selected cycle provides `thresholds`, containing
+`soil_thresholds_raw` from the calibrated classifier profile and
+`inclination_thresholds_deg`. Older cycles may lack the effective soil
+thresholds. A client should omit those lines until the collector records a cycle
+with the metadata.
+
 ## System health
 
 `GET /api/v1/system/health` takes no parameters (invalid query: 400). Collection
@@ -174,7 +185,7 @@ refers to utilisation; load averages can still be present during warm-up.
 | `api` | `running` identifies the responding process. A collected snapshot includes its PID. |
 | `collector` | `status` is running/stopped/unavailable from a configured, loaded systemd unit. `systemd_state` carries the observed unit state. Independently, `acquisition_status` is operational/stale/unavailable based on `last_cycle_at`, `age_seconds` and `node_id` from the newest usable persisted sample or matching heartbeat. |
 | `sqlite` | `readable` means a mode-checked history query succeeded (true even for an empty database, null if monitoring could not run). `last_persisted_at` is the acquisition time of the latest stored cycle. `persistence_status` is operational for a recent stored cycle, stale for an old cycle, unavailable without evidence or following a newer observed write failure. `status` also requires a successful read. No probe writes to SQLite. |
-| `mqtt` | `enabled` follows the publisher configuration (null if undetermined). `status` is disabled/reachable/unavailable. Reachable means a TCP connection to `broker` succeeded. `publisher_status` is disabled or unknown. Delivery requires independent subscriber evidence. |
+| `mqtt` | `enabled` follows the publisher configuration (null if undetermined). `status` is disabled/reachable/unavailable. The launchers verify an MQTT connection acknowledgement. Standalone API runs without a shared publisher status file report TCP reachability. With MQTT disabled, `publisher_status` is disabled. The launchers share a private status file with the publisher worker. Its Paho callbacks report connected, publishing, failed or disconnected. Publishing means Paho completed a send at the configured QoS. Reports older than the greater of 15 seconds and three acquisition intervals become stale. Missing evidence yields unknown. Delivery requires independent subscriber evidence. |
 
 Overall `ok` requires all five resource measurements, a running collector unit,
 recent acquisition and persistence, and a disabled or reachable broker. Partial
@@ -216,7 +227,7 @@ configuration. Coverage counts logical points visited sequentially with one Pi.
 
 | Request under `/api/v1/trail` | HTTP 200 response |
 |---|---|
-| `GET /points` | `{mode,points:[…]}` in increasing entrance-distance order. Each point has `point_id,label,latitude,longitude,distance_m,capture`. Capture is null or `{captured_at,sample,classification}`. The two NP-10 history objects retain their original fields. `captured_at` is the UTC time of operator confirmation (for example `2026-12-06T12:04:03+00:00`), or null for a legacy capture of unknown confirmation time. |
+| `GET /points` | `{mode,points:[…],summary}` with points in increasing entrance-distance order and the summary from the same database snapshot. Each point has `point_id,label,latitude,longitude,distance_m,capture`. Capture is null or `{captured_at,sample,classification}`. The two NP-10 history objects retain their original fields. `captured_at` is the UTC time of operator confirmation (for example `2026-12-06T12:04:03+00:00`), or null for a legacy capture of unknown confirmation time. |
 | `GET /summary` | Summary below, with `context: "recorded_demo"` on GET, capture and reset. Each first point is null or `{point_id,distance_m}`. Unknown counts missing captures. |
 | `PUT /points/{point_id}/capture` | Send JSON with exactly one non-empty string `sample_id`. Creates or replaces this point, returning the summary from the same transaction. |
 | `POST /reset` | Empty request body. Returns the empty summary even when already empty. |

@@ -70,12 +70,17 @@ def _summary(conn):
                 total_count=len(points), distribution=distribution, **first)
 
 
-def trail_points(db):
+def trail_snapshot(db):
     with connection(db) as conn:
         rows = _capture_rows(conn, 's.*, c.state, c.result')
         records = cycle_records(conn, rows, db.mode)
-        return _points({row['point_id']: dict(record, captured_at=row['captured_at'])
-                        for row, record in zip(rows, records)})
+        points = _points({row['point_id']: dict(record, captured_at=row['captured_at'])
+                          for row, record in zip(rows, records)})
+        return dict(points=points, summary=dict(mode=db.mode, **_summary(conn)))
+
+
+def trail_points(db):
+    return trail_snapshot(db)['points']
 
 
 def trail_summary(db):

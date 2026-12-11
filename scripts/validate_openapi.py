@@ -143,6 +143,8 @@ def exercise(directory, spec):
     key = save_cycle(db, now, 1)
     assert request('status')['current']['score'] is not None
     request('measurements')
+    snapshot = request('measurements?include=snapshot')
+    assert snapshot['sample_id'] == snapshot['classification_status']['current']['sample_id'] == snapshot['environment']['sample_id']
     request('history?limit=1')
     request('trail/points')
     for sensor in ('water', 'button', 'environment', 'moisture', 'accelerometer'):

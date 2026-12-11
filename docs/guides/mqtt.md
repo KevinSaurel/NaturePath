@@ -18,7 +18,10 @@ sudo apt install mosquitto mosquitto-clients
 ~/grove_env/bin/python -m pip install -e '.[mqtt]'
 ```
 
-For a repeatable demonstration, run a separate Mosquitto process in a terminal
+For the complete Pi demonstration, run `bash start-demo.sh` from the repository root.
+The [development guide](development.md#run-on-a-raspberry-pi) covers automatic broker startup and shutdown.
+
+For a standalone recovery test, run a separate Mosquitto process in a terminal
 on an unused port. Mosquitto 2.x started this way listens on loopback. Keep the
 terminal open so you can stop and restart this broker during validation.
 

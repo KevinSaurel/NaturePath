@@ -278,7 +278,12 @@ class VisitorFeedbackController:
 
         line1 = spec['lcd_title']
         if self._recorded_summary is not None:
-            line1 = line1.replace('Trail:', 'Demo:')
+            line1 = {
+                'good': 'Trail: Good',
+                'caution': 'Trail: Caution',
+                'poor': 'Trail: Poor',
+                'unavailable': 'Trail: Unknown',
+            }[self.condition]
         # Keep the entire condition label visible on the 16-column LCD.
         # The integrated button LED already acknowledges the press.
 
@@ -329,12 +334,18 @@ class VisitorFeedbackController:
             summary = self._recorded_summary()
             count = summary['recorded_count']
             state = summary['state']
-            relevant = summary['first_poor'] or summary['first_caution']
-            if relevant:
-                label = 'Poor' if summary['first_poor'] else 'Caution'
-                reason = f"{label} {relevant['distance_m']}m"
+            if summary['first_poor']:
+                distance = summary['first_poor']['distance_m']
+                reason = f"Danger at {distance}m"
+            elif summary['first_caution']:
+                distance = summary['first_caution']['distance_m']
+                reason = f"Careful at {distance}m"
+            elif state == 'good':
+                reason = 'Enjoy your walk!'
+            elif count == 0:
+                reason = 'No trail data'
             else:
-                reason = f"{summary['recorded_count']}/{summary['total_count']} recorded"
+                reason = f"{count}/{summary['total_count']} recorded"
         except (sqlite3.Error, OSError, ValueError, LookupError, TypeError):
             count = None
             state, reason = 'unavailable', 'Database error'

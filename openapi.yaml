@@ -44,7 +44,8 @@ paths:
                   classification_id: '00000000000000000000000000000001'
                   config: {acquisition_interval_s: 5, adc_domains_source: configured, inclination_thresholds_deg: [4,
                       7, 10], requested_adc_profile_sha256: 6cffc992e148a41d270ae52a660189ea84d42e11d118b3fdf33ac93280fae48b,
-                    soil_bands_raw: [[800, 1000], [1600, 2000], [2500, 3000]], soil_domain_raw: [800, 3000], water_bands_raw: [
+                    soil_bands_raw: [[800, 1000], [1600, 2000], [2500, 3000]], soil_domain_raw: [800, 3000],
+                    soil_thresholds_raw: [1496.0, 2340.5], water_bands_raw: [
                       [250, 400], [3400, 3600]], water_domain_raw: [250, 3600], water_extrapolation_max_raw: null}
                   data_quality: {inputs: {humidity_pct: null, inclination: null, soil_moisture: null, surface_water: null,
                       temperature_c: null}, limitations: [EXPERIMENTAL_ADC_DOMAINS, EXPERIMENTAL_INCLINATION_THRESHOLDS,
@@ -79,7 +80,11 @@ paths:
       operationId: getMeasurements
       summary: Get the latest sensor readings
       description: Returns all five sensors in one sample. A fresh reading is within its allowed age. stale_now tells
-        you whether a reading is stale when requested.
+        you whether a reading is stale when requested. The optional snapshot includes classification_status and environment
+        calculated using the same sample at snapshot_at.
+      parameters:
+        - {name: include, in: query, description: Include paired classification and effective environment.,
+          schema: {const: snapshot}}
       responses:
         '200':
           description: Latest sample with request-time freshness for each sensor.
@@ -109,7 +114,12 @@ paths:
                     quality: fresh, stale_now: false, units: {millivolts: mV, raw: count}, valid: true, values: {millivolts: 2821,
                       raw: 3500}}
                 timestamp: '2026-12-01T00:00:00+00:00'
-        '400': {$ref: '#/components/responses/NoQuery'}
+        '400':
+          description: The only supported query is include=snapshot.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+              example: {mode: simulation, error: {code: invalid_query, message: 'Expected include=snapshot'}}
         '404': {$ref: '#/components/responses/NoSamples'}
         '503': {$ref: '#/components/responses/DatabaseUnavailable'}
 
@@ -203,7 +213,7 @@ paths:
       operationId: getAnalytics
       summary: Get recent measurement statistics
       description: Selects the latest 1–100 cycles before filtering individual observations. Each metric counts its own
-        usable readings.
+        usable readings. The plotted series use the same observations and window as the statistics.
       parameters:
         - {name: limit, in: query, description: Maximum cycles. Use ASCII decimal digits., schema: {type: integer, minimum: 1,
             maximum: 100, default: 100}}
@@ -239,6 +249,10 @@ paths:
                     label: Water level (raw ADC), max: 3500, mean: 3500, median: 3500, metric: water_level_raw, min: 3500,
                     sensor: water, status: ok, total_cycles: 1, unit: count, valid_count: 1}}
                 mode: simulation
+                series: [{timestamp: '2026-12-01T00:00:00+00:00', ltci: 1, surface_water: 0,
+                    soil_moisture_raw: 1600, soil_moisture_mv: 1289, water_level_raw: 3500, water_level_mv: 2821,
+                    ambient_temperature: 22, ambient_humidity: 55, calibrated_inclination: 0.0, station_tilt_deg: 0.0}]
+                thresholds: {soil_thresholds_raw: [1496.0, 2340.5], inclination_thresholds_deg: [4, 7, 10]}
                 stale_handling: Cycles with missing, invalid, or stale sensor readings are excluded per metric.
                 surface_water: {detected_count: 0, detected_percent: 0.0, excluded_count: 0, unit: '%', valid_count: 1}
                 time_range: {duration_seconds: 0.0, end: '2026-12-01T00:00:00+00:00', start: '2026-12-01T00:00:00+00:00'}
@@ -294,7 +308,7 @@ paths:
       operationId: getTrailPoints
       summary: List trail points and saved samples
       description: Lists five demonstration points in walking order from the entrance. A capture saves one sample and
-        its classification at a point and survives data retention and restarts.
+        its classification at a point and survives data retention and restarts. The summary describes the same snapshot.
       responses:
         '200':
           description: Five demonstration points. An uncaptured point has a null capture.
@@ -306,7 +320,10 @@ paths:
                     point_id: meadow}, {capture: null, distance_m: 310, label: Stream crossing, latitude: 43.272, longitude: -2.938,
                     point_id: stream}, {capture: null, distance_m: 480, label: Ridge, latitude: 43.273, longitude: -2.937,
                     point_id: ridge}, {capture: null, distance_m: 650, label: Lookout, latitude: 43.274, longitude: -2.936,
-                    point_id: lookout}]}
+                    point_id: lookout}], summary: &emptyTrail {context: recorded_demo,
+                  distribution: {caution: 0, good: 0, poor: 0, unknown: 5}, first_caution: null,
+                  first_poor: null, first_unknown: {distance_m: 0, point_id: entrance}, mode: simulation, recorded_count: 0,
+                  score: null, state: unavailable, total_count: 5, worst_known_score: null}}
         '400': {$ref: '#/components/responses/NoQuery'}
         '503': {$ref: '#/components/responses/DatabaseUnavailable'}
 
@@ -370,9 +387,7 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/TrailSummary'}
-              example: {context: recorded_demo, distribution: {caution: 0, good: 0, poor: 0, unknown: 5}, first_caution: null,
-                first_poor: null, first_unknown: {distance_m: 0, point_id: entrance}, mode: simulation, recorded_count: 0,
-                score: null, state: unavailable, total_count: 5, worst_known_score: null}
+              example: *emptyTrail
         '400': {$ref: '#/components/responses/BadReset'}
         '503': {$ref: '#/components/responses/DatabaseUnavailable'}
 
@@ -383,7 +398,7 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
-          example: {mode: simulation, error: {code: invalid_query, message: Only history and analytics accept query parameters}}
+          example: {mode: simulation, error: {code: invalid_query, message: This endpoint does not accept query parameters}}
     InvalidFilter:
       description: invalid_query — a filter is unknown, repeated, empty or outside its allowed range.
       content:
@@ -478,7 +493,10 @@ components:
             button]}}}
     LiveSample: {$ref: '#/components/schemas/SampleMetadata', required: [sensors], properties: {sensors: {type: object,
           additionalProperties: {$ref: '#/components/schemas/LiveReading'}, required: [moisture, water, environment, accelerometer,
-            button]}}}
+            button]}, snapshot_at: {$ref: '#/components/schemas/UtcTime'}, classification_status: {$ref: '#/components/schemas/Status'},
+          environment: {$ref: '#/components/schemas/Environment'}},
+      dependentRequired: {classification_status: [environment, snapshot_at], environment: [classification_status, snapshot_at],
+        snapshot_at: [classification_status, environment]}}
     SensorMeasurement: {$ref: '#/components/schemas/SampleMetadata', required: [sensor, reading], properties: {sensor: {
           type: string}, reading: {$ref: '#/components/schemas/LiveReading'}}}
     Classification:
@@ -519,7 +537,9 @@ components:
         config:
           type: object
           description: Calibration settings used for this result, including sampling interval in seconds and slope thresholds
-            in degrees.
+            in degrees. Older results may omit the effective soil thresholds.
+          properties:
+            soil_thresholds_raw: {type: [array, 'null'], minItems: 2, maxItems: 2, items: {type: number}}
     Factor:
       type: object
       required: [condition, severity]
@@ -562,7 +582,7 @@ components:
     Analytics:
       type: object
       required: [mode, computed_at, window_size, window_status, cycle_count, time_range, stale_handling, ltci, surface_water,
-        metrics, items]
+        metrics, items, series, thresholds]
       properties:
         mode: {$ref: '#/components/schemas/Mode'}
         computed_at: {$ref: '#/components/schemas/UtcTime'}
@@ -579,6 +599,26 @@ components:
             detected_percent: {type: [number, 'null']}, unit: {const: '%'}}}
         metrics: {type: object, additionalProperties: {$ref: '#/components/schemas/Statistic'}}
         items: {type: array, items: {$ref: '#/components/schemas/Statistic'}}
+        series:
+          type: array
+          maxItems: 100
+          description: Newest first. Each cycle includes its acquisition timestamp. Unusable observations are null.
+          items:
+            type: object
+            required: [timestamp, ltci, surface_water, ambient_temperature, ambient_humidity, soil_moisture_raw,
+              soil_moisture_mv, water_level_raw, water_level_mv, calibrated_inclination, station_tilt_deg]
+            properties:
+              timestamp: {$ref: '#/components/schemas/UtcTime'}
+              ltci: {$ref: '#/components/schemas/Score'}
+              surface_water: {enum: [0, 1, null]}
+            additionalProperties: {type: [number, 'null']}
+        thresholds:
+          type: object
+          description: Effective thresholds from the newest cycle, when available.
+          required: [soil_thresholds_raw, inclination_thresholds_deg]
+          properties:
+            soil_thresholds_raw: {type: [array, 'null'], minItems: 2, maxItems: 2, items: {type: number}}
+            inclination_thresholds_deg: {type: [array, 'null'], minItems: 3, maxItems: 3, items: {type: number}}
       description: metrics is keyed by metric name. items contains the same statistics in display order. With no valid
         observations, the four statistics are null.
     HealthMetric: {type: object, required: [available, status, collected_at], properties: {available: {type: boolean},
@@ -634,7 +674,7 @@ components:
             checked_at: {$ref: '#/components/schemas/UtcTime'}}
           required: [status, readable, persistence_status, last_persisted_at, checked_at]
         mqtt: {type: object, properties: {status: {enum: [disabled, reachable, unavailable]}, enabled: {type: [boolean,
-                'null']}, publisher_status: {enum: [unknown, disabled]}, checked_at: {$ref: '#/components/schemas/UtcTime'},
+                'null']}, publisher_status: {enum: [unknown, disabled, connected, publishing, failed, disconnected, stale]}, checked_at: {$ref: '#/components/schemas/UtcTime'},
             broker: {type: string}, error: {type: string}}, required: [status, enabled, publisher_status, checked_at]}
       required: [collector, api, sqlite, mqtt]
     PointId: {enum: [entrance, meadow, stream, ridge, lookout]}
@@ -644,8 +684,9 @@ components:
       required: [captured_at]}
     TrailPoints:
       type: object
-      required: [mode, points]
-      properties: {mode: {$ref: '#/components/schemas/Mode'}, points: {type: array, items: {$ref: '#/components/schemas/Location',
+      required: [mode, points, summary]
+      properties: {mode: {$ref: '#/components/schemas/Mode'}, summary: {$ref: '#/components/schemas/TrailSummary'},
+        points: {type: array, items: {$ref: '#/components/schemas/Location',
             required: [label, latitude, longitude, capture], properties: {label: {type: string}, latitude: {type: number},
               longitude: {type: number}, capture: {anyOf: [{$ref: '#/components/schemas/Capture'}, {type: 'null'}]}}}}}
     TrailSummary:

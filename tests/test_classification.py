@@ -550,6 +550,7 @@ class ClassificationTests(unittest.TestCase):
         self.assertEqual(len(derived), 6)
         for sample, previous, version_11, saved in zip(samples, original, extrapolated, derived):
             result = classify(sample, profile, evaluated_at=previous['evaluated_at'])
+            self.assertEqual(result['config'].pop('soil_thresholds_raw'), [1496, 2340.5])
             self.assertEqual(result, saved)
             self.assertEqual(result, {**version_11, 'algorithm_version': 'ltci-v1.2', 'state': 'good'})
             self.assertEqual(result['sample_timestamp'], result['evaluated_at'])

@@ -421,6 +421,7 @@ def classify(sample, profile, *, evaluated_at, config=DEFAULT_CONFIG):
         valid_until = min(deadlines).isoformat()
     policy = dict(
         inclination_thresholds_deg=list(config.inclination_thresholds_deg),
+        soil_thresholds_raw=list(profile.soil_boundaries) if domains else None,
         acquisition_interval_s=config.acquisition_interval_s,
         adc_domains_source=None,
         water_extrapolation_max_raw=ADC_MAX_RAW if domains == NP07_DOMAINS else None,

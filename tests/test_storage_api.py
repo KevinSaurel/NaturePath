@@ -236,6 +236,25 @@ class StationTest(unittest.TestCase):
             self.assertEqual(reader.execute('select id from samples').fetchone()[0], key)
         self.assertEqual(self.get('measurements').json['sample_id'], later)
 
+    def test_dashboard_snapshot_pairs_status_and_environment_with_measurements(self):
+        self.save()
+        previous = self.get('status').json['current']['sample_id']
+        latest = self.save(1)
+        self.now += timedelta(seconds=1)
+        path = 'measurements?include=snapshot'
+        snapshot = self.get(path).json
+        self.assertEqual(datetime.fromisoformat(snapshot['snapshot_at']), self.now)
+        self.assertNotEqual(latest, previous)
+        self.assertEqual(snapshot['sample_id'], latest)
+        self.assertEqual(snapshot['classification_status']['current']['sample_id'], latest)
+        self.assertEqual(snapshot['environment']['sample_id'], latest)
+        self.assertNotIn('environment', self.get('measurements').json)
+        self.now += timedelta(seconds=11)
+        expired = self.get(path).json['classification_status']
+        self.assertIsNone(expired['current'])
+        self.assertEqual(expired['last_known']['sample_id'], latest)
+        self.assertEqual(self.get(path + '&include=snapshot').status_code, 400)
+
     def test_monitor_failure_preserves_classification_feedback_and_both_outputs(self):
         self.now = datetime.now(timezone.utc) - timedelta(seconds=2)
         monitor = Mock()

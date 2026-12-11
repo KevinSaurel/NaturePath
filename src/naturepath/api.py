@@ -11,7 +11,7 @@ from .analytics import DEFAULT_WINDOW_SIZE, MAX_WINDOW_SIZE, recent_analytics
 from .health import configured_monitor, safe_collect_health
 from .weather import WeatherCache, effective_environment
 from .storage import Database, cycles
-from .trail import CaptureError, capture_point, reset_trail, trail_points, trail_summary
+from .trail import CaptureError, capture_point, reset_trail, trail_snapshot, trail_summary
 
 
 MAX_HISTORY = 500
@@ -79,7 +79,7 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
 
     @app.get('/')
     def dashboard():
-        """Render the read-only operator dashboard, separate from calibration."""
+        """Render the operator dashboard, separate from calibration."""
         return render_template('monitoring.html')
 
     @app.get('/docs')
@@ -110,34 +110,30 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
 
     @app.before_request
     def validate_query():
-        if request.endpoint in ('status', 'measurements', 'reading', 'points', 'summary',
+        if request.endpoint in ('status', 'reading', 'points', 'summary',
                                 'capture', 'reset', 'environment', 'system_health') and request.args:
-            return error('invalid_query', 'Only history and analytics accept query parameters', 400)
+            return error('invalid_query', 'This endpoint does not accept query parameters', 400)
 
-    @app.get('/api/v1/status')
-    def status():
-        cycle = latest()
-        if cycle is None:
-            return error('no_samples', 'No persisted samples', 404)
-        result = cycle['classification']
+    def classification_status(result, now):
         deadline = result['valid_until']
-        now = clock()
         if deadline is not None:
             stale = now > datetime.fromisoformat(deadline)
         else:
             acquired = datetime.fromisoformat(result['sample_timestamp'])
             age_seconds = (now - acquired).total_seconds()
             stale = age_seconds > 2 * result['config']['acquisition_interval_s']
-        return jsonify(mode=db.mode, state='unavailable' if stale else result['state'],
-                       score=None if stale else result['score'], stale=stale,
-                       current=None if stale else result, last_known=result if stale else None)
+        return dict(mode=db.mode, state='unavailable' if stale else result['state'],
+                    score=None if stale else result['score'], stale=stale,
+                    current=None if stale else result, last_known=result if stale else None)
 
-    def latest_sample():
+    @app.get('/api/v1/status')
+    def status():
         cycle = latest()
         if cycle is None:
-            return None
-        sample = cycle['sample']
-        now = clock().timestamp()
+            return error('no_samples', 'No persisted samples', 404)
+        return jsonify(classification_status(cycle['classification'], clock()))
+
+    def mark_reading_age(sample, now):
         for reading in sample['sensors'].values():
             measured = reading['measured_at']
             reading['stale_now'] = (reading['quality'] == 'stale' or
@@ -148,16 +144,25 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
 
     @app.get('/api/v1/measurements')
     def measurements():
-        sample = latest_sample()
-        if sample is None:
+        if request.args and list(request.args.lists()) != [('include', ['snapshot'])]:
+            return error('invalid_query', 'Expected include=snapshot', 400)
+        cycle = latest()
+        if cycle is None:
             return error('no_samples', 'No persisted samples', 404)
+        now = clock()
+        sample = mark_reading_age(cycle['sample'], now.timestamp())
+        if request.args:
+            sample['snapshot_at'] = now.isoformat()
+            sample['classification_status'] = classification_status(cycle['classification'], now)
+            sample['environment'] = effective_environment(sample, now.timestamp(), weather)
         return jsonify(sample)
 
     @app.get('/api/v1/measurements/<sensor>')
     def reading(sensor):
-        sample = latest_sample()
-        if sample is None:
+        cycle = latest()
+        if cycle is None:
             return error('no_samples', 'No persisted samples', 404)
+        sample = mark_reading_age(cycle['sample'], clock().timestamp())
         sensors = sample.pop('sensors')
         if sensor not in sensors:
             return error('sensor_not_found', 'Sensor absent from latest sample', 404)
@@ -192,7 +197,7 @@ def create_app(database=None, clock=lambda: datetime.now(timezone.utc), weather=
 
     @app.get('/api/v1/trail/points')
     def points():
-        return jsonify(mode=db.mode, points=trail_points(db))
+        return jsonify(mode=db.mode, **trail_snapshot(db))
 
     @app.get('/api/v1/trail/summary')
     def summary():

@@ -1,3 +1,33 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="{{ url_for('static', filename='monitoring-icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+{% macro kpi(icon_name, label, value, note, label_id='') -%}
+<article class="kpi">
+  {{ icon(icon_name) }}
+  <div>
+    <div {% if label_id %}id="{{ label_id }}"{% endif %}>{{ label }}</div>
+    <strong id="{{ value }}" class="kpi-value">—</strong>
+    {% if note %}<small id="{{ note }}"></small>{% endif %}
+  </div>
+</article>
+{%- endmacro %}
+{% macro comparison(title, icon_name, prefix, status_id) -%}
+<div class="comparison">
+  <header>{{ icon(icon_name) }}<h3>{{ title }}</h3><small id="{{ status_id }}">—</small></header>
+  <dl>
+    {% for key, label in [('ltci','LTCI'),('moisture','Soil moisture'),('water','Surface water'),('inclination','Inclination'),('temperature','Temperature'),('humidity','Humidity')] %}
+    <div><dt>{{ label }}</dt><dd id="{{ prefix }}-{{ key }}">—</dd></div>
+    {% endfor %}
+  </dl>
+</div>
+{%- endmacro %}
+{% macro resource(icon_name, label, key, meter=false) -%}
+<article class="resource">
+  {{ icon(icon_name) }}
+  <div>{{ label }}<strong id="device-{{ key }}">—</strong><small id="detail-{{ key }}"></small></div>
+  {% if meter %}<div class="meter" aria-hidden="true"><span id="meter-{{ key }}"></span></div>{% endif %}
+</article>
+{%- endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,165 +35,202 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>NaturePath · Station monitoring</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='monitoring.css') }}">
   <script defer src="{{ url_for('static', filename='monitoring.js') }}"></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/">NaturePath <span>MONITOR</span></a>
-    <div class="header-status" aria-label="Station connection status">
-      <span id="mode-indicator" class="mode-badge unknown">MODE UNKNOWN</span>
-      <span id="connection-indicator" class="connection-badge loading">CONNECTING</span>
+    <a class="brand" href="#trail"><img src="{{ url_for('static', filename='favicon.svg') }}" width="34" height="34" alt="">NaturePath</a>
+    <nav aria-label="Backoffice views">
+      <a id="tab-trail" href="#trail" aria-current="page">{{ icon('pin') }} Trail overview</a>
+      <a id="tab-monitoring" href="#monitoring">{{ icon('pulse') }} Station monitoring</a>
+      <a id="tab-health" href="#health">{{ icon('layers') }} System health</a>
+    </nav>
+    <div class="header-status">
+      <span id="mode-indicator" class="pill" data-tone="unknown">Mode unknown</span>
+      <span id="connection-indicator" class="pill" data-tone="unknown" role="status">Connecting</span>
     </div>
   </header>
-
   <main>
-    <section class="hero">
-      <div>
-        <p class="eyebrow">SHARED OPERATOR INTERFACE</p>
-        <h1>Station monitoring</h1>
-        <p class="lead">Live readings, trail condition classification, Raspberry Pi health, and recent 100-cycle statistics.</p>
-      </div>
-      <div class="refresh-info">
-        <span>Auto-refresh</span>
-        <strong id="last-refresh">Waiting for the station API…</strong>
-      </div>
-    </section>
+    <p id="global-message" class="notice" data-tone="caution" role="status" hidden></p>
 
-    <p id="global-message" class="message" role="status" aria-live="polite" hidden></p>
-
-    <section class="overview-grid" aria-label="Station overview">
-      <article id="classification-panel" class="panel classification-panel">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">CURRENT CONDITION</p>
-            <h2>Trail condition</h2>
+    <section id="view-trail" class="view" aria-labelledby="tab-trail">
+      <div class="kpi-grid" aria-label="Recorded trail summary">
+        {{ kpi('pulse', 'Global condition', 'trail-global-state', 'trail-global-note') }}
+        {{ kpi('database', 'Recorded points', 'trail-recorded-count', 'trail-distribution') }}
+        {{ kpi('pin', 'First affected point', 'trail-first-point-distance', 'trail-first-point-name', 'trail-first-point-title') }}
+        {{ kpi('clock', 'Last update', 'trail-last-update', 'trail-demo-context') }}
+      </div>
+      <div class="trail-layout">
+        <article class="panel map-panel">
+          <header class="panel-heading">
+            <h2>Trail nodes</h2>
+            <button type="button" class="button compact" id="toggle-map">OpenStreetMap</button>
+          </header>
+          <div class="map-frame">
+            <div id="trail-map" aria-label="OpenStreetMap trail view" hidden></div>
+            <div id="trail-offline-fallback" class="map-offline">
+              <svg id="trail-schematic" viewBox="0 0 700 580" preserveAspectRatio="xMidYMid slice" aria-label="Illustrated trail map">
+                <image href="{{ url_for('static', filename='trail-landscape.svg') }}" width="700" height="580"></image>
+                <path id="trail-route" d="M50 507 C100 422 124 486 168 396 S252 390 301 294 S387 260 429 178 S524 161 563 94"></path>
+                <g id="trail-markers"></g>
+              </svg>
+              <div class="map-controls" aria-label="Map controls">
+                <button id="map-zoom-in" type="button" aria-label="Zoom in">+</button>
+                <button id="map-zoom-out" type="button" aria-label="Zoom out">−</button>
+                <button id="map-reset" type="button" aria-label="Reset map view">{{ icon('expand') }}</button>
+              </div>
+            </div>
           </div>
-          <span id="classification-state" class="state-badge unavailable">UNAVAILABLE</span>
-        </div>
-        <div class="classification-value">
-          <strong id="classification-score">—</strong>
-          <span>score</span>
-        </div>
-        <p id="classification-note" class="supporting-text">No current classification is available.</p>
-        <div class="classification-details">
-          <div>
-            <span class="detail-label">Evaluated</span>
-            <strong id="classification-time">—</strong>
+          <div class="map-legend" aria-label="Recorded condition legend">
+            <span><i data-tone="good"></i>Good</span><span><i data-tone="caution"></i>Caution</span>
+            <span><i data-tone="poor"></i>Poor</span><span><i data-tone="unknown"></i>Unknown</span>
           </div>
-          <div>
-            <span class="detail-label">Valid until</span>
-            <strong id="classification-valid-until">—</strong>
+          <div class="map-footer">
+            <label for="trail-point-list">Select point</label><select id="trail-point-list" disabled></select>
+            <small id="map-status-note" role="status"></small>
           </div>
-        </div>
-        <div class="reason-block">
-          <span class="detail-label">Classification reasons</span>
-          <ul id="classification-reasons" class="tag-list">
-            <li class="muted-tag">Unavailable</li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="panel health-panel" aria-label="Raspberry Pi device health">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">RASPBERRY PI DEVICE HEALTH</p>
-            <h2>System &amp; service telemetry</h2>
+        </article>
+        <article class="panel point-panel">
+          <h2 class="selected-heading">Selected point</h2>
+          <div class="selected-banner">
+            <h3 id="selected-point-title">Waiting for trail points</h3>
+            <span id="selected-point-badge" class="pill" data-tone="unknown">Unknown</span>
+            <p>{{ icon('pin') }} <span id="selected-point-meta">—</span></p>
           </div>
-          <span id="health-state" class="state-badge unavailable">UNAVAILABLE</span>
+          <div class="comparison-grid">
+            {{ comparison('Recorded', 'database', 'rec', 'recorded-capture-time') }}
+            {{ comparison('Live preview', 'radio', 'live', 'live-preview-status') }}
+          </div>
+          <div class="operator-actions">
+            <button id="trail-capture-btn" class="button primary" type="button" disabled>{{ icon('camera') }}<span id="capture-label">Save capture</span></button>
+            <button id="trail-reset-btn" class="button" type="button" disabled>{{ icon('reset') }} Reset demo</button>
+          </div>
+          <p id="trail-action-message" class="action-message" role="status" hidden></p>
+          <div id="trail-reset-confirm" class="notice" data-tone="caution" hidden>
+            <p>Clear all recorded captures for this trail?</p>
+            <div class="operator-actions">
+              <button id="trail-reset-confirm-btn" class="button danger" type="button">Confirm reset</button>
+              <button id="trail-reset-cancel-btn" class="button" type="button">Cancel</button>
+            </div>
+          </div>
+          <p class="notice point-note">{{ icon('info') }} Visitor feedback is triggered with the physical button.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-monitoring" class="view" aria-labelledby="tab-monitoring" hidden>
+      <div class="kpi-grid" aria-label="Current station summary">
+        {{ kpi('pulse', 'Current LTCI', 'classification-state', 'classification-kpi-note') }}
+        {{ kpi('database', 'Acquisition freshness', 'monitoring-freshness', 'classification-valid-until') }}
+        {{ kpi('radio', 'Environmental source', 'monitoring-env-source', 'monitoring-env-note') }}
+        {{ kpi('clock', 'Current sample', 'classification-time', 'readings-timestamp') }}
+      </div>
+      <div class="station-layout">
+        <article class="panel classification-panel">
+          <h2>Live classification</h2>
+          <div id="classification-banner" class="classification-banner" data-tone="unknown">
+            {{ icon('alert') }}
+            <div><strong id="live-factor-badge">Unavailable</strong><p id="classification-note">Waiting for station data.</p></div>
+          </div>
+          <dl class="factor-list">
+            <div><dt>{{ icon('drop') }} Soil moisture</dt><dd><span id="factor-moisture" class="pill">—</span></dd></div>
+            <div><dt>{{ icon('water') }} Surface water</dt><dd><span id="factor-water" class="pill">—</span></dd></div>
+            <div><dt>{{ icon('slope') }} Inclination</dt><dd><span id="factor-inclination" class="pill">—</span></dd></div>
+          </dl>
+          <div class="reason-block">
+            <h3>Reason codes</h3>
+            <ul id="classification-reasons" class="tags"></ul>
+          </div>
+        </article>
+        <article class="panel readings-panel" data-panel="weather">
+          <h2>Current readings</h2>
+          <dl class="reading-list">
+            {% for key, label, glyph in [('moisture','Soil moisture','drop'),('water','Water','water'),('temperature','Temperature','thermometer'),('humidity','Humidity','humidity'),('tilt','Accelerometer tilt','tilt'),('button','Visitor button','button')] %}
+            <div><dt>{{ icon(glyph) }} {{ label }}</dt><dd><strong id="reading-{{ key }}">—</strong><small id="reading-{{ key }}-detail"></small></dd></div>
+            {% endfor %}
+          </dl>
+        </article>
+      </div>
+
+      <section class="panel history-panel" aria-label="Recent activity">
+        <header class="panel-heading">
+          <h2>Recent activity <span>· Last 100 cycles</span></h2>
+          <span id="history-count" class="quiet"></span>
+        </header>
+        <div id="analytics-selector" class="variable-tabs" aria-label="Chart variable">
+          {% for key, label in [('ltci','LTCI'),('moisture','Soil moisture'),('water','Surface water'),('inclination','Inclination'),('temperature','Temperature'),('humidity','Relative humidity')] %}
+          <button type="button" data-metric="{{ key }}" aria-pressed="{{ 'true' if key == 'ltci' else 'false' }}">{{ label }}</button>
+          {% endfor %}
         </div>
-        <dl class="metadata-list">
-          <div><dt>Device CPU temp (SoC)</dt><dd id="device-cpu-temp">Unavailable</dd></div>
-          <div><dt>CPU utilisation / load</dt><dd id="device-cpu-load">Unavailable</dd></div>
-          <div><dt>RAM usage</dt><dd id="device-memory">Unavailable</dd></div>
-          <div><dt>Disk usage</dt><dd id="device-disk">Unavailable</dd></div>
-          <div><dt>System uptime</dt><dd id="device-uptime">Unavailable</dd></div>
-          <div><dt>Collector service</dt><dd id="service-collector">Unavailable</dd></div>
-          <div><dt>REST API service</dt><dd id="service-api">Unavailable</dd></div>
-          <div><dt>SQLite persistence</dt><dd id="service-sqlite">Unavailable</dd></div>
-          <div><dt>MQTT broker</dt><dd id="service-mqtt">Unavailable</dd></div>
-          <div><dt>Station node</dt><dd id="node-id">Unavailable</dd></div>
-          <div><dt>Latest acquisition</dt><dd id="latest-acquisition">Unavailable</dd></div>
-          <div><dt>Health checked</dt><dd id="health-metrics">Waiting…</dd></div>
-          <div><dt>API refresh</dt><dd id="api-refresh">Waiting…</dd></div>
-        </dl>
-        <p class="panel-note">Device CPU temperature is reported separately from ambient trail air temperature.</p>
-      </article>
-    </section>
-
-    <section class="panel readings-panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">LATEST READINGS</p>
-          <h2>Sensor measurements</h2>
+        <div class="analytics-layout">
+          <div class="chart">
+            <div class="chart-plot">
+              <canvas id="history-chart" role="img" aria-label="Recent acquisition observations by timestamp" hidden></canvas>
+              <p id="history-empty" class="quiet">Waiting for acquisition history.</p>
+            </div>
+            <div id="chart-legend"></div>
+          </div>
+          <dl id="analytics-content" class="analytics-summary"></dl>
         </div>
-        <span id="readings-timestamp" class="timestamp">No persisted sample</span>
-      </div>
-      <div id="readings-grid" class="readings-grid">
-        <p class="empty-state">Waiting for the first persisted sample…</p>
-      </div>
+        <p id="analytics-window-range" class="quiet"></p>
+      </section>
+      <p class="notice">{{ icon('info') }} Use this view to observe the live station before saving a capture in Trail overview.</p>
     </section>
 
-    <section class="panel history-panel">
-      <div class="section-heading history-heading">
-        <div>
-          <p class="eyebrow">RECENT ACQUISITIONS</p>
-          <h2>Latest 100 cycles</h2>
-          <p class="supporting-text">Moisture and water raw counts. Gaps and red markers identify missing or invalid readings.</p>
+    <section id="view-health" class="view" aria-labelledby="tab-health" hidden>
+      <div class="kpi-grid" aria-label="Service quick status">
+        {{ kpi('server', 'Collector service', 'health-top-collector', '') }}
+        {{ kpi('code', 'API service', 'health-top-api', '') }}
+        {{ kpi('radio', 'MQTT', 'health-top-mqtt', '') }}
+        {{ kpi('database', 'Storage', 'health-top-storage', '') }}
+      </div>
+      <section class="panel resource-panel">
+        <header class="panel-heading">
+          <h2 id="resource-title">Raspberry Pi resources</h2>
+          <small id="health-metrics"></small>
+        </header>
+        <div class="resources-grid">
+          {{ resource('chip', 'CPU usage', 'cpu', true) }}
+          {{ resource('thermometer', 'CPU temperature', 'temperature') }}
+          {{ resource('layers', 'Memory usage', 'memory', true) }}
+          {{ resource('disk', 'Disk usage', 'disk', true) }}
         </div>
-        <span id="history-count" class="count-badge">0 / 100 cycles</span>
+      </section>
+      <div class="health-layout">
+        <article class="panel">
+          <h2>Service status</h2>
+          <dl class="service-list">
+            {% for key, label, glyph in [('collector','Collector','server'),('api','REST API','code'),('storage','SQLite','database'),('mqtt','MQTT broker','radio')] %}
+            <div><dt>{{ icon(glyph) }} {{ label }}</dt><dd><span class="pill" id="service-{{ key }}">Unavailable</span><small id="service-{{ key }}-detail"></small></dd></div>
+            {% endfor %}
+          </dl>
+        </article>
+        <article class="panel health-environment">
+          <h2>Environment source</h2>
+          <div class="health-source">{{ icon('thermometer') }} <strong id="health-env-primary">Unavailable</strong></div>
+          <p id="health-env-fallback" class="fallback-status"></p>
+          <p class="environment-date">{{ icon('clock') }} <span id="health-env-updated">No environmental observation</span></p>
+          <p class="notice">{{ icon('info') }} Open-Meteo supplies estimated temperature or humidity when a local reading is unavailable and fallback is configured. LTCI and GTCI use local trail measurements.</p>
+        </article>
       </div>
-      <div class="chart-wrap">
-        <canvas id="history-chart" width="900" height="250" aria-label="Latest moisture and water acquisition cycles"></canvas>
-        <p id="history-empty" class="empty-state">No acquisition history is available.</p>
-      </div>
-      <div class="chart-legend" aria-label="Chart legend">
-        <span><i class="legend-line moisture-line"></i>Moisture</span>
-        <span><i class="legend-line water-line"></i>Water</span>
-        <span><i class="legend-mark">×</i>Missing, stale or invalid</span>
-      </div>
-      <div id="history-quality" class="quality-summary">
-        <strong>Data quality</strong>
-        <p>No history loaded.</p>
-      </div>
-      <ul id="history-issues" class="issue-list" hidden></ul>
+      <section class="panel operations-panel">
+        <h2>Operational notes</h2>
+        <ul class="operations-list">
+          <li>{{ icon('check') }} <span id="health-state">Health telemetry unavailable</span></li>
+          <li>{{ icon('clock') }} <span>Uptime <strong id="device-uptime">Unavailable</strong></span></li>
+          <li>{{ icon('radio') }} <span>Latest acquisition <strong id="latest-acquisition">Unavailable</strong></span></li>
+          <li>{{ icon('pin') }} <span id="health-demo-note">Recorded trail coverage unavailable</span></li>
+        </ul>
+      </section>
+      <p class="notice">{{ icon('info') }} System health supports station maintenance and validation.</p>
     </section>
 
-    <section class="panel analytics-panel" data-panel="analytics" aria-label="Recent environmental statistics">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">RECENT ENVIRONMENTAL ANALYTICS</p>
-          <h2>Window summary (up to 100 cycles)</h2>
-          <p id="analytics-window-range" class="supporting-text">Window range: unavailable</p>
-        </div>
-        <span id="analytics-state" class="state-badge unavailable">UNAVAILABLE</span>
-      </div>
-      <div id="analytics-content" class="analytics-wrap">
-        <p class="empty-state">Waiting for recent acquisition cycles…</p>
-      </div>
-      <p id="analytics-note" class="panel-note">Invalid or missing readings are excluded per measurement. Hardware and simulation datasets remain isolated.</p>
-    </section>
-
-    <section class="extension-grid" aria-label="Station context">
-      <article class="panel extension-panel" data-panel="weather">
-        <p class="eyebrow">AMBIENT CONTEXT</p>
-        <h2>Ambient conditions</h2>
-        <p id="environment-status" role="status">Waiting for station data…</p>
-        <p id="environment-temperature"></p>
-        <p id="environment-humidity"></p>
-        <a href="https://open-meteo.com/">Weather estimates by Open-Meteo</a>
-      </article>
-      <article class="panel extension-panel" data-panel="multipoint">
-        <p class="eyebrow">MULTIPOINT DEMO</p>
-        <h2>Trail nodes</h2>
-        <span class="state-badge unavailable">UNAVAILABLE</span>
-        <p>Additional station nodes can use this interface when multipoint data is available.</p>
-      </article>
-    </section>
-
-    <p class="calibration-note">The calibration workbench remains a separate interface and process. This page only reads the versioned station API.</p>
+    <footer>
+      Experimental indices do not guarantee trail safety or accessibility.
+      <a id="weather-attribution" class="attribution" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Weather estimates by Open-Meteo</a>
+    </footer>
   </main>
-
-  <footer>NaturePath · Read-only station monitoring · Local data stays on the station</footer>
 </body>
 </html>
