@@ -71,6 +71,21 @@ process if the other exits. This checkout provides foreground launchers.
 Systemd deployment and reboot validation are tracked in
 [issue #19](https://github.com/KevinSaurel/NaturePath/issues/19).
 
+## Services
+
+| Service | Default address | Availability |
+| --- | --- | --- |
+| Backoffice | `http://localhost:5000/` | API running |
+| REST API | `http://localhost:5000/api/v1/status` | API running |
+| Swagger UI | `http://localhost:5000/docs` | API running |
+| OpenAPI | `http://localhost:5000/openapi.yaml` | API running |
+| Calibration workbench | `http://localhost:5050/` | Separate launcher |
+| MQTT broker | `localhost:1883` | Optional |
+| SQLite | Local database file | No network port |
+
+For remote access, replace `localhost` with the Raspberry Pi IP address and ensure the service listens on the appropriate network interface.
+
+Swagger UI requires Internet access. The calibration workbench requires exclusive hardware access.
 ## Configuration
 
 | Setting | Default and use |
