@@ -1,32 +1,62 @@
 # Architecture and design
 
-NaturePath is a single-station application with separate collection and serving
-processes:
-
-```text
-Grove sensors -> hardware adapter -> collector -> LTCI -> SQLite
-                       |              |                    |
-                       +-> visitor outputs                 +-> Flask API/dashboard
-                                      +-> optional MQTT
+```mermaid
+flowchart LR
+    Sensors["Grove sensors"] --> Collector["Collector"]
+    Collector -->|Local sample| LTCI["Local classification · LTCI"]
+    Collector -->|Measurements| DB[("SQLite")]
+    LTCI -->|Classification| DB
+    LTCI -->|Live condition| Feedback["Visitor feedback"]
+    DB -->|Recorded points · GTCI in demo mode| Feedback
+    Button["Visitor button"] --> Feedback
+    Feedback --> Outputs["LCD · LED bar · buzzer"]
+    Collector -->|Optional cycle telemetry| MQTT["MQTT broker"]
+    DB <-->|Reads and trail capture writes| API["Flask REST API"]
+    Weather["Open-Meteo"] -->|Ambient estimates when needed| API
+    API --> Dashboard["Read-only operator dashboard"]
 ```
 
-The collector is the only station process that owns GPIO/I2C. A process-wide
-hardware lease prevents another collector or the calibration tool from opening
-the same devices. Flask reads persisted samples rather than reading hardware for
-each request. SQLite records the source mode so simulation cannot be mistaken
-for hardware data.
+The collector owns the hardware and passes each sample to the classifier. It
+stores the measurements and their classification together in SQLite and drives
+the visitor outputs. Flask reads persisted data and handles trail captures
+independently of acquisition.
+Open-Meteo supplies display context through the API. Local classification and
+visitor feedback work independently of the weather provider and MQTT broker.
+For module responsibilities, see the [repository architecture](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture/architecture.md).
 
-LTCI is a versioned experimental classifier. It preserves sensor quality,
-timestamps, profile identity and reason codes. Open-Meteo is a per-field fallback
-for missing local ambient values; it does not rewrite sensor history or affect
-LTCI. Optional MQTT is best-effort and does not stop acquisition or physical
-feedback when the broker is unavailable.
+## Local Trail Condition Index (LTCI)
 
-The five-point trail demo uses one station at five logical points in sequence.
-Its coordinates and distances are illustrative and do not imply continuous route
-coverage. The monitoring dashboard is implemented; the trail-map/capture
-backoffice is tracked separately in [issue #21](https://github.com/KevinSaurel/NaturePath/issues/21).
-Automatic boot setup and a committed `systemd` unit are pending. The [station OpenAPI specification](https://github.com/KevinSaurel/NaturePath/blob/main/openapi.yaml) covers the REST interface.
+LTCI v1.2 scores a single sample using three factors. The calibration profile
+sets the raw soil and water boundaries and the accelerometer's level reference.
 
-For module ownership and implementation boundaries, see the canonical
-[architecture reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture/architecture.md).
+| Factor | Severity used in the score |
+| --- | --- |
+| Soil moisture (M) | Dry = 0, damp = 1, wet = 2 |
+| Surface water (W) | Absent = 0, detected = 1 |
+| Calibrated inclination (S) | Low = 0, moderate = 1, high = 2, very high = 3 |
+
+The score is equivalent to **LTCI = min(4, S + max(M, 2 × W))**. The
+implementation evaluates explicit rules and records the reasons that apply.
+For example, wet soil on a low incline scores 2, while wet soil on a moderate
+incline scores 3. Temperature and humidity provide context outside the score.
+
+| Score | Condition |
+| --- | --- |
+| 0–1 | Good |
+| 2 | Caution |
+| 3–4 | Poor |
+| No score | Unavailable when calibration or a required input is unusable, including stale data |
+
+See the [classifier reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/trail-condition-index.md) for thresholds, data quality and the scoring rules.
+
+## Global Trail Condition Index (GTCI)
+
+The demonstration uses one station to capture valid local scores in sequence for
+five illustrative trail points. Once all five points have a saved result, the
+GTCI is the highest recorded LTCI and uses the same condition levels. Captures
+retain their original timestamps and stay fixed as new live samples arrive.
+
+With any point missing, the global score stays unset. The partial result is
+`poor` if any recorded point is poor and `unavailable` otherwise. The summary
+also reports the number of captured points and the worst known score. Conditions
+between points remain unknown. See the [five-point procedure](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/storage-api.md#five-point-raspberry-pi-reproduction-procedure).

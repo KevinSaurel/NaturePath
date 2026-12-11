@@ -1,32 +1,30 @@
 # Hardware and calibration
 
-The following is the software-configured Grove Base HAT map. Port labels are
-Grove connector labels, not Raspberry Pi header pin numbers.
+The Raspberry Pi 5 reads sensors and drives visitor outputs through a Grove
+Base HAT. The table uses Grove connector labels and BCM GPIO numbers.
 
-| Module | Grove port | Signal or address |
-| --- | --- | --- |
-| Soil moisture | A0 | HAT ADC channel 0, ADC `0x08` |
-| Water sensor | A2 | HAT ADC channel 2 |
-| Temperature/humidity | D5 | BCM GPIO 5; reported DHT11 family |
-| Buzzer | D16 | BCM GPIO 16 |
-| Red LED button | D24 | LED BCM 24; active-low button BCM 25 |
-| LED bar | D22 | Data BCM 22; clock BCM 23 |
-| White-on-blue LCD | Any I2C socket | Bus 1; expected `0x3E` |
-| ±1.5g accelerometer | Another I2C socket | Bus 1; expected `0x4C` |
+| Module | Grove port | Signal or address | Purpose |
+| --- | --- | --- | --- |
+| Soil moisture | A0 | HAT ADC channel 0, ADC `0x08` | Distinguishes dry, damp and wet soil at the probe. |
+| Water sensor | A2 | HAT ADC channel 2 | Detects surface water at the sensor. |
+| Temperature/humidity | D5 | BCM GPIO 5; reported DHT11 family | Measures local air temperature and relative humidity. |
+| Buzzer | D16 | BCM GPIO 16 | Signals the condition with a short sound pattern. |
+| Red LED button | D24 | LED BCM 24; active-low button BCM 25 | Requests a condition update and acknowledges the press. |
+| LED bar | D22 | Data BCM 22; clock BCM 23 | Shows a distinct pattern for each condition. |
+| White-on-blue LCD | Any I2C socket | Bus 1; expected `0x3E` | Shows the condition in text and provides a brief explanation. |
+| ±1.5g accelerometer | Another I2C socket | Bus 1; expected `0x4C` | Estimates inclination relative to a level reference when fixed to the monitored surface. |
 
-The HAT ADC address was verified. The software map matches archived captures;
-operator-reported Pi tests cover real readings and physical visitor outputs.
-Those records are not an independent audit of each cable, board revision or
-driver identity. Power off the Pi before moving Grove cables and check the
-[complete wiring and output contract](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture/hardware.md).
+Power off the Pi before moving Grove cables. See the [hardware reference](https://github.com/KevinSaurel/NaturePath/blob/main/docs/architecture/hardware.md).
 
-Eleven calibration batches (320 observations) are preserved in [NP-07 evidence](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-07/analysis.json).
-The soil and water cutoffs are initial experimental references for that setup.
-The angle references include visually estimated intermediate angles. There are
-no independent between-day repeats or scientific accuracy claims. ADC counts
-are not volumetric soil-water percentages.
+## How calibration works
 
-See the [calibration report](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-07/calibration-results-2026-11-29.md)
-for provenance, operator clarifications, original-file hashes and uncertainty;
-see the [workbench guide](https://github.com/KevinSaurel/NaturePath/blob/main/docs/guides/calibration.md)
-for safe operation and exports.
+The workbench records labelled batches for dry, damp and wet soil, and for dry
+and wet water-sensor conditions. The experimental cutoffs are placed midway
+between adjacent, non-overlapping raw ADC ranges. The average acceleration
+vector in the level batch provides the zero reference for inclination. The
+workbench exports the readings and profile so that a classification can be
+traced to its references.
+
+The recorded session contains eleven batches and 320 observations. ADC counts
+indicate relative sensor response under the recorded setup. See the [calibration
+report](https://github.com/KevinSaurel/NaturePath/blob/main/docs/evidence/np-07/calibration-results-2026-11-29.md) and the [workbench guide](https://github.com/KevinSaurel/NaturePath/blob/main/docs/guides/calibration.md).

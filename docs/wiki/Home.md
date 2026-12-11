@@ -1,18 +1,18 @@
 # NaturePath
 
-NaturePath is an experimental Raspberry Pi 5 station for monitoring conditions
-at a trail. It combines Grove readings, the local Trail Condition Index (LTCI),
-SQLite history, a Flask monitoring interface and button-activated visitor
-feedback. Optional MQTT publishes station cycles to a local broker.
+Wet ground, standing water and steep sections can make a trail harder to use,
+especially for older visitors, people with reduced mobility and families with
+strollers. NaturePath is a Raspberry Pi 5 prototype that offers on-site
+environmental guidance to help visitors decide whether to continue.
 
-The software and Raspberry Pi checks are implemented, but calibration remains
-experimental. Results do not certify trail safety, accessibility or sensor
-accuracy. This prototype uses one physical station; the five trail locations in
-demo mode are illustrative points measured sequentially, not a sensor network.
+Grove sensors measure local conditions and the station classifies them. Pressing
+the visitor button shows the result on an LCD and signals it through an LED bar
+and buzzer. Visitors can use the station without a smartphone. A web dashboard
+gives operators access to current readings, history and device health.
 
-## Guides
+## Explore the Wiki
 
-- [Architecture and design decisions](Architecture-and-Design)
+- [Architecture and design](Architecture-and-Design)
 - [Setup and operation](Setup-and-Operation)
 - [Hardware and calibration](Hardware-and-Calibration)
 - [API and integrations](API-and-Integrations)
@@ -23,9 +23,5 @@ demo mode are illustrative points measured sequentially, not a sensor network.
 ## Project links
 
 - [Repository README](https://github.com/KevinSaurel/NaturePath#readme)
-- [Repository documentation index](https://github.com/KevinSaurel/NaturePath/blob/main/docs/README.md)
-- [GitHub Project](https://github.com/users/KevinSaurel/projects/2)
-- [Issues and release planning](https://github.com/KevinSaurel/NaturePath/issues)
-
-The Wiki is a concise guide. Detailed contracts, procedures and original
-evidence remain in the canonical repository documentation linked from each page.
+- [Repository documentation](https://github.com/KevinSaurel/NaturePath/blob/main/docs/README.md)
+- [GitHub Project](https://github.com/users/KevinSaurel/projects/2) (requires access)

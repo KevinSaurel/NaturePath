@@ -1,34 +1,27 @@
 # Operations and troubleshooting
 
-## Process and hardware ownership
+## Running the station
 
-The collector owns GPIO/I2C and the API reads SQLite. Run one collector only.
-The development and demo shell launchers coordinate shutdown, but there is no
-committed `systemd` unit or automatic boot service. Do not delete the hardware
-lock file to resolve a busy-device error; identify and stop the owning process.
-See the [acquisition ownership and preflight guide](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/acquisition.md).
+The Pi launchers run in the foreground and stop both processes when either
+exits. Health monitoring can report the state of a configured, loaded systemd
+unit. This checkout has no systemd service units or automatic startup setup.
 
-## Common checks
+The read-only operator dashboard at `/` shows current conditions, history,
+recent analytics, device health and environmental data sources. Use the REST
+API to save, review or reset five-point captures. The interactive trail map
+and capture backoffice are pending. See the [five-point procedure](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/storage-api.md#five-point-raspberry-pi-reproduction-procedure)
+and [backoffice scope](https://github.com/KevinSaurel/NaturePath/issues/21).
 
-- **No current sample or HTTP 503:** confirm the collector is running, both
-  processes use the same `NATUREPATH_MODE` and `NATUREPATH_DB_PATH`, and the API
-  can read the initialized SQLite database.
-- **`unavailable` condition:** inspect per-sensor quality, original observation
-  times, profile mode/wiring and reason codes. Do not replace missing readings
-  with zero or assume weather data is a physical sensor observation.
-- **Hardware busy:** stop the other collector or calibration process only after
-  identifying its owner. Follow the [device preflight](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/acquisition.md#real-pi-check-and-three-minute-run).
-- **Weather unavailable:** check the API process coordinates and network access.
-  Local acquisition and visitor feedback continue; estimates are clearly
-  identified in `/api/v1/environment`.
-- **MQTT disconnected:** verify broker address, port and topic. MQTT is optional;
-  the collector continues local acquisition and feedback and reconnects with
-  backoff. See [MQTT operations](https://github.com/KevinSaurel/NaturePath/blob/main/docs/guides/mqtt.md).
+## Common problems
 
-## Verification
+| Symptom | What to check |
+| --- | --- |
+| No samples (HTTP 404) or database unavailable (HTTP 503) | Confirm the collector is running and both processes use the same mode and SQLite path. Check database initialization, directory access and collector logs. |
+| Local condition shows `unavailable` | Check the reason codes, sensor quality, observation times and calibration profile. |
+| Recorded trail condition shows `unavailable` | Check how many of the five points have been captured. |
+| Hardware busy | Identify and stop the process holding the hardware lease, such as another collector or the calibration workbench. Leave the lock file in place. |
+| Weather unavailable | Check that the Flask process has valid station coordinates and Internet access. Local acquisition and visitor feedback continue. |
+| MQTT disconnected | Check the broker host, port and topic. The publisher retries with backoff while the collector continues local acquisition. |
 
-Run the [automated suite](https://github.com/KevinSaurel/NaturePath/blob/main/tests/README.md)
-from Python 3.11 or newer. Tests and simulation do not verify physical wiring,
-calibration accuracy, boot-time service behavior or independent reproducibility.
-The Raspberry Pi validation reports identify which hardware scenarios an
-operator actually exercised.
+See the [hardware preflight](https://github.com/KevinSaurel/NaturePath/blob/main/docs/reference/acquisition.md#real-pi-check-and-three-minute-run)
+and [MQTT operations guide](https://github.com/KevinSaurel/NaturePath/blob/main/docs/guides/mqtt.md) for detailed checks.
